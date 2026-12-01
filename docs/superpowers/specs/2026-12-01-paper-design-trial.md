@@ -16,6 +16,10 @@ Arrange the introduction and each of the four sections as separate papers on a t
 
 Embed a self-contained PaperCursor component. It provides three labeled choices: Pencil trail, Runner, Off. Default Pencil trail. Normal cursor stays visible. Pencil trail is faint, short-lived graphite strokes following pointer movement. Runner is a small original stick figure with running arms/legs, intentional inertia and directional turn, trailing the pointer and eventually settling near it. Effects must not intercept clicks or text selection. Screen-reader-hidden decorative canvas/SVG, keyboard-operable controls, visible focus, reduced-motion and touch/coarse-pointer support that safely disables decorative motion. Stop animation when idle/hidden/off and handle preference changes/leave/resize. Keep controls usable when effects are disabled and explain the state briefly. No dependencies needed for these basic drawings.
 
+### Desk zoom
+
+Open the desktop desk at 75%. Place minus, the current percentage, plus, and Show all below the draggable desk switch. Minus and plus move by 25 percentage points within the 20–125% range. The percentage button resets to 100%. These zoom actions keep the point under the center of the desk viewport in place wherever the scroll bounds allow. Show all centers and fits the padded arrangement, including in short windows that require less than 20%. Scale the papers within the desk viewport. The sidebar and cursor retain their sizes, and the zoom controls are available while the draggable desk is on.
+
 ## Validation
 
-Verify dragging moves the desk in both axes. Confirm the sidebar switch, section shortcuts, clickable links, keyboard operation, text selection, motion preferences, and responsive reading view in the browser. Unit-test runner and trail behavior. Run type checks, regressions, both base builds, and the strict link and metadata checks. Retain the background server on port 4322.
+Verify dragging moves the desk in both axes. Confirm the sidebar switch, zoom controls and scroll bounds, section shortcuts, clickable links, keyboard operation, text selection, motion preferences, and responsive reading view in the browser. Unit-test fit calculations, runner and trail behavior. Run type checks, regressions, both base builds, and the strict link and metadata checks. Retain the background server on port 4322.

@@ -67,6 +67,16 @@ const projectImages: Record<string, { path: string; width: number; height: numbe
             <span>Draggable desk</span>
           </label>
           <p data-desk-hint>Drag empty space to move.</p>
+          <div class="study-zoom" data-desk-zoom hidden>
+            <div class="study-zoom-controls" role="group" aria-label="Desk zoom">
+              <button type="button" data-desk-zoom-out aria-label="Zoom out">−</button>
+              <button type="button" data-desk-zoom-reset aria-label="75%, reset desk zoom to 100%" title="Reset desk zoom to 100%">
+                <span data-desk-zoom-value aria-live="polite">75%</span>
+              </button>
+              <button type="button" data-desk-zoom-in aria-label="Zoom in">+</button>
+              <button type="button" data-desk-zoom-fit>Show all</button>
+            </div>
+          </div>
         </div>
         <div class="study-cursor-setting">
           <PaperCursor />
@@ -76,129 +86,145 @@ const projectImages: Record<string, { path: string; width: number; height: numbe
     </aside>
 
     <main id="desk-content" class="study-viewport study-grid" tabindex="-1" aria-label="Portfolio">
-      <div class="study-world" data-desk-world>
-        <section id="desk-home" class="study-sheet study-intro" tabindex="-1" aria-labelledby="intro-title">
-          <p class="study-kicker">Tanner Kunz <span aria-hidden="true">/</span> AI engineer</p>
-          <h1 id="intro-title">I build AI systems, then <em>prove</em> whether they work.</h1>
-          <p>
-            I spent four years building matching and retrieval systems over hundreds of millions
-            of records. I’m looking for a forward-deployed or AI engineering role close to the customer’s problem.
-          </p>
-          <div class="study-intro-links">
-            <a class="study-action" href="#professional" data-desk-jump>See professional work <span aria-hidden="true">↗</span></a>
-            <a class="study-link" href="mailto:tanner.kunz22@gmail.com">Get in touch <span aria-hidden="true">↗</span></a>
-          </div>
-        </section>
-
-        <section id="professional" class="study-sheet study-professional" tabindex="-1" aria-labelledby="professional-title">
-          <h2 id="professional-title">Professional</h2>
-          <p class="study-kicker">Strider Technologies <span aria-hidden="true">/</span> 2022–2026</p>
-          <p>
-            I built record-matching pipelines, retrieval models, and bias tests for AI screening.
-          </p>
-          <dl class="study-results">
-            <div><dt>Record-matching recall</dt><dd>71% → 83%</dd></div>
-            <div><dt>Expertise retrieval recall in the top 20</dt><dd>97.5%</dd></div>
-          </dl>
-          {clients.length > 0 && (
-            <div class="study-clients">
-              <h3>Client work</h3>
-              <ul>
-                {clients.map(({ id, data }) => (
-                  <li><a href={sitePath(`/work/${id}`)}>{data.title}</a></li>
-                ))}
-              </ul>
+      <div class="study-stage" data-desk-stage>
+        <div class="study-world" data-desk-world>
+          <section id="desk-home" class="study-sheet study-intro" tabindex="-1" aria-labelledby="intro-title">
+            <p class="study-kicker">Tanner Kunz <span aria-hidden="true">/</span> AI engineer</p>
+            <h1 id="intro-title">I build AI systems, then <em>prove</em> whether they work.</h1>
+            <p>
+              I spent four years building matching and retrieval systems over hundreds of millions
+              of records. I’m looking for a forward-deployed or AI engineering role close to the customer’s problem.
+            </p>
+            <div class="study-intro-links">
+              <a class="study-action" href="#professional" data-desk-jump>See professional work <span aria-hidden="true">↗</span></a>
+              <a class="study-link" href="mailto:tanner.kunz22@gmail.com">Get in touch <span aria-hidden="true">↗</span></a>
             </div>
-          )}
-          <a class="study-link" href={sitePath('/professional')}>See my Strider work <span aria-hidden="true">↗</span></a>
-        </section>
+          </section>
 
-        <section id="projects" class="study-sheet study-projects" tabindex="-1" aria-labelledby="projects-title">
-          <h2 id="projects-title">Projects</h2>
-          <p>Personal products I’ve built and used.</p>
-          {products.length > 0 && (
-            <ul class="study-products">
-              {products.map(({ id, data }) => {
-                const image = projectImages[id];
-                return (
-                  <li>
-                    <a href={sitePath(`/work/${id}`)} class="study-project-link">
-                      {image && (
-                        <img
-                          src={sitePath(`/images/projects/${id}/${image.path}`)}
-                          width={image.width} height={image.height} alt="" loading="lazy" decoding="async"
-                        />
-                      )}
-                      <div>
-                        <h3>{data.title}</h3>
-                        <p>{data.tagline}</p>
-                      </div>
-                      <span aria-hidden="true">↗</span>
-                    </a>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-          <a class="study-link" href={sitePath('/projects')}>See all projects <span aria-hidden="true">↗</span></a>
-        </section>
-
-        <section id="research" class="study-sheet study-research" tabindex="-1" aria-labelledby="research-title">
-          <h2 id="research-title">Research</h2>
-          <div class="study-reading-list">
-            {paper && (
-              <article>
-                <p class="study-kicker">Working paper</p>
-                <h3><a href={sitePath(`/writing/${paper.id}`)}>{paper.data.title}</a></h3>
-                <p>{paper.data.description}</p>
-              </article>
+          <section id="professional" class="study-sheet study-professional" tabindex="-1" aria-labelledby="professional-title">
+            <h2 id="professional-title">Professional</h2>
+            <p class="study-kicker">Strider Technologies <span aria-hidden="true">/</span> 2022–2026</p>
+            <p>
+              I built record-matching pipelines, retrieval models, and bias tests for AI screening.
+            </p>
+            <dl class="study-results">
+              <div><dt>Record-matching recall</dt><dd>71% → 83%</dd></div>
+              <div><dt>Expertise retrieval recall in the top 20</dt><dd>97.5%</dd></div>
+            </dl>
+            {clients.length > 0 && (
+              <div class="study-clients">
+                <h3>Client work</h3>
+                <ul>
+                  {clients.map(({ id, data }) => (
+                    <li><a href={sitePath(`/work/${id}`)}>{data.title}</a></li>
+                  ))}
+                </ul>
+              </div>
             )}
-            {studies.map(({ id, data }) => (
-              <article>
-                <p class="study-kicker">{projectKindLabels[data.kind]}</p>
-                <h3><a href={sitePath(`/work/${id}`)}>{data.title}</a></h3>
-                <p>{data.tagline}</p>
-              </article>
-            ))}
-          </div>
-          <a class="study-link" href={sitePath('/research')}>Explore the research <span aria-hidden="true">↗</span></a>
-        </section>
+            <a class="study-link" href={sitePath('/professional')}>See my Strider work <span aria-hidden="true">↗</span></a>
+          </section>
 
-        <section id="about" class="study-sheet study-about" tabindex="-1" aria-labelledby="about-title">
-          <h2 id="about-title">About</h2>
-          <p>I’m a data scientist turned AI engineer in Salt Lake City. I studied economics at Brigham Young University.</p>
-          <p>That still shapes how I work. I start with the decision someone has to make, then set a test and report its result.</p>
-          <a class="study-link" href={sitePath('/about')}>More about how I work <span aria-hidden="true">↗</span></a>
-        </section>
+          <section id="projects" class="study-sheet study-projects" tabindex="-1" aria-labelledby="projects-title">
+            <h2 id="projects-title">Projects</h2>
+            <p>Personal products I’ve built and used.</p>
+            {products.length > 0 && (
+              <ul class="study-products">
+                {products.map(({ id, data }) => {
+                  const image = projectImages[id];
+                  return (
+                    <li>
+                      <a href={sitePath(`/work/${id}`)} class="study-project-link">
+                        {image && (
+                          <img
+                            src={sitePath(`/images/projects/${id}/${image.path}`)}
+                            width={image.width} height={image.height} alt="" loading="lazy" decoding="async"
+                          />
+                        )}
+                        <div>
+                          <h3>{data.title}</h3>
+                          <p>{data.tagline}</p>
+                        </div>
+                        <span aria-hidden="true">↗</span>
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+            <a class="study-link" href={sitePath('/projects')}>See all projects <span aria-hidden="true">↗</span></a>
+          </section>
 
-        <figure class="study-sketch study-grid" aria-hidden="true">
-          <svg viewBox="0 0 244 104" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <g stroke="#52708f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M18 82c10-1 28-1 48-2 32-2 86-1 151-1m-192 9c0-24-1-43 1-68m-4 6 4-8 4 7m180 50 9 4-7 5" opacity=".62" />
-              <path d="M39 70c16-3 30-9 46-9 21-1 33 4 52-9 14-10 27-30 61-29" />
-              <path d="M38 72c28-3 34-9 51-9 15 0 29 4 47-7m6-5c17-13 29-27 58-26" opacity=".35" />
-              <path d="M37 68c-5 2-5 7 0 8 6 2 7-7 1-8m47-11c-6 1-7 8 0 8 6 1 6-8 0-8m52-9c-7 0-8 7-2 9 8 1 9-8 2-9m62-29c-6 0-9 6-3 9 8 3 11-8 3-9" fill="#f7f9fa" />
-            </g>
-            <path d="M180 17c0-15 35-18 37-3 4 17-30 26-38 17-8-9 0-18 10-21" stroke="#755358" stroke-opacity=".75" stroke-width="1.35" stroke-linecap="round" />
-          </svg>
-          <figcaption class="study-hand">Set the test first.</figcaption>
-        </figure>
+          <section id="research" class="study-sheet study-research" tabindex="-1" aria-labelledby="research-title">
+            <h2 id="research-title">Research</h2>
+            <div class="study-reading-list">
+              {paper && (
+                <article>
+                  <p class="study-kicker">Working paper</p>
+                  <h3><a href={sitePath(`/writing/${paper.id}`)}>{paper.data.title}</a></h3>
+                  <p>{paper.data.description}</p>
+                </article>
+              )}
+              {studies.map(({ id, data }) => (
+                <article>
+                  <p class="study-kicker">{projectKindLabels[data.kind]}</p>
+                  <h3><a href={sitePath(`/work/${id}`)}>{data.title}</a></h3>
+                  <p>{data.tagline}</p>
+                </article>
+              ))}
+            </div>
+            <a class="study-link" href={sitePath('/research')}>Explore the research <span aria-hidden="true">↗</span></a>
+          </section>
+
+          <section id="about" class="study-sheet study-about" tabindex="-1" aria-labelledby="about-title">
+            <h2 id="about-title">About</h2>
+            <p>I’m a data scientist turned AI engineer in Salt Lake City. I studied economics at Brigham Young University.</p>
+            <p>That still shapes how I work. I start with the decision someone has to make, then set a test and report its result.</p>
+            <a class="study-link" href={sitePath('/about')}>More about how I work <span aria-hidden="true">↗</span></a>
+          </section>
+
+          <figure class="study-sketch study-grid" aria-hidden="true">
+            <svg viewBox="0 0 244 104" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <g stroke="#52708f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 82c10-1 28-1 48-2 32-2 86-1 151-1m-192 9c0-24-1-43 1-68m-4 6 4-8 4 7m180 50 9 4-7 5" opacity=".62" />
+                <path d="M39 70c16-3 30-9 46-9 21-1 33 4 52-9 14-10 27-30 61-29" />
+                <path d="M38 72c28-3 34-9 51-9 15 0 29 4 47-7m6-5c17-13 29-27 58-26" opacity=".35" />
+                <path d="M37 68c-5 2-5 7 0 8 6 2 7-7 1-8m47-11c-6 1-7 8 0 8 6 1 6-8 0-8m52-9c-7 0-8 7-2 9 8 1 9-8 2-9m62-29c-6 0-9 6-3 9 8 3 11-8 3-9" fill="#f7f9fa" />
+              </g>
+              <path d="M180 17c0-15 35-18 37-3 4 17-30 26-38 17-8-9 0-18 10-21" stroke="#755358" stroke-opacity=".75" stroke-width="1.35" stroke-linecap="round" />
+            </svg>
+            <figcaption class="study-hand">Set the test first.</figcaption>
+          </figure>
+        </div>
       </div>
     </main>
   </body>
 </html>
 
 <script>
+  import { fitDeskZoom } from '../lib/desk-zoom.mjs';
+
   const viewport = document.querySelector<HTMLElement>('.study-viewport');
+  const stage = document.querySelector<HTMLElement>('[data-desk-stage]');
   const world = document.querySelector<HTMLElement>('[data-desk-world]');
   const setting = document.querySelector<HTMLElement>('[data-desk-setting]');
   const toggle = document.querySelector<HTMLInputElement>('[data-desk-toggle]');
   const hint = document.querySelector<HTMLParagraphElement>('[data-desk-hint]');
+  const zoomControls = document.querySelector<HTMLElement>('[data-desk-zoom]');
+  const zoomOut = document.querySelector<HTMLButtonElement>('[data-desk-zoom-out]');
+  const zoomIn = document.querySelector<HTMLButtonElement>('[data-desk-zoom-in]');
+  const zoomReset = document.querySelector<HTMLButtonElement>('[data-desk-zoom-reset]');
+  const zoomValue = document.querySelector<HTMLElement>('[data-desk-zoom-value]');
+  const zoomFit = document.querySelector<HTMLButtonElement>('[data-desk-zoom-fit]');
 
-  if (viewport && world && setting && toggle && hint) {
+  if (viewport && stage && world && setting && toggle && hint &&
+      zoomControls && zoomOut && zoomIn && zoomReset && zoomValue && zoomFit) {
     const desktop = matchMedia('(min-width: 55rem) and (hover: hover) and (pointer: fine)');
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const choiceKey = 'portfolio-design-study-desk';
+    const minZoom = 20;
+    const maxZoom = 125;
+    const zoomStep = 25;
+    let zoom = 75;
     let pan: { id: number; x: number; y: number; left: number; top: number; started: boolean } | undefined;
 
     try {
@@ -232,6 +258,30 @@ const projectImages: Record<string, { path: string; width: number; height: numbe
       if (viewport.hasPointerCapture(id)) viewport.releasePointerCapture(id);
     }
 
+    const applyZoom = (nextZoom: number, showAll = false) => {
+      if (pan) endPan(pan.id);
+      const area = viewport.getBoundingClientRect();
+      const centerX = area.left + viewport.clientWidth / 2;
+      const centerY = area.top + viewport.clientHeight / 2;
+      const before = world.getBoundingClientRect();
+      const x = showAll ? 0.5 : (centerX - before.left) / before.width;
+      const y = showAll ? 0.5 : (centerY - before.top) / before.height;
+
+      zoom = nextZoom;
+      stage.style.setProperty('--desk-scale', String(zoom / 100));
+      zoomValue.textContent = `${zoom}%`;
+      zoomReset.setAttribute('aria-label', `${zoom}%, reset desk zoom to 100%`);
+      zoomOut.setAttribute('aria-disabled', String(zoom <= minZoom));
+      zoomIn.setAttribute('aria-disabled', String(zoom >= maxZoom));
+
+      const after = world.getBoundingClientRect();
+      viewport.scrollTo({
+        left: viewport.scrollLeft + after.left + x * after.width - centerX,
+        top: viewport.scrollTop + after.top + y * after.height - centerY,
+        behavior: 'instant',
+      });
+    };
+
     const closestPaper = () => {
       const area = viewport.getBoundingClientRect();
       const x = area.left + area.width / 2;
@@ -263,6 +313,7 @@ const projectImages: Record<string, { path: string; width: number; height: numbe
       const desk = wantsDesk();
       if (pan) endPan(pan.id);
       setting.hidden = !desktop.matches;
+      zoomControls.hidden = !desk;
       document.body.dataset.desk = desk ? 'on' : 'off';
       viewport.tabIndex = desk ? 0 : -1;
       hint.textContent = desk ? 'Drag empty space to move.' : 'Scroll to move through the portfolio.';
@@ -285,6 +336,19 @@ const projectImages: Record<string, { path: string; width: number; height: numbe
     window.addEventListener('scroll', trackVisiblePaper);
     window.addEventListener('resize', trackVisiblePaper);
 
+    zoomOut.addEventListener('click', () => {
+      if (onDesk() && zoom > minZoom) applyZoom(Math.max(minZoom, zoom - zoomStep));
+    });
+    zoomIn.addEventListener('click', () => {
+      if (onDesk() && zoom < maxZoom) applyZoom(Math.min(maxZoom, zoom + zoomStep));
+    });
+    zoomReset.addEventListener('click', () => {
+      if (onDesk() && zoom !== 100) applyZoom(100);
+    });
+    zoomFit.addEventListener('click', () => {
+      if (onDesk()) applyZoom(fitDeskZoom(viewport.clientWidth, viewport.clientHeight, world.offsetWidth, world.offsetHeight), true);
+    });
+
     document.querySelectorAll<HTMLAnchorElement>('[data-desk-jump]').forEach((link) => {
       link.addEventListener('click', (event) => {
         if (!onDesk() || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -303,7 +367,7 @@ const projectImages: Record<string, { path: string; width: number; height: numbe
     });
 
     viewport.addEventListener('pointerdown', (event) => {
-      if (!onDesk() || (event.target !== world && event.target !== viewport) || event.button !== 0 ||
+      if (!onDesk() || (event.target !== world && event.target !== stage && event.target !== viewport) || event.button !== 0 ||
           !event.isPrimary || event.pointerType === 'touch') return;
       event.preventDefault();
       pan = {

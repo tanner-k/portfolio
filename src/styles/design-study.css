@@ -221,6 +221,50 @@
   color: var(--study-muted);
 }
 
+.study-zoom {
+  margin-block-start: 0.55rem;
+}
+
+.study-zoom-controls {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(3rem, 1fr) 2.25rem;
+  gap: 0.25rem;
+}
+
+.study-zoom button {
+  min-width: 2.25rem;
+  min-height: 2.25rem;
+  padding: 0 0.4rem;
+  border: 1px solid var(--study-rule);
+  border-radius: 0.2rem;
+  color: var(--study-ink);
+  background: var(--study-card);
+  font: 650 0.85rem / 1 'Source Sans 3', ui-sans-serif, system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.study-zoom button:hover {
+  border-color: var(--study-blue);
+  background: var(--study-surface);
+}
+
+.study-zoom button[aria-disabled='true'] {
+  border-color: var(--study-rule);
+  color: var(--study-muted);
+  background: transparent;
+  cursor: default;
+  opacity: 0.6;
+}
+
+.study-zoom [data-desk-zoom-reset] {
+  min-width: 3rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.study-zoom [data-desk-zoom-fit] {
+  grid-column: 1 / -1;
+}
+
 .study-return {
   display: flex;
   align-items: center;
@@ -497,6 +541,7 @@
   [data-desk='on'] .study-viewport {
     height: 100dvh;
     overflow: auto;
+    overflow-anchor: none;
     overscroll-behavior: none;
     scrollbar-width: none;
     background-attachment: local;
@@ -512,12 +557,29 @@
     user-select: none;
   }
 
+  [data-desk='on'] .study-stage {
+    --desk-width: 142rem;
+    --desk-height: 108rem;
+    --desk-scale: 0.75;
+    --desk-scaled-width: calc(var(--desk-width) * var(--desk-scale));
+    --desk-scaled-height: calc(var(--desk-height) * var(--desk-scale));
+    position: relative;
+    width: max(100%, var(--desk-scaled-width));
+    height: max(100%, var(--desk-scaled-height));
+    overflow: clip;
+  }
+
   [data-desk='on'] .study-world {
+    position: absolute;
+    top: max(0px, (100% - var(--desk-scaled-height)) / 2);
+    left: max(0px, (100% - var(--desk-scaled-width)) / 2);
     display: block;
-    width: 142rem;
-    height: 108rem;
-    margin: max(0rem, calc(50dvh - 33rem)) auto;
+    width: var(--desk-width);
+    height: var(--desk-height);
+    margin: 0;
     padding: 0;
+    transform: scale(var(--desk-scale));
+    transform-origin: top left;
   }
 
   [data-desk='on'] .study-world > * {
