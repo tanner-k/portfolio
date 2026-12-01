@@ -36,7 +36,7 @@ def check_build(dist, site, base):
             errors.append(f"{relative}: expected canonical {page_url!r}, got {canonicals!r}")
 
         section = route.split("/")[1]
-        if section in {"work", "writing", "research", "about"}:
+        if section in {"work", "client-work", "writing", "research", "about"}:
             active = [attrs.get("href") for tag, attrs in tags
                       if tag == "a" and attrs.get("aria-current") == "page"]
             expected = f"{base}/{section}"

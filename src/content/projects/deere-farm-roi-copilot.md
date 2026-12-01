@@ -1,5 +1,6 @@
 ---
 title: "Deere Farm ROI Copilot"
+kind: case-study
 tagline: "Who should own the machine: the farm, or a custom operator?"
 summary: "A forward-deployed case study that models a farmer's equipment decision from public data, tests the idea against how Iowa's custom-hire market actually behaves, and reports where it held and where it did not."
 year: "2026"

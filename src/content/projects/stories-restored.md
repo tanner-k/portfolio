@@ -1,5 +1,6 @@
 ---
 title: "Stories Restored"
+kind: product
 tagline: "AI photo restoration for families with a shoebox of damaged photos."
 summary: "A production web app that restores old family photographs and separates scanned album pages into individual restored images, with clear restoration levels and delivery by email."
 year: "2026"

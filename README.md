@@ -12,9 +12,20 @@ Static site. Astro + Tailwind 4, no client framework.
 
 ## Adding content
 
-**A project:** drop a `.md` file in `src/content/projects/`. It appears on `/work`,
-the home page, and the marquee automatically. Frontmatter schema is in
-`src/content.config.ts` — the build fails loudly if a field is missing or wrong.
+**A project:** add a `.md` file in `src/content/projects/` with a `kind` of
+`client`, `case-study`, `product`, or `research`. The frontmatter schema is in
+`src/content.config.ts`. The build rejects missing required fields and invalid values.
+
+**Client work:** add a `client` block with `sector`, `outcome`, and `permission`.
+Permission defaults to `pending` and also accepts `denied` or `granted`. Only
+`granted` entries get a detail page or appear in public project lists.
+
+Put approved client assets under `public/images/clients/<project-id>/`, using
+the ID of a granted client with a top-level Markdown file. Each item directly
+inside `public/images/clients/` must be a directory for a granted client entry.
+Astro publishes `public/` wholesale. Keep confidential drafts and unapproved
+assets outside this public repository. Revoking permission applies to future
+builds. Previous deployments and Git history retain prior material.
 
 **A post:** drop a `.md` file in `src/content/posts/`. Set `draft: true` to keep it
 off the index while you work on it.

@@ -1,22 +1,30 @@
 ---
 import { sitePath } from '../../lib/site-path.mjs';
-import { getCollection, render } from 'astro:content';
+import { render } from 'astro:content';
+import { getPublishedProjects, projectKindLabels } from '../../lib/projects';
 import Base from '../../layouts/Base.astro';
 
 export async function getStaticPaths() {
-  const projects = await getCollection('projects');
+  const projects = await getPublishedProjects();
   return projects.map((project) => ({ params: { slug: project.id }, props: { project } }));
 }
 
 const { project } = Astro.props;
 const { Content } = await render(project);
-const { title, tagline, summary, year, role, status, stack, liveUrl, repoUrl } = project.data;
+const data = project.data;
+const { kind, title, tagline, summary, year, role, status, stack, liveUrl, repoUrl } = data;
 
 const facts = [
   { label: 'Year', value: year },
   { label: 'Role', value: role },
   { label: 'Status', value: status },
 ];
+if (data.kind === 'client') {
+  facts.push(
+    { label: 'Sector', value: data.client.sector },
+    { label: 'Outcome', value: data.client.outcome },
+  );
+}
 ---
 
 <Base title={title} description={summary}>
@@ -25,7 +33,8 @@ const facts = [
       <div class="wrap relative py-20">
         <a href={sitePath('/work')} class="link-wipe text-[0.9rem] text-ink-muted hover:text-ink">← All work</a>
 
-        <h1 class="mt-8 max-w-3xl text-[clamp(2.25rem,5.5vw,4rem)]">{title}</h1>
+        <p class="mt-8 text-sm text-secondary">{projectKindLabels[kind]}</p>
+        <h1 class="mt-2 max-w-3xl text-[clamp(2.25rem,5.5vw,4rem)]">{title}</h1>
         <p class="prose-measure mt-5 text-lg text-ink-muted">{tagline}</p>
 
         <dl class="mt-12 grid gap-8 sm:grid-cols-3">

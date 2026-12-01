@@ -1,5 +1,6 @@
 ---
 title: "All Around Foods"
+kind: product
 tagline: "From saved recipe Reels to a meal on the table."
 summary: "A personal cooking app that brings scattered recipes into one cookbook, turns them into weekly plans and shopping lists, and provides clear steps to cook from."
 year: "2026"

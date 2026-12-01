@@ -1,19 +1,20 @@
 ---
+import type { CollectionEntry } from 'astro:content';
+import { projectKindLabels } from '../lib/projects';
+import { sitePath } from '../lib/site-path.mjs';
+
 interface Props {
-  href: string;
-  title: string;
-  tagline: string;
-  year: string;
-  status: string;
-  stack: string[];
+  project: CollectionEntry<'projects'>;
 }
-const { href, title, tagline, year, status, stack } = Astro.props;
+const { project } = Astro.props;
+const { kind, title, tagline, year, status, stack } = project.data;
 ---
 
 <a
-  href={href}
+  href={sitePath(`/work/${project.id}`)}
   class="group relative block rounded-xl border border-line bg-surface p-7 transition-[transform,border-color,box-shadow] duration-300 ease-out hover:-translate-y-1 hover:border-primary/40 hover:shadow-[0_12px_40px_-18px_rgb(from_var(--glow)_r_g_b/0.45)]"
 >
+  <p class="mb-2 text-sm text-secondary">{projectKindLabels[kind]}</p>
   <div class="flex items-baseline justify-between gap-4">
     <h3 class="font-display text-2xl">{title}</h3>
     <span class="shrink-0 text-[0.8rem] text-ink-muted tabular-nums">{year}</span>
@@ -29,10 +30,10 @@ const { href, title, tagline, year, status, stack } = Astro.props;
     }
   </ul>
 
-  <div class="mt-6 flex items-center justify-between border-t border-line pt-5 text-[0.85rem]">
+  <div class="mt-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-line pt-5 text-[0.85rem]">
     <span class="text-ink-muted">{status}</span>
     <span class="inline-flex items-center gap-1.5 font-500 text-primary">
-      Read the case study
+      View project
       <svg
         class="h-4 w-4 transition-transform duration-300 ease-out group-hover:translate-x-1"
         viewBox="0 0 16 16"

@@ -1,11 +1,13 @@
 ---
 import { sitePath } from '../lib/site-path.mjs';
-import { getCollection } from 'astro:content';
+import { getPublishedProjects } from '../lib/projects';
 import Base from '../layouts/Base.astro';
+import ClientWork from '../components/ClientWork.astro';
 import Marquee from '../components/Marquee.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 
-const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const projects = await getPublishedProjects();
+const selectedWork = projects.filter(({ data }) => data.kind !== 'client');
 const marqueeItems = projects.map((p) => ({
   title: p.data.title,
   href: sitePath(`/work/${p.id}`),
@@ -50,6 +52,11 @@ const marqueeItems = projects.map((p) => ({
 
   <Marquee items={marqueeItems} />
 
+  <section id="client-work" class="wrap pt-20" aria-labelledby="client-work-heading">
+    <h2 id="client-work-heading" class="font-display text-[clamp(1.75rem,3.5vw,2.5rem)]">Client work</h2>
+    <ClientWork projects={projects} />
+  </section>
+
   <section class="wrap py-24">
     <div class="reveal">
       <h2 class="font-display text-[clamp(1.75rem,3.5vw,2.5rem)]">Selected work</h2>
@@ -58,18 +65,11 @@ const marqueeItems = projects.map((p) => ({
       </p>
     </div>
 
-    <div class:list={["mt-12 grid gap-6", projects.length > 1 && "sm:grid-cols-2"]}>
+    <div class:list={["mt-12 grid gap-6", selectedWork.length > 1 && "sm:grid-cols-2"]}>
       {
-        projects.map((project) => (
+        selectedWork.map((project) => (
           <div class="reveal">
-            <ProjectCard
-              href={sitePath(`/work/${project.id}`)}
-              title={project.data.title}
-              tagline={project.data.tagline}
-              year={project.data.year}
-              status={project.data.status}
-              stack={project.data.stack}
-            />
+            <ProjectCard project={project} />
           </div>
         ))
       }

@@ -1,32 +1,24 @@
 ---
-import { sitePath } from '../../lib/site-path.mjs';
-import { getCollection } from 'astro:content';
+import { getPublishedProjects } from '../../lib/projects';
 import Base from '../../layouts/Base.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
 
-const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const projects = await getPublishedProjects();
 ---
 
-<Base title="Work" description="Case studies on the products I've designed, built, and shipped.">
+<Base title="Work" description="Products, independent case studies, and other projects.">
   <section class="wrap py-20">
     <h1 class="text-[clamp(2.25rem,5vw,3.5rem)]">Work</h1>
     <p class="prose-measure mt-5 text-lg text-ink-muted">
-      Each of these is a product I took from an idea to something real people use. The case studies
-      cover the decisions, not just the stack.
+      Products, independent case studies, and other projects. I share what I built, the decisions
+      behind it, and what I learned.
     </p>
 
     <div class:list={["mt-14 grid gap-6", projects.length > 1 && "sm:grid-cols-2"]}>
       {
         projects.map((project) => (
           <div class="reveal">
-            <ProjectCard
-              href={sitePath(`/work/${project.id}`)}
-              title={project.data.title}
-              tagline={project.data.tagline}
-              year={project.data.year}
-              status={project.data.status}
-              stack={project.data.stack}
-            />
+            <ProjectCard project={project} />
           </div>
         ))
       }

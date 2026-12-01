@@ -4,6 +4,7 @@ import ModeToggle from './ModeToggle.astro';
 
 const links = [
   { href: sitePath('/work'), label: 'Work' },
+  { href: sitePath('/client-work'), label: 'Client work' },
   { href: sitePath('/research'), label: 'Research' },
   { href: sitePath('/writing'), label: 'Writing' },
   { href: sitePath('/about'), label: 'About' },
@@ -18,8 +19,8 @@ const isActive = (href: string) => path === href || path.startsWith(`${href}/`);
       Tanner&nbsp;Kunz
     </a>
 
-    <div class="flex items-center gap-5">
-      <ul class="flex items-center gap-4 text-[0.9rem] sm:gap-7">
+    <div class="flex min-w-0 items-center gap-2 sm:gap-5">
+      <ul class="flex min-w-0 flex-wrap items-center gap-x-3 text-[0.9rem] sm:gap-x-7">
       {
         links.map((link) => (
           <li>
@@ -27,7 +28,7 @@ const isActive = (href: string) => path === href || path.startsWith(`${href}/`);
               href={link.href}
               aria-current={isActive(link.href) ? 'page' : undefined}
               class:list={[
-                'link-wipe py-2 transition-colors duration-200',
+                'link-wipe inline-block py-2 whitespace-nowrap transition-colors duration-200',
                 isActive(link.href) ? 'text-ink' : 'text-ink-muted hover:text-ink',
               ]}
             >
