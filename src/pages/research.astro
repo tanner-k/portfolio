@@ -1,100 +1,50 @@
 ---
-import { sitePath } from '../lib/site-path.mjs';
 import { getCollection } from 'astro:content';
-import { getPublishedProjects, projectSections } from '../lib/projects';
-import Base from '../layouts/Base.astro';
+import BoardLayout from '../layouts/BoardLayout.astro';
+import BoardCard from '../components/BoardCard.astro';
 import ProjectCard from '../components/ProjectCard.astro';
+import { getPublishedProjects, projectSections } from '../lib/projects';
+import { sitePath } from '../lib/site-path.mjs';
 
-const studies = (await getPublishedProjects()).filter(({ data }) => projectSections[data.kind] === 'research');
-const posts = (await getCollection('posts', ({ data }) => !data.draft))
-  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+const [projects, posts] = await Promise.all([
+  getPublishedProjects(),
+  getCollection('posts', ({ data }) => !data.draft),
+]);
+const studies = projects.filter(({ data }) => projectSections[data.kind] === 'research');
 const paper = posts.find(({ id }) => id === 'new-ai-businesses');
-const otherPosts = posts.filter(({ id }) => id !== paper?.id);
+const otherPosts = posts.filter(({ id }) => id !== paper?.id)
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 const formatDate = (date: Date, day?: 'numeric') =>
   date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day, timeZone: 'UTC' });
 ---
 
-<Base
+<BoardLayout
   title="Research"
-  section="research"
   description="Research, independent case studies, and writing on AI, work, and business formation."
+  boardId="research"
+  heading="Research"
+  summary="Questions I’m exploring about how AI changes work, who gets to build, and what helps people turn an idea into a business."
+  section="research"
 >
-  <section class="study-sheet reader-sheet" aria-labelledby="research-title">
-    <h1 id="research-title" class="reader-title">Research</h1>
-    <p class="prose-measure mt-5 text-lg text-ink-muted">
-      Questions I&rsquo;m exploring about how AI changes work, who gets to build,
-      and what helps people turn an idea into a business.
-    </p>
-  </section>
-
   {paper && (
-    <article class="study-sheet reader-sheet" aria-labelledby="layoffs-study">
-      <p class="study-kicker">
-        Working paper &middot; {formatDate(paper.data.date)}
-      </p>
-      <h2 id="layoffs-study" class="reader-subtitle mt-4 max-w-3xl">
-        <a href={sitePath(`/writing/${paper.id}`)} class="paper-link">
-          {paper.data.title}
-        </a>
-      </h2>
-      <div class="prose-measure mt-6 space-y-5 text-ink-muted">
-        <p>
-          When a large company lays people off, skilled workers end up competing for a limited
-          number of open jobs. Starting a business adds jobs instead. This paper asks whether
-          layoffs turned into more new businesses once AI tools made it easier for people
-          without a technical background to build products.
-        </p>
-        <p>
-          Using WARN layoff notices, Census business applications and SEC restructuring filings
-          across 34 states, I find that companies increasingly cite AI when cutting jobs (17% of
-          filings in 2026, up from 4% in 2025), and business applications rose. But the state data
-          do not connect the two: layoffs were not followed by detectably more applications after
-          January 2026, and the estimates are too imprecise to rule out a modest effect.
-        </p>
-      </div>
-      <ul class="mt-8 flex flex-wrap gap-x-7 gap-y-3 text-[0.95rem]">
-        <li><a href={sitePath(`/writing/${paper.id}`)} class="paper-link text-ink">Read the paper &rarr;</a></li>
-        <li><a href={sitePath('/papers/new-ai-businesses/new-ai-businesses.pdf')} class="paper-link text-ink-muted hover:text-ink">PDF</a></li>
-        <li>
-          <a href="https://github.com/tanner-k/new-ai-businesses-research" class="paper-link text-ink-muted hover:text-ink">
-            Code and data
-          </a>
-        </li>
-      </ul>
-    </article>
+    <BoardCard id={`writing-${paper.id}`} title={paper.data.title} headingId="layoffs-study" kicker={`Working paper · ${formatDate(paper.data.date)}`} disclosure>
+      <p>Do laid-off workers start more businesses when AI makes building cheaper? Across 34 states, layoffs were followed by no detectable increase in business applications after January 2026, and the estimates were too imprecise to rule out a modest effect.</p>
+      <a slot="actions" href={sitePath(`/writing/${paper.id}`)} class="study-link">Read the paper <span aria-hidden="true">↗</span></a>
+      <a slot="actions" href={sitePath('/papers/new-ai-businesses/new-ai-businesses.pdf')} class="study-link">PDF</a>
+      <a slot="actions" href="https://github.com/tanner-k/new-ai-businesses-research" class="study-link">Code and data</a>
+    </BoardCard>
   )}
 
-  {studies.length > 0 && (
-    <section class="study-sheet reader-sheet" aria-labelledby="studies-heading">
-      <h2 id="studies-heading" class="reader-subtitle">
-        Case studies and research projects
-      </h2>
-      <div class="paper-card-list mt-6">
-        {studies.map((project) => <ProjectCard project={project} />)}
-      </div>
-    </section>
-  )}
+  {studies.map((project, index) => (
+    <ProjectCard project={project} headingId={index === 0 ? 'studies-heading' : undefined} />
+  ))}
 
-  {otherPosts.length > 0 && (
-    <section class="study-sheet reader-sheet" aria-labelledby="writing-heading">
-      <h2 id="writing-heading" class="reader-subtitle">
-        Writing
-      </h2>
-      <ul class="mt-4">
-        {otherPosts.map((post) => (
-          <li class="border-b border-line">
-            <a href={sitePath(`/writing/${post.id}`)} class="group block py-8">
-              <time datetime={post.data.date.toISOString()} class="text-[0.8rem] text-ink-muted tabular-nums">
-                {formatDate(post.data.date, 'numeric')}
-              </time>
-              <h3 class="mt-2 font-display text-2xl transition-colors duration-200 group-hover:text-primary">
-                {post.data.title}
-              </h3>
-              <p class="prose-measure mt-2 text-ink-muted">{post.data.description}</p>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </section>
-  )}
-</Base>
+  {otherPosts.map(({ id, data }, index) => (
+    <BoardCard id={`writing-${id}`} title={data.title} headingId={index === 0 ? 'writing-heading' : undefined} kicker={`Writing · ${formatDate(data.date, 'numeric')}`} disclosure>
+      <p>{data.description}</p>
+      <a slot="actions" href={sitePath(`/writing/${id}`)} class="study-link" aria-label={`Read ${data.title}`}>
+        Read article <span aria-hidden="true">↗</span>
+      </a>
+    </BoardCard>
+  ))}
+</BoardLayout>

@@ -1,5 +1,7 @@
 # Paper design trial
 
+Latest interaction and content arrangement: [Movable portfolio boards](2026-12-01-movable-boards-design.md) supersedes this document’s original fixed-paper positions, sidebar fragment shortcuts, decorative graph and full-content homepage. The shared visual/cursor direction below remains applicable.
+
 Tanner approved the site structure and requested a provisional design exploration based on DESIGN-3.md, with graph paper, handwritten details, and playful cursor effects. He chose “Compare pencil trail and runner with a switch”. This is a local trial, not a final design decision.
 
 ## Visual direction

@@ -19,8 +19,78 @@ SECTIONS = (
     ("research", "Research"),
     ("about", "About"),
 )
-DESK_ROUTES = ("index.html", "design-study/index.html")
+OVERVIEW_ROUTES = ("index.html", "design-study/index.html")
+BOARD_ROUTES = {
+    **dict.fromkeys(OVERVIEW_ROUTES),
+    **{f"{section}/index.html": section for section, _ in SECTIONS},
+}
+SITE = "https://tanner-k.github.io"
+BASE = "/portfolio"
 PIXEL = b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP43+AAAARBAcAM0e2RAAAAAElFTkSuQmCC")
+
+
+class BoardPage(Page):
+    def __init__(self, html):
+        self.cards = {}
+        self.card = None
+        self.section_depth = 0
+        self.anchor_depth = 0
+        self.in_details = False
+        self.in_summary = False
+        super().__init__(html)
+
+    def handle_starttag(self, tag, attrs):
+        super().handle_starttag(tag, attrs)
+        _, attrs = self.tags[-1]
+        if tag == "a":
+            self.anchor_depth += 1
+        if tag == "section":
+            self.section_depth += 1
+        if "data-board-card" in attrs:
+            card_id = attrs.get("id")
+            assert tag == "section" and not self.anchor_depth, f"{card_id}: card wrapped in a link"
+            assert self.card is None and card_id and card_id not in self.cards, f"Invalid card ID: {card_id!r}"
+            self.card = {"tags": [], "text": [], "details": [], "summary": []}
+            self.cards[card_id] = self.card
+            self.card_depth = self.section_depth
+        elif self.card is not None:
+            if tag == "details":
+                self.in_details = True
+            if tag == "summary":
+                self.in_summary = True
+            if tag in ("h2", "summary") or self.in_summary:
+                assert not self.anchor_depth, f"A card's {tag} is wrapped in an action link"
+            self.card["tags"].append((tag, attrs))
+            if self.in_details:
+                self.card["details"].append((tag, attrs))
+
+    def handle_endtag(self, tag):
+        if tag == "a":
+            self.anchor_depth -= 1
+        if tag == "summary":
+            self.in_summary = False
+        if tag == "details":
+            self.in_details = False
+        if tag == "section":
+            if self.card is not None and self.section_depth == self.card_depth:
+                self.card = None
+            self.section_depth -= 1
+
+    def handle_data(self, data):
+        if self.card is not None:
+            self.card["text"].append(data)
+            if self.in_summary:
+                self.card["summary"].append(data)
+
+
+def card_links(card, *, expanded=False):
+    return {attrs.get("href") for tag, attrs in card["details" if expanded else "tags"] if tag == "a"}
+
+
+def card_with_link(board, path):
+    matches = [card for card in board.cards.values() if BASE + path in card_links(card, expanded=True)]
+    assert len(matches) == 1, f"Expected one card with an action link to {path}, got {len(matches)}"
+    return matches[0]
 
 
 def marker(name, field):
@@ -68,10 +138,12 @@ def build(root, *, error=None):
 
 
 def assert_omitted(dist, names):
+    private_markers = []
     for name in names:
         assert not (dist / "work" / name).exists(), f"Unexpected public route for {name}"
         assert not list(dist.rglob(f"{name}-source.*")), f"Unexpected public Markdown image for {name}"
-    private_markers = [marker(name, field).encode() for name in names for field in FIELDS]
+        private_markers.extend((f"/work/{name}".encode(), f"/images/clients/{name}".encode()))
+        private_markers.extend(marker(name, field).encode() for field in FIELDS)
     for file in dist.rglob("*"):
         if file.is_file():
             data = file.read_bytes()
@@ -86,92 +158,137 @@ def write_asset(root, name):
     return path
 
 
-def client_section(page):
-    assert 'id="client-work"' in page, "Client work section is missing"
-    return page.split('id="client-work"', 1)[1].split("</section>", 1)[0]
-
-
-def check_nav(page, active=None, *, desk=False):
+def check_nav(page, active=None):
     sidebar = page.split("<aside ", 1)[1].split("</aside>", 1)[0]
-    if not desk:
-        assert 'href="/portfolio/"' in sidebar, "Reading sidebar has no link to the homepage"
+    sidebar_tags = Page(sidebar.split(">", 1)[1]).tags
+    assert any(tag == "a" and attrs.get("aria-label") == "Fieldnotes home" and attrs.get("href") == BASE + "/"
+               for tag, attrs in sidebar_tags), "Sidebar wordmark has no link to the homepage"
     nav = sidebar.split("<nav ", 1)[1].split("</nav>", 1)[0]
     links = re.findall(r"<a\b([^>]*)>(.*?)</a>", nav, flags=re.S)
-    prefix = "#" if desk else "/portfolio/"
     links = [(re.search(r'href="([^"]+)"', attrs)[1], label.split("<span", 1)[0].strip(), attrs)
              for attrs, label in links]
-    assert [(href, label) for href, label, _ in links] == [(prefix + section, label) for section, label in SECTIONS]
+    assert [(href, label) for href, label, _ in links] == [(f"{BASE}/{section}", label) for section, label in SECTIONS]
     current = [href for href, _, attrs in links if 'aria-current="page"' in attrs]
-    expected = [f"/portfolio/{active}"] if active else []
+    expected = [f"{BASE}/{active}"] if active else []
     assert current == expected, f"Expected current sidebar links {expected!r}, got {current!r}"
 
 
 def check_paper_shell(dist):
+    board_ids = set()
     for file in dist.rglob("*.html"):
         relative = file.relative_to(dist).as_posix()
         if relative in REDIRECTS:
             continue
         html = file.read_text(encoding="utf-8")
-        page = Page(html)
+        page = BoardPage(html)
         body = [attrs for tag, attrs in page.tags if tag == "body"]
         sidebars = [attrs for tag, attrs in page.tags if tag == "aside" and "data-paper-sidebar" in attrs]
         mains = [attrs for tag, attrs in page.tags if tag == "main"]
         controls = [attrs for tag, attrs in page.tags if tag == "fieldset" and "data-paper-cursor" in attrs]
         canvases = [attrs for tag, attrs in page.tags if tag == "canvas" and "data-paper-cursor-canvas" in attrs]
-        assert len(body) == 1 and "design-study" in body[0].get("class", "").split(), f"{relative}: missing paper body"
+        assert len(body) == 1 and {"design-study", "study-grid"} <= set(body[0].get("class", "").split()), relative
         assert len(sidebars) == len(mains) == 1, f"{relative}: expected one paper sidebar and main"
         assert len(controls) == len(canvases) == 1, f"{relative}: expected one cursor component"
         assert canvases[0].get("aria-hidden") == "true", f"{relative}: decorative canvas is exposed"
+        canonical = SITE + BASE + "/" + relative.removesuffix("index.html")
+        assert page.canonicals == [canonical], f"{relative}: expected canonical {canonical}"
+        robots = [attrs.get("content") for tag, attrs in page.tags if tag == "meta" and attrs.get("name") == "robots"]
+        assert robots == (["noindex"] if relative == "design-study/index.html" else []), relative
+        assert "study-sketch" not in html and "Set the test first." not in html, f"{relative}: graph sketch remains"
 
         worlds = [attrs for _, attrs in page.tags if "data-desk-world" in attrs]
         switches = [attrs for tag, attrs in page.tags if tag == "input" and "data-desk-toggle" in attrs]
-        if relative in DESK_ROUTES:
+        if relative in BOARD_ROUTES:
             assert mains[0].get("id") == "desk-content" and len(worlds) == 1, relative
+            assert "data-paper-reader" not in mains[0], relative
+            board_id = mains[0].get("data-board-id")
+            assert board_id and board_id not in board_ids, f"{relative}: missing or repeated board ID"
+            board_ids.add(board_id)
             assert len(switches) == 1 and switches[0].get("role") == "switch" and "checked" in switches[0], relative
-            jumps = {attrs.get("href") for tag, attrs in page.tags if tag == "a" and "data-desk-jump" in attrs}
-            assert jumps == {"#desk-home", "#professional", "#projects", "#research", "#about"}, relative
-            assert {href[1:] for href in jumps} <= page.ids, f"{relative}: desk navigation is missing a target"
-            heading_suffix = "heading" if relative == "index.html" else "title"
-            for section, _ in SECTIONS:
-                heading = f"{section}-{heading_suffix}"
-                assert any(tag == "h2" and attrs.get("id") == heading for tag, attrs in page.tags), heading
-            if relative == "index.html":
-                assert "main" in page.ids, "Home is missing its original #main fragment"
-            check_nav(html, desk=True)
+            for zoom_action in ("out", "in", "reset", "fit"):
+                assert any(tag == "button" and f"data-desk-zoom-{zoom_action}" in attrs
+                           for tag, attrs in page.tags), f"{relative}: missing zoom {zoom_action} control"
+            assert any(tag == "button" and "data-board-reset" in attrs for tag, attrs in page.tags), relative
+            assert sum(tag == "h1" for tag, _ in page.tags) == 1, f"{relative}: expected one board title"
+            for card_id, card in page.cards.items():
+                card_tags = [tag for tag, _ in card["tags"]]
+                assert card_tags.count("h2") == 1 and "h1" not in card_tags, f"{relative}#{card_id}: invalid card heading"
+                move_controls = [attrs for tag, attrs in card["tags"] if tag == "button" and "data-board-move" in attrs]
+                assert len(move_controls) == 1, f"{relative}#{card_id}: expected one move button"
+                assert "disabled" not in move_controls[0] and move_controls[0].get("tabindex") != "-1", card_id
+                instructions = set(move_controls[0].get("aria-describedby", "").split())
+                assert instructions and instructions <= page.ids, f"{relative}#{card_id}: missing move instructions"
+                if relative in OVERVIEW_ROUTES:
+                    assert not card["details"], f"{relative}#{card_id}: overview card has an inline disclosure"
+                else:
+                    detail_tags = [tag for tag, _ in card["details"]]
+                    assert detail_tags[:2] == ["details", "summary"] and detail_tags.count("details") == 1, card_id
+                    assert "open" not in card["details"][0][1], f"{relative}#{card_id}: details are open by default"
+                    assert "See more" in "".join(card["summary"]).strip(), f"{relative}#{card_id}: missing See more control"
+                    assert "p" in detail_tags and card_links(card, expanded=True), f"{relative}#{card_id}: empty disclosure"
+                    assert card_links(card) == card_links(card, expanded=True), f"{relative}#{card_id}: detail link outside disclosure"
+            check_nav(html, BOARD_ROUTES[relative])
         else:
             assert mains[0].get("id") == "main" and "data-paper-reader" in mains[0], relative
-            assert not worlds and not switches, f"{relative}: reading page has desk controls"
-            if relative == "professional/index.html":
-                assert "strider-heading" in page.ids, "Professional is missing its Strider heading fragment"
+            assert not worlds and not switches and not page.cards, f"{relative}: reading page has a board"
+
+    for file in (*dist.rglob("*.css"), *dist.rglob("*.html")):
+        css = file.read_text(encoding="utf-8")
+        for tape in ("--paper-tape", ".study-sheet::before", ".reader-sheet::before"):
+            assert tape not in css, f"{file.relative_to(dist)}: decorative tape remains"
 
 
-def check_sections(root, granted):
-    dist = root / "dist"
-    home = (dist / "index.html").read_text(encoding="utf-8")
-    home_main = home.split("<main", 1)[1].split("</main>", 1)[0]
-    assert (dist / "professional/index.html").is_file(), "Professional page is missing"
-    professional = (dist / "professional/index.html").read_text(encoding="utf-8")
-    projects = (dist / "projects/index.html").read_text(encoding="utf-8")
-    research = (dist / "research/index.html").read_text(encoding="utf-8")
-    about = (dist / "about/index.html").read_text(encoding="utf-8")
-    for section, page in (
-        ("professional", professional), ("projects", projects), ("research", research), ("about", about),
-    ):
-        check_nav(page, section)
-        assert f'href="/portfolio/{section}"' in home_main, f"Home has no link to {section}"
-    assert home.index('id="client-work"') < home.index('id="projects"')
+def check_overviews(dist):
+    for relative in OVERVIEW_ROUTES:
+        html = (dist / relative).read_text(encoding="utf-8")
+        board = BoardPage(html)
+        is_home = relative == "index.html"
+        assert set(board.cards) == {section for section, _ in SECTIONS}, f"{relative}: expected four section cards"
+        assert {"desk-home", "client-work", "main" if is_home else "intro-title"} <= board.ids, relative
+        for section, label in SECTIONS:
+            card = board.cards[section]
+            heading = f"{section}-{'heading' if is_home else 'title'}"
+            assert any(tag == "h2" and attrs.get("id") == heading for tag, attrs in card["tags"]), heading
+            assert card_links(card) == {f"{BASE}/{section}"}, f"{relative}#{section}: expected one section action"
+            assert label in card["text"] and "See more" in "".join(card["text"]), heading
+            assert any(tag == "p" for tag, _ in card["tags"]), f"{relative}#{section}: missing section summary"
 
-    product_href = 'href="/portfolio/work/stories-restored"'
-    product = home_main.split(product_href, 1)[1].split("</a>", 1)[0]
+        main = html.split("<main", 1)[1].split("</main>", 1)[0]
+        for path in ("work/", "writing/", "professional/strider", "about/details"):
+            assert f'href="{BASE}/{path}' not in main, f"{relative}: overview links directly to {path}"
+        for fact in ("Stories Restored", "Public case study · reproducible", "71%", "97.5%"):
+            assert fact not in main, f"{relative}: overview includes item content {fact!r}"
+
+
+def check_sections(dist, granted):
+    listings = {section: (dist / section / "index.html").read_text(encoding="utf-8") for section, _ in SECTIONS}
+    boards = {section: BoardPage(html) for section, html in listings.items()}
+    for section, title in SECTIONS:
+        main = listings[section].split("<main", 1)[1].split("</main>", 1)[0]
+        assert re.search(fr"<h1\b[^>]*>\s*{title}\s*</h1>", main), f"{section} board title is missing"
+        assert f'href="{BASE}/"' in main, f"{section} board has no link to the overview"
+
+    fragments = {
+        "professional": {"professional-title", "strider-heading", "client-work", "client-work-heading"},
+        "projects": {"projects-title"},
+        "research": {"research-title", "layoffs-study", "studies-heading", "writing-heading"},
+        "about": {"about-title", "work-heading", "role-heading"},
+    }
+    for section, ids in fragments.items():
+        assert ids <= boards[section].ids, f"{section}: missing existing fragments {ids - boards[section].ids}"
+
+    product_card = card_with_link(boards["projects"], "/work/stories-restored")
+    product = "".join(product_card["text"])
     for fact in ("Product", "2026", "Next.js 15", "TypeScript", "Supabase", "Google Gemini", "OpenAI", "Live in production"):
-        assert fact in product, f"Stories Restored desk entry is missing {fact!r}"
-    assert "Lemon Squeezy" not in product, "Stories Restored desk entry should show the first five technologies"
-    study_href = 'href="/portfolio/work/deere-farm-roi-copilot"'
-    study = home_main.split(study_href, 1)[1].split("</article>", 1)[0]
-    assert "Public case study · reproducible" in study, "Deere desk entry is missing its status"
+        assert fact in product, f"Stories Restored card is missing {fact!r}"
+    assert "Lemon Squeezy" not in product, "Stories Restored card should show the first five technologies"
+    assert "https://storiesrestored.com" in card_links(product_card, expanded=True), "Stories Restored website link is missing"
+    study = "".join(card_with_link(boards["research"], "/work/deere-farm-roi-copilot")["text"])
+    assert "Public case study · reproducible" in study, "Deere card is missing its status"
+    assert "Independent case study" in study
 
-    listings = {"professional": professional, "projects": projects, "research": research}
     for route, section in (
+        ("professional/strider", "professional"),
         (f"work/{granted}", "professional"),
         ("work/stories-restored", "projects"),
         ("work/all-around-foods", "projects"),
@@ -179,23 +296,37 @@ def check_sections(root, granted):
         ("work/fixture-research", "research"),
         ("writing/new-ai-businesses", "research"),
         ("writing/fixture-published", "research"),
+        ("about/details#background", "about"),
+        ("about/details#work-heading", "about"),
+        ("about/details#role-heading", "about"),
     ):
-        link = f'href="/portfolio/{route}"'
+        card_with_link(boards[section], f"/{route}")
+        link = f'href="{BASE}/{route}"'
         assert [name for name, page in listings.items() if link in page] == [section], route
-        detail = (dist / route / "index.html").read_text(encoding="utf-8")
+        detail_route, _, fragment = route.partition("#")
+        detail = (dist / detail_route / "index.html").read_text(encoding="utf-8")
         check_nav(detail, section)
-        assert f'href="/portfolio/{section}"' in detail.split('<main', 1)[1], f"No back link on {route}"
-    assert research.count("Layoffs, AI and New Businesses: Early Evidence from US States") == 1
-    assert "Independent case study" in research
+        assert f'href="{BASE}/{section}"' in detail.split("<main", 1)[1], f"No back link on {route}"
+        assert not fragment or fragment in Page(detail).ids, f"Missing detail fragment on {route}"
+
+    strider = (dist / "professional/strider/index.html").read_text(encoding="utf-8")
+    for fact in ("hundreds of millions", "71%", "83%", "86%", "90%", "97.5%", "bias tests"):
+        assert fact in strider, f"Strider write-up is missing {fact!r}"
+    paper = card_with_link(boards["research"], "/writing/new-ai-businesses")
+    paper_title = "Layoffs, AI and New Businesses: Early Evidence from US States"
+    assert sum(card["text"].count(paper_title) for card in boards["research"].cards.values()) == 1
+    assert f"{BASE}/papers/new-ai-businesses/new-ai-businesses.pdf" in card_links(paper, expanded=True)
+    assert "https://github.com/tanner-k/new-ai-businesses-research" in card_links(paper, expanded=True)
     assert not (dist / "writing/fixture-draft").exists(), "Draft post has a public detail route"
+    for file in dist.rglob("*"):
+        if file.is_file():
+            data = file.read_bytes()
+            assert b"fixture-draft" not in data and b"Fixture draft article" not in data, f"{file}: draft post leaked"
     assert not list(dist.rglob("fixture-draft-source.*")), "Draft post has a public Markdown image"
-    for file in dist.rglob("*.html"):
-        page = file.read_text(encoding="utf-8")
-        assert "fixture-draft" not in page and "Fixture draft article" not in page, f"{file}: draft post is listed"
 
     for relative in REDIRECTS:
         page = Page((dist / relative).read_text(encoding="utf-8"))
-        errors = redirect_errors(dist, relative, page, "https://tanner-k.github.io", "/portfolio")
+        errors = redirect_errors(dist, relative, page, SITE, BASE)
         assert not errors, "\n".join(errors)
 
 
@@ -260,15 +391,22 @@ draft: true
     assert list(dist.rglob(f"{granted}-source.*")), "Granted Markdown image is missing"
     assert (dist / asset.relative_to(root / "public")).read_bytes() == asset.read_bytes()
     check_paper_shell(dist)
-    check_sections(root, granted)
+    check_overviews(dist)
+    check_sections(dist, granted)
 
-    client_pages = (*DESK_ROUTES, "professional/index.html")
-    for route in client_pages:
-        clients = client_section((dist / route).read_text(encoding="utf-8"))
-        assert marker(granted, "title") in clients, f"{route}: granted project card is missing"
-        assert marker(granted, "outcome") in clients, f"{route}: granted project outcome is missing"
-        assert f'href="/portfolio/work/{granted}"' in clients, f"{route}: granted project card has no detail link"
-        assert "Deere Farm ROI Copilot" not in clients, f"{route}: research case study is listed as client work"
+    professional = dist / "professional/index.html"
+    professional_html = professional.read_text(encoding="utf-8")
+    client = card_with_link(BoardPage(professional_html), f"/work/{granted}")
+    client_text = "".join(client["text"])
+    assert marker(granted, "title") in client_text, "Professional is missing the granted project card"
+    assert marker(granted, "outcome") in client_text, "Professional is missing the granted project outcome"
+    assert "Deere Farm ROI Copilot" not in professional_html, "Research case study is listed as client work"
+    approved_pages = {professional, dist / f"work/{granted}/index.html"}
+    for file in set(dist.rglob("*.html")) - approved_pages:
+        html = file.read_text(encoding="utf-8")
+        assert f"/work/{granted}" not in html, f"{file}: granted client listed outside Professional"
+        for field in FIELDS:
+            assert marker(granted, field) not in html, f"{file}: granted client content outside Professional"
 
     write_client(root, granted, "pending")
     build(root, error=f"public/images/clients/{granted}")
@@ -276,10 +414,9 @@ draft: true
     build(root)
     assert_omitted(dist, [granted, pending, denied, omitted])
     assert not (dist / asset.relative_to(root / "public")).exists(), "Revoked client's asset is stale"
-    for route in client_pages:
-        clients = client_section((dist / route).read_text(encoding="utf-8"))
-        assert "I help teams turn data and AI ideas into useful systems" in clients, f"{route}: client intro is missing"
-        assert 'href="mailto:tanner.kunz22@gmail.com"' in clients, f"{route}: client contact link is missing"
+    client_intro = BoardPage(professional.read_text(encoding="utf-8")).cards["client-work"]
+    assert "I help teams turn data and AI ideas into useful systems" in "".join(client_intro["text"])
+    assert "mailto:tanner.kunz22@gmail.com" in card_links(client_intro, expanded=True), "Client contact link is missing"
 
     unknown_asset = write_asset(root, "fixture-unknown")
     build(root, error="public/images/clients/fixture-unknown")
@@ -320,4 +457,4 @@ if __name__ == "__main__":
         write_client(root, "fixture-existing-client", "granted")
         write_asset(root, "fixture-existing-client")
         check_empty_project_store(root)
-    print("Verified paper layouts, section navigation, listing groups, and client permission in isolated Astro builds")
+    print("Verified movable board hierarchy, paper readers, and client permission in isolated Astro builds")

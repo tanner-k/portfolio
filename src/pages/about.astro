@@ -1,72 +1,34 @@
 ---
-import Base from '../layouts/Base.astro';
+import BoardLayout from '../layouts/BoardLayout.astro';
+import BoardCard from '../components/BoardCard.astro';
+import { sitePath } from '../lib/site-path.mjs';
 ---
 
-<Base
+<BoardLayout
   title="About"
-  section="about"
   description="Background, how I work, and the role I'm looking for."
+  boardId="about"
+  heading="About"
+  section="about"
 >
-  <section class="study-sheet reader-sheet" aria-labelledby="about-title">
-    <h1 id="about-title" class="reader-title">About</h1>
+  <BoardCard id="background" title="Background" kicker="Salt Lake City" disclosure>
+    <p>I came to AI engineering through data science. I studied economics at Brigham Young University.</p>
+    <a slot="actions" href={sitePath('/about/details#background')} class="study-link">
+      Read about my background <span aria-hidden="true">↗</span>
+    </a>
+  </BoardCard>
 
-    <div class="prose-measure mt-5 space-y-5 text-lg text-ink-muted">
-      <p>
-        I&rsquo;m a data scientist turned AI engineer in Salt Lake City.
-      </p>
-      <p>
-        I studied economics at Brigham Young University, and it is still how I approach a problem:
-        what decision is being made, who is making it, and what would change their mind.
-      </p>
-      <p>
-        On my own, I have been building a live photo restoration product, a cooking app
-        my wife and I use every week, a research paper on layoffs and new business formation, and
-        a case study on who should own a precision-farming machine.
-      </p>
-    </div>
-  </section>
+  <BoardCard id="how-i-work" title="How I work" headingId="work-heading" kicker="Research and engineering" disclosure>
+    <p>I start with the customer’s decision, set the test before running it, and ship the smallest version I can learn from.</p>
+    <a slot="actions" href={sitePath('/about/details#work-heading')} class="study-link">
+      Read how I work <span aria-hidden="true">↗</span>
+    </a>
+  </BoardCard>
 
-  <section class="study-sheet reader-sheet" aria-labelledby="work-heading">
-    <h2 id="work-heading" class="reader-subtitle">How I work</h2>
-    <div class="prose-measure mt-5 space-y-5 text-ink-muted">
-      <p>
-        <strong class="text-ink">Start from the customer&rsquo;s decision.</strong> The useful
-        question is rarely &ldquo;can a model do this?&rdquo; It is what someone is trying to
-        decide, and what evidence would settle it.
-      </p>
-      <p>
-        <strong class="text-ink">Set the test first, then report what it says.</strong> I fix
-        how a result will be judged before I run it. If the answer goes against my idea, that
-        goes in the write-up too.
-      </p>
-      <p>
-        <strong class="text-ink">Ship the smallest real version.</strong> Most projects that
-        sound like they need a large system need a smaller one in front of users sooner. Real
-        usage answers questions that planning cannot.
-      </p>
-      <p>
-        <strong class="text-ink">Let agents type; keep the judgement.</strong> I build with AI
-        coding agents every day. They are fast at writing code and poor at knowing whether it
-        answers the right question, so that part stays with me.
-      </p>
-    </div>
-  </section>
-
-  <section class="study-sheet reader-sheet" aria-labelledby="role-heading">
-    <h2 id="role-heading" class="reader-subtitle">What I&rsquo;m looking for</h2>
-    <div class="prose-measure mt-5 space-y-5 text-ink-muted">
-      <p>
-        I&rsquo;m looking for a forward-deployed or AI engineering role. I do my best work close
-        to the person with the problem, while the question is still fuzzy and someone has to
-        work out what is worth building.
-      </p>
-      <p>
-        I would like to do that on a team that cares whether the thing still works after the
-        demo.
-      </p>
-      <a href="mailto:tanner.kunz22@gmail.com" class="paper-link inline-block font-semibold">
-        Get in touch
-      </a>
-    </div>
-  </section>
-</Base>
+  <BoardCard id="role" title="What I’m looking for" headingId="role-heading" kicker="Forward-deployed and AI engineering" disclosure>
+    <p>I do my best work close to the person with the problem, while the question is still open.</p>
+    <a slot="actions" href={sitePath('/about/details#role-heading')} class="study-link">
+      Read about the role I’m looking for <span aria-hidden="true">↗</span>
+    </a>
+  </BoardCard>
+</BoardLayout>

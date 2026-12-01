@@ -1,0 +1,83 @@
+/** @typedef {{ x: number, y: number }} Point */
+/** @typedef {{ width: number, height: number }} Size */
+
+// Bound restored coordinates so a bad storage value cannot create an enormous scroll area.
+const maxCoordinate = 12_000;
+
+/**
+ * @param {Size[]} cards
+ * @param {{ inset: number, gap: number, contentTop: number }} options
+ * @returns {Point[]}
+ */
+export function arrangeBoardCards(cards, { inset, gap, contentTop }) {
+  const leftWidth = Math.max(0, ...cards.filter((_, index) => index % 2 === 0).map(({ width }) => width));
+  const positions = [];
+  let y = contentTop;
+
+  for (let index = 0; index < cards.length; index += 2) {
+    const left = cards[index];
+    const right = cards[index + 1];
+    positions.push({ x: inset, y });
+    if (right) positions.push({ x: inset + leftWidth + gap, y });
+    y += Math.max(left.height, right?.height ?? 0) + gap;
+  }
+  return positions;
+}
+
+/**
+ * @param {Point} pointer
+ * @param {Point} worldOrigin
+ * @param {number} scale
+ * @param {Point} grabOffset
+ * @returns {Point}
+ */
+export function boardPositionFromPointer(pointer, worldOrigin, scale, grabOffset) {
+  return {
+    x: (pointer.x - worldOrigin.x) / scale - grabOffset.x,
+    y: (pointer.y - worldOrigin.y) / scale - grabOffset.y,
+  };
+}
+
+/** @param {Point} position @param {Point} minimum @returns {Point} */
+export function clampBoardPosition(position, minimum) {
+  return {
+    x: Math.max(minimum.x, Math.min(maxCoordinate, Math.round(position.x))),
+    y: Math.max(minimum.y, Math.min(maxCoordinate, Math.round(position.y))),
+  };
+}
+
+/** @param {unknown} value */
+function isCoordinate(value) {
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= maxCoordinate;
+}
+
+/**
+ * @param {string | null} raw
+ * @param {Set<string>} cardIds
+ * @returns {Map<string, Point>}
+ */
+export function readBoardPositions(raw, cardIds) {
+  /** @type {Map<string, Point>} */
+  const positions = new Map();
+  if (!raw) return positions;
+
+  try {
+    const entries = JSON.parse(raw);
+    if (!Array.isArray(entries)) return positions;
+
+    for (const entry of entries) {
+      if (!Array.isArray(entry) || entry.length !== 2) continue;
+      const [id, point] = entry;
+      if (cardIds.has(id) && isCoordinate(point?.x) && isCoordinate(point?.y)) {
+        positions.set(id, { x: point.x, y: point.y });
+      }
+    }
+  } catch {}
+
+  return positions;
+}
+
+/** @param {Map<string, Point>} positions */
+export function writeBoardPositions(positions) {
+  return JSON.stringify([...positions]);
+}

@@ -1,22 +1,18 @@
 ---
 import { getPublishedProjects, projectSections } from '../lib/projects';
-import Base from '../layouts/Base.astro';
+import BoardLayout from '../layouts/BoardLayout.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 
 const products = (await getPublishedProjects()).filter(({ data }) => projectSections[data.kind] === 'projects');
 ---
 
-<Base title="Projects" description="Personal products I build and use." section="projects">
-  <section class="study-sheet reader-sheet" aria-labelledby="projects-title">
-    <h1 id="projects-title" class="reader-title">Projects</h1>
-    <p class="prose-measure mt-5 text-lg text-ink-muted">
-      Personal products I&rsquo;ve built, the decisions behind them, and what I learned shipping them.
-    </p>
-
-    {products.length > 0 && (
-      <div class="paper-card-list mt-8">
-        {products.map((project) => <ProjectCard project={project} />)}
-      </div>
-    )}
-  </section>
-</Base>
+<BoardLayout
+  title="Projects"
+  description="Personal products I build and use."
+  boardId="projects"
+  heading="Projects"
+  summary="Personal products I’ve built, the decisions behind them, and what I learned shipping them."
+  section="projects"
+>
+  {products.map((project) => <ProjectCard project={project} />)}
+</BoardLayout>

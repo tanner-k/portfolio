@@ -1,0 +1,61 @@
+---
+import PaperLayout from './PaperLayout.astro';
+import type { SiteSection } from '../lib/sections';
+import { sitePath } from '../lib/site-path.mjs';
+
+interface Props {
+  title: string;
+  description: string;
+  boardId: string;
+  heading: string;
+  summary?: string;
+  section?: SiteSection;
+  noindex?: boolean;
+}
+
+const { title, description, boardId, heading, summary, section, noindex } = Astro.props;
+const headingId = section ? `${section}-title` : noindex ? 'intro-title' : 'main';
+---
+
+<PaperLayout desk {title} {description} {section} {noindex}>
+  <div slot="desk-controls" class="study-desk-setting" data-desk-setting hidden>
+    <label class="study-switch">
+      <input type="checkbox" role="switch" data-desk-toggle checked />
+      <span>Draggable desk</span>
+    </label>
+    <p data-desk-hint>Drag cards to arrange them or drag empty space to pan.</p>
+    <div class="study-zoom" data-desk-zoom hidden>
+      <div class="study-zoom-controls" role="group" aria-label="Desk zoom">
+        <button type="button" data-desk-zoom-out aria-label="Zoom out">−</button>
+        <button type="button" data-desk-zoom-reset aria-label="75%, reset desk zoom to 100%" title="Reset desk zoom to 100%">
+          <span data-desk-zoom-value>75%</span>
+        </button>
+        <button type="button" data-desk-zoom-in aria-label="Zoom in">+</button>
+        <button type="button" data-desk-zoom-fit>Show all</button>
+        <button type="button" data-board-reset>Reset layout</button>
+      </div>
+    </div>
+    <p id="board-move-instructions" hidden>Use the arrow keys to move the card. Hold Shift for larger steps. Press Escape to undo this move.</p>
+    <p class="sr-only" data-board-status role="status"></p>
+  </div>
+
+  <main id="desk-content" class="study-viewport study-grid" data-board-id={boardId} tabindex="-1" aria-labelledby={headingId}>
+    <div class="study-stage" data-desk-stage>
+      <div class="study-world" data-desk-world>
+        <header id={section ? undefined : 'desk-home'} class="study-board-header" data-board-header>
+          {section && <a class="study-return" href={sitePath('/')}><span aria-hidden="true">←</span> Back to overview</a>}
+          <h1 id={headingId}>{heading}</h1>
+          {summary && <p>{summary}</p>}
+          {Astro.slots.has('actions') && <div class="study-board-actions"><slot name="actions" /></div>}
+        </header>
+        <slot />
+      </div>
+    </div>
+  </main>
+</PaperLayout>
+
+<script>
+  import { setupBoard } from '../lib/board-controller';
+
+  setupBoard();
+</script>
