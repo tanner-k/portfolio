@@ -223,11 +223,12 @@
     document.addEventListener('visibilitychange', reset);
     window.addEventListener('blur', reset);
     window.addEventListener('resize', resize);
-    window.addEventListener('pageshow', (event) => {
-      if (event.persisted) {
+    window.addEventListener('pageshow', () => {
+      // Session history can restore the old radio selection after pageshow.
+      requestAnimationFrame(() => {
         restoreChoice();
         syncSettings();
-      }
+      });
     });
     restoreChoice();
     syncSettings();

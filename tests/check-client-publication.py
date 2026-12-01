@@ -131,10 +131,18 @@ def check_paper_shell(dist):
             jumps = {attrs.get("href") for tag, attrs in page.tags if tag == "a" and "data-desk-jump" in attrs}
             assert jumps == {"#desk-home", "#professional", "#projects", "#research", "#about"}, relative
             assert {href[1:] for href in jumps} <= page.ids, f"{relative}: desk navigation is missing a target"
+            heading_suffix = "heading" if relative == "index.html" else "title"
+            for section, _ in SECTIONS:
+                heading = f"{section}-{heading_suffix}"
+                assert any(tag == "h2" and attrs.get("id") == heading for tag, attrs in page.tags), heading
+            if relative == "index.html":
+                assert "main" in page.ids, "Home is missing its original #main fragment"
             check_nav(html, desk=True)
         else:
             assert mains[0].get("id") == "main" and "data-paper-reader" in mains[0], relative
             assert not worlds and not switches, f"{relative}: reading page has desk controls"
+            if relative == "professional/index.html":
+                assert "strider-heading" in page.ids, "Professional is missing its Strider heading fragment"
 
 
 def check_sections(root, granted):
@@ -152,6 +160,15 @@ def check_sections(root, granted):
         check_nav(page, section)
         assert f'href="/portfolio/{section}"' in home_main, f"Home has no link to {section}"
     assert home.index('id="client-work"') < home.index('id="projects"')
+
+    product_href = 'href="/portfolio/work/stories-restored"'
+    product = home_main.split(product_href, 1)[1].split("</a>", 1)[0]
+    for fact in ("Product", "2026", "Next.js 15", "TypeScript", "Supabase", "Google Gemini", "OpenAI", "Live in production"):
+        assert fact in product, f"Stories Restored desk entry is missing {fact!r}"
+    assert "Lemon Squeezy" not in product, "Stories Restored desk entry should show the first five technologies"
+    study_href = 'href="/portfolio/work/deere-farm-roi-copilot"'
+    study = home_main.split(study_href, 1)[1].split("</article>", 1)[0]
+    assert "Public case study · reproducible" in study, "Deere desk entry is missing its status"
 
     listings = {"professional": professional, "projects": projects, "research": research}
     for route, section in (

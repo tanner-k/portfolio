@@ -24,6 +24,9 @@ interface Props {
   description: string;
   noindex?: boolean;
 }
+
+const headingSuffix = Astro.props.noindex ? 'title' : 'heading';
+const introHeading = Astro.props.noindex ? 'intro-title' : 'main';
 ---
 
 <PaperLayout desk {...Astro.props}>
@@ -48,9 +51,9 @@ interface Props {
   <main id="desk-content" class="study-viewport study-grid" tabindex="-1" aria-label="Portfolio">
     <div class="study-stage" data-desk-stage>
       <div class="study-world" data-desk-world>
-        <section id="desk-home" class="study-sheet study-intro" tabindex="-1" aria-labelledby="intro-title">
+        <section id="desk-home" class="study-sheet study-intro" tabindex="-1" aria-labelledby={introHeading}>
           <p class="study-kicker">Tanner Kunz <span aria-hidden="true">/</span> AI engineer</p>
-          <h1 id="intro-title">I build AI systems, then <em>prove</em> whether they work.</h1>
+          <h1 id={introHeading}>I build AI systems, then <em>prove</em> whether they work.</h1>
           <p>
             I spent four years as a data scientist and AI engineer, building matching and retrieval systems
             over hundreds of millions of records. I’m looking for a forward-deployed or AI engineering
@@ -62,8 +65,8 @@ interface Props {
           </div>
         </section>
 
-        <section id="professional" class="study-sheet study-professional" tabindex="-1" aria-labelledby="professional-title">
-          <h2 id="professional-title">Professional</h2>
+        <section id="professional" class="study-sheet study-professional" tabindex="-1" aria-labelledby={`professional-${headingSuffix}`}>
+          <h2 id={`professional-${headingSuffix}`}>Professional</h2>
           <p class="study-kicker">Strider Technologies <span aria-hidden="true">/</span> 2022–2026</p>
           <p>
             I built record-matching pipelines, retrieval models, and bias tests for AI screening.
@@ -80,8 +83,8 @@ interface Props {
           </section>
         </section>
 
-        <section id="projects" class="study-sheet study-projects" tabindex="-1" aria-labelledby="projects-title">
-          <h2 id="projects-title">Projects</h2>
+        <section id="projects" class="study-sheet study-projects" tabindex="-1" aria-labelledby={`projects-${headingSuffix}`}>
+          <h2 id={`projects-${headingSuffix}`}>Projects</h2>
           <p>Personal products for restoring old photos and planning what to cook.</p>
           {products.length > 0 && (
             <ul class="study-products">
@@ -97,8 +100,11 @@ interface Props {
                         />
                       )}
                       <div>
+                        <p class="study-kicker">{projectKindLabels[data.kind]} · {data.year}</p>
                         <h3>{data.title}</h3>
                         <p>{data.tagline}</p>
+                        <p class="study-project-fact">{data.stack.slice(0, 5).join(' · ')}</p>
+                        <p class="study-project-fact">{data.status}</p>
                       </div>
                       <span aria-hidden="true">↗</span>
                     </a>
@@ -110,8 +116,8 @@ interface Props {
           <a class="study-link" href={sitePath('/projects')}>See all projects <span aria-hidden="true">↗</span></a>
         </section>
 
-        <section id="research" class="study-sheet study-research" tabindex="-1" aria-labelledby="research-title">
-          <h2 id="research-title">Research</h2>
+        <section id="research" class="study-sheet study-research" tabindex="-1" aria-labelledby={`research-${headingSuffix}`}>
+          <h2 id={`research-${headingSuffix}`}>Research</h2>
           <p>A working paper on layoffs, AI, and new businesses, alongside independent case studies.</p>
           <div class="study-reading-list">
             {paper && (
@@ -126,14 +132,15 @@ interface Props {
                 <p class="study-kicker">{projectKindLabels[data.kind]}</p>
                 <h3><a href={sitePath(`/work/${id}`)}>{data.title}</a></h3>
                 <p>{data.tagline}</p>
+                <p class="study-project-fact">{data.status}</p>
               </article>
             ))}
           </div>
           <a class="study-link" href={sitePath('/research')}>Explore the research <span aria-hidden="true">↗</span></a>
         </section>
 
-        <section id="about" class="study-sheet study-about" tabindex="-1" aria-labelledby="about-title">
-          <h2 id="about-title">About</h2>
+        <section id="about" class="study-sheet study-about" tabindex="-1" aria-labelledby={`about-${headingSuffix}`}>
+          <h2 id={`about-${headingSuffix}`}>About</h2>
           <p>
             I start from the decision someone has to make, not from the model. In the Deere case study
             that meant asking whether a farm should own the machine at all, before asking whether its
@@ -228,7 +235,9 @@ interface Props {
 
     function targetFor(hash: string) {
       const target = document.getElementById(hash.slice(1) || 'desk-home');
-      return target?.closest('.study-sheet')?.parentElement === world ? target : undefined;
+      const paper = target?.closest<HTMLElement>('.study-sheet');
+      if (paper?.parentElement !== world) return;
+      return target?.closest<HTMLElement>('#client-work') ?? paper;
     }
 
     function centerDesk(target: HTMLElement, behavior: ScrollBehavior = 'instant') {
