@@ -1,5 +1,6 @@
 import {
   arrangeBoardCards,
+  boardContentBounds,
   boardPanGeometry,
   boardPositionFromPointer,
   clampBoardPosition,
@@ -9,12 +10,14 @@ import {
 } from './board-layout.mjs';
 
 type Point = { x: number; y: number };
-type Card = {
-  element: HTMLElement;
-  move: HTMLButtonElement;
+type PlacedItem = {
   position: Point;
   width: number;
   height: number;
+};
+type Card = PlacedItem & {
+  element: HTMLElement;
+  move: HTMLButtonElement;
 };
 type PointerGesture = {
   id: number;
@@ -74,10 +77,11 @@ export function setupBoard() {
   const wantsDesk = () => desktop.matches && toggle.checked;
   let saved = new Map<string, Point>();
   let zoom = initialZoom;
-  let contentSize = { width: 0, height: 0 };
-  let baseWidth = 0;
+  let contentBounds = { left: 0, top: 0, right: 0, bottom: 0 };
+  let fixedHeader: PlacedItem | undefined;
   let minimum: Point = { x: layoutInset, y: layoutInset };
   let visibleItem = header;
+  let modeInitialized = false;
   let gesture: PointerGesture | undefined;
   let keyboard: { card: Card; before: Map<string, Point> } | undefined;
 
@@ -99,10 +103,12 @@ export function setupBoard() {
   };
 
   const viewportSize = () => ({ width: viewport.clientWidth, height: viewport.clientHeight });
+  const geometryAt = (requestedZoom: number | 'fit') =>
+    boardPanGeometry(viewportSize(), contentBounds, requestedZoom, layoutInset);
 
   const renderStage = (geometry: ReturnType<typeof boardPanGeometry>) => {
-    stage.style.setProperty('--desk-width', `${contentSize.width}px`);
-    stage.style.setProperty('--desk-height', `${contentSize.height}px`);
+    stage.style.setProperty('--desk-width', `${geometry.world.width}px`);
+    stage.style.setProperty('--desk-height', `${geometry.world.height}px`);
     stage.style.setProperty('--desk-gutter-x', `${geometry.gutter.x}px`);
     stage.style.setProperty('--desk-gutter-y', `${geometry.gutter.y}px`);
     stage.style.setProperty('--desk-stage-width', `${geometry.stage.width}px`);
@@ -110,15 +116,12 @@ export function setupBoard() {
   };
 
   const updateBounds = () => {
-    contentSize = {
-      width: Math.max(baseWidth, ...cards.map(({ position, width }) => position.x + width + layoutInset)),
-      height: Math.max(minimum.y, ...cards.map(({ position, height }) => position.y + height)) + layoutInset,
-    };
-    renderStage(boardPanGeometry(viewportSize(), contentSize, zoom));
+    contentBounds = boardContentBounds(fixedHeader ? [fixedHeader, ...cards] : cards);
+    renderStage(geometryAt(zoom));
   };
 
   const frameDesk = () => {
-    const { frame } = boardPanGeometry(viewportSize(), { ...contentSize, width: baseWidth }, zoom);
+    const { frame } = geometryAt(zoom);
     viewport.scrollTo({ left: frame.x, top: frame.y, behavior: 'instant' });
   };
 
@@ -137,9 +140,15 @@ export function setupBoard() {
 
   const layoutCards = () => {
     if (!onDesk()) return;
-    baseWidth = header.offsetWidth + layoutInset * 2;
     const contentTop = layoutInset + header.offsetHeight + layoutGap;
     minimum = { x: layoutInset, y: movableIntro ? layoutInset : contentTop };
+    if (!movableIntro) {
+      fixedHeader = {
+        position: { x: layoutInset, y: layoutInset },
+        width: header.offsetWidth,
+        height: header.offsetHeight,
+      };
+    }
     for (const card of cards) {
       card.width = card.element.offsetWidth;
       card.height = card.element.offsetHeight;
@@ -208,7 +217,7 @@ export function setupBoard() {
     const x = (centerX - before.left) / before.width;
     const y = (centerY - before.top) / before.height;
 
-    const geometry = boardPanGeometry(viewportSize(), contentSize, requestedZoom);
+    const geometry = geometryAt(requestedZoom);
     zoom = geometry.zoom;
     stage.style.setProperty('--desk-scale', String(zoom / 100));
     zoomValue.textContent = `${zoom}%`;
@@ -246,6 +255,8 @@ export function setupBoard() {
   const updateMode = () => {
     finishPointer(false);
     finishKeyboard();
+    const firstLayout = !modeInitialized;
+    modeInitialized = true;
     const wasDesk = onDesk();
     const desk = wantsDesk();
     setting.hidden = !desktop.matches;
@@ -262,8 +273,12 @@ export function setupBoard() {
       if (!wasDesk) {
         window.scrollTo(0, 0);
         frameDesk();
-        if (visibleItem === header) showHashTarget();
-        else visibleItem.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        if (firstLayout) showHashTarget();
+        else if (visibleItem === header && movableIntro && saved.has(header.id)) {
+          header.scrollIntoView({ block: 'nearest', inline: 'start' });
+        } else if (visibleItem !== header) {
+          visibleItem.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        }
       }
     } else if (wasDesk) {
       if (visibleItem === header) window.scrollTo(0, 0);

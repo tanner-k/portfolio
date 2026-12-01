@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   arrangeBoardCards,
+  boardContentBounds,
   boardPanGeometry,
   boardPositionFromPointer,
   clampBoardPosition,
@@ -33,25 +34,53 @@ test('converts viewport pointer coordinates and preserves the grab offset at zoo
 
 test('surrounding space can pan in both directions on both axes when all cards fit', () => {
   const viewport = { width: 717, height: 558 };
-  const content = { width: 912, height: 470 };
+  const content = { left: 0, top: 0, right: 912, bottom: 470 };
   const { stage, frame, gutter } = boardPanGeometry(viewport, content, 75);
 
   assert.ok(frame.x >= 200 && stage.width - viewport.width - frame.x >= 200);
   assert.ok(frame.y >= 200 && stage.height - viewport.height - frame.y >= 200);
-  assert.equal(gutter.x + content.width * 0.75 / 2 - frame.x, viewport.width / 2);
+  assert.equal(gutter.x + content.right * 0.75 / 2 - frame.x, viewport.width / 2);
   assert.equal(gutter.y, frame.y);
 });
 
 test('Show all fits and centers the content while leaving the surrounding space pannable', () => {
   const viewport = { width: 717, height: 558 };
-  const content = { width: 912, height: 952 };
+  const content = { left: 0, top: 0, right: 912, bottom: 952 };
   const { stage, center, zoom, gutter } = boardPanGeometry(viewport, content, 'fit');
 
   assert.equal(zoom, 51);
-  assert.ok(Math.abs(gutter.x + content.width * zoom / 200 - center.x - viewport.width / 2) < 0.01);
-  assert.ok(Math.abs(gutter.y + content.height * zoom / 200 - center.y - viewport.height / 2) < 0.01);
+  assert.ok(Math.abs(gutter.x + content.right * zoom / 200 - center.x - viewport.width / 2) < 0.01);
+  assert.ok(Math.abs(gutter.y + content.bottom * zoom / 200 - center.y - viewport.height / 2) < 0.01);
   assert.ok(center.x >= 200 && stage.width - viewport.width - center.x >= 200);
   assert.ok(center.y >= 200 && stage.height - viewport.height - center.y >= 200);
+});
+
+test('frames translated content at the same fit scale and leaves its right and bottom gutters', () => {
+  const viewport = { width: 717, height: 558 };
+  const items = [
+    { position: { x: 32, y: 32 }, width: 848, height: 230 },
+    { position: { x: 458, y: 688 }, width: 412, height: 272 },
+  ];
+  const initial = boardContentBounds(items);
+  const dx = 3_000;
+  const dy = 2_000;
+  const translated = boardContentBounds(items.map((item) => ({
+    ...item,
+    position: { x: item.position.x + dx, y: item.position.y + dy },
+  })));
+  const original = boardPanGeometry(viewport, initial, 'fit', 32);
+  const fitted = boardPanGeometry(viewport, translated, 'fit', 32);
+  const framed = boardPanGeometry(viewport, translated, 75, 32);
+  const originalFrame = boardPanGeometry(viewport, initial, 75, 32).frame;
+
+  assert.equal(fitted.zoom, 53);
+  assert.equal(fitted.zoom, original.zoom);
+  assert.ok(Math.abs(fitted.center.x - original.center.x - dx * fitted.zoom / 100) < 0.01);
+  assert.ok(Math.abs(fitted.center.y - original.center.y - dy * fitted.zoom / 100) < 0.01);
+  assert.equal(framed.frame.x - originalFrame.x, dx * 0.75);
+  assert.equal(framed.frame.y - originalFrame.y, dy * 0.75);
+  assert.ok(fitted.stage.width - viewport.width - fitted.center.x >= 200);
+  assert.ok(fitted.stage.height - viewport.height - fitted.center.y >= 200);
 });
 
 test('keeps cards under the heading and within the recoverable coordinate range', () => {

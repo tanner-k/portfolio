@@ -3,37 +3,62 @@ import { fitDeskZoom } from './desk-zoom.mjs';
 /** @typedef {{ x: number, y: number }} Point */
 /** @typedef {{ width: number, height: number }} Size */
 /** @typedef {{ left: number, right: number, top: number, bottom: number }} Bounds */
+/** @typedef {Size & { position: Point }} PlacedItem */
 
 // Bound restored coordinates so a bad storage value cannot create an enormous scroll area.
 const maxCoordinate = 12_000;
 
+/** @param {PlacedItem[]} items @returns {Bounds} */
+export function boardContentBounds(items) {
+  return {
+    left: Math.min(...items.map(({ position }) => position.x)),
+    top: Math.min(...items.map(({ position }) => position.y)),
+    right: Math.max(...items.map(({ position, width }) => position.x + width)),
+    bottom: Math.max(...items.map(({ position, height }) => position.y + height)),
+  };
+}
+
 /**
  * @param {Size} viewport
- * @param {Size} content
+ * @param {Bounds} content
  * @param {number | 'fit'} requestedZoom
+ * @param {number} inset
  */
-export function boardPanGeometry(viewport, content, requestedZoom) {
+export function boardPanGeometry(viewport, content, requestedZoom, inset = 0) {
+  const contentWidth = content.right - content.left;
+  const contentHeight = content.bottom - content.top;
   const zoom = requestedZoom === 'fit'
-    ? fitDeskZoom(viewport.width, viewport.height, content.width, content.height)
+    ? fitDeskZoom(viewport.width, viewport.height, contentWidth, contentHeight)
     : requestedZoom;
-  const width = content.width * zoom / 100;
-  const height = content.height * zoom / 100;
+  const scale = zoom / 100;
+  const width = contentWidth * scale;
+  const height = contentHeight * scale;
   const gutter = {
     x: Math.max(384, Math.ceil(viewport.width * 0.75)),
     y: Math.max(384, Math.ceil(viewport.height * 0.75)),
   };
+  const left = gutter.x + content.left * scale;
+  const top = gutter.y + content.top * scale;
   const center = {
-    x: gutter.x + (width - viewport.width) / 2,
-    y: gutter.y + (height - viewport.height) / 2,
+    x: left + (width - viewport.width) / 2,
+    y: top + (height - viewport.height) / 2,
+  };
+  const world = {
+    width: content.right + inset,
+    height: content.bottom + inset,
   };
   return {
     zoom,
     gutter,
     center,
-    frame: { x: Math.min(center.x, gutter.x), y: gutter.y },
+    frame: {
+      x: width <= viewport.width ? center.x : left - inset * scale,
+      y: top - inset * scale,
+    },
+    world,
     stage: {
-      width: Math.ceil(2 * gutter.x + Math.max(viewport.width, width)),
-      height: Math.ceil(2 * gutter.y + Math.max(viewport.height, height)),
+      width: Math.ceil(2 * gutter.x + Math.max(viewport.width, world.width * scale)),
+      height: Math.ceil(2 * gutter.y + Math.max(viewport.height, world.height * scale)),
     },
   };
 }
