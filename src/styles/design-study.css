@@ -516,7 +516,7 @@
     display: block;
     width: 142rem;
     height: 108rem;
-    margin: max(0rem, calc(50dvh - 33rem)) auto 0;
+    margin: max(0rem, calc(50dvh - 33rem)) auto;
     padding: 0;
   }
 
