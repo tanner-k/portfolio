@@ -131,8 +131,8 @@ def check_sections(root, granted):
         assert f'href="/portfolio/{section}"' in detail.split('<main', 1)[1], f"No back link on {route}"
     assert research.count("Layoffs, AI and New Businesses: Early Evidence from US States") == 1
     assert "Independent case study" in research
-    assert not (dist / "writing/building-in-public").exists()
-    assert "building-in-public" not in research
+    assert not (dist / "writing/fixture-draft").exists(), "Draft post has a public detail route"
+    assert "fixture-draft" not in research and "Fixture draft article" not in research, "Draft post is listed"
 
     for relative in REDIRECTS:
         page = Page((dist / relative).read_text(encoding="utf-8"))
@@ -178,6 +178,15 @@ Synthetic research project.
     (root / "src/content/posts/fixture-published.md").write_text(
         '---\ntitle: "Fixture article"\ndescription: "Synthetic article"\ndate: 2026-01-01\n---\n',
         encoding="utf-8",
+    )
+    (root / "src/content/posts/fixture-draft.md").write_text(
+        """---
+title: "Fixture draft article"
+description: "Synthetic draft"
+date: 2026-01-02
+draft: true
+---
+""", encoding="utf-8",
     )
 
     build(root)
