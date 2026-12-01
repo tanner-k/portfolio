@@ -18,6 +18,19 @@ export function markdownWithBase(base) {
           }
         },
       },
+    }, {
+      name: 'site-scrollable-tables',
+      element: {
+        filter: ['table'],
+        visit(node, context) {
+          context.wrapNode(node, {
+            type: 'element',
+            tagName: 'div',
+            properties: { className: ['paper-table'], tabIndex: 0, role: 'group', ariaLabel: 'Data table' },
+            children: [],
+          });
+        },
+      },
     }],
   });
 }

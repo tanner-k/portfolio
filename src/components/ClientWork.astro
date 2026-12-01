@@ -8,15 +8,15 @@ interface Props {
 const clients = Astro.props.projects.filter(({ data }) => data.kind === 'client');
 ---
 
-<p class="prose-measure mt-5 text-lg text-ink-muted">
+<p class="prose-measure mt-3 text-ink-muted">
   I help teams turn data and AI ideas into useful systems, from clarifying the problem to evaluating the result.
 </p>
-<a href="mailto:tanner.kunz22@gmail.com" class="link-wipe mt-5 inline-block text-primary">
+<a href="mailto:tanner.kunz22@gmail.com" class="paper-link mt-3 inline-block font-semibold">
   Tell me about your workflow
 </a>
 
 {clients.length > 0 && (
-  <div class:list={['mt-10 grid gap-6', clients.length > 1 && 'sm:grid-cols-2']}>
+  <div class="paper-card-list mt-6">
     {clients.map((project) => <ProjectCard project={project} />)}
   </div>
 )}

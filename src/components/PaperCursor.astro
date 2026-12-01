@@ -27,6 +27,14 @@
       return;
     }
 
+    const choiceKey = 'portfolio-paper-cursor';
+    try {
+      const saved = localStorage.getItem(choiceKey);
+      for (const choice of controls.querySelectorAll<HTMLInputElement>('input')) {
+        if (choice.value === saved) choice.checked = true;
+      }
+    } catch {}
+
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
     const finePointer = matchMedia('(any-hover: hover) and (any-pointer: fine)');
     const marks: { start: Point; end: Sample }[] = [];
@@ -196,7 +204,12 @@
       if (frame === undefined) frame = requestAnimationFrame(animate);
     };
 
-    controls.addEventListener('change', syncSettings);
+    controls.addEventListener('change', () => {
+      syncSettings();
+      if (mode) {
+        try { localStorage.setItem(choiceKey, mode); } catch {}
+      }
+    });
     reducedMotion.addEventListener('change', syncSettings);
     finePointer.addEventListener('change', syncSettings);
     window.addEventListener('pointermove', movePointer, { passive: true });
@@ -251,8 +264,8 @@
   }
 
   label:has(input:checked) {
-    border-color: #52708f;
-    background: #e4ecf5;
+    border-color: var(--primary);
+    background: var(--primary-soft);
   }
 
   label:has(input:focus-visible) {
@@ -262,7 +275,7 @@
 
   p {
     margin: 0.35rem 0 0;
-    color: #56595d;
+    color: var(--ink-muted);
     font-size: 0.9rem;
   }
 

@@ -12,30 +12,33 @@ const { kind, title, tagline, year, status, stack } = project.data;
 
 <a
   href={sitePath(`/work/${project.id}`)}
-  class="group relative block rounded-xl border border-line bg-surface p-7 transition-[transform,border-color,box-shadow] duration-300 ease-out hover:-translate-y-1 hover:border-primary/40 hover:shadow-[0_12px_40px_-18px_rgb(from_var(--glow)_r_g_b/0.45)]"
+  class="paper-card"
 >
-  <p class="mb-2 text-sm text-secondary">{projectKindLabels[kind]}</p>
-  <div class="flex items-baseline justify-between gap-4">
+  <p class="study-kicker mb-2">{projectKindLabels[kind]}</p>
+  <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
     <h3 class="font-display text-2xl">{title}</h3>
-    <span class="shrink-0 text-[0.8rem] text-ink-muted tabular-nums">{year}</span>
+    <span class="text-sm text-ink-muted tabular-nums">{year}</span>
   </div>
 
   <p class="mt-3 text-ink-muted">{tagline}</p>
+  {project.data.kind === 'client' && (
+    <p class="mt-3 text-ink-muted"><strong class="text-ink">Outcome.</strong> {project.data.client.outcome}</p>
+  )}
 
   <ul class="mt-6 flex flex-wrap gap-2" aria-label="Technologies used">
     {
       stack.slice(0, 5).map((tech) => (
-        <li class="rounded-full bg-secondary-soft px-3 py-1 text-[0.75rem] text-secondary">{tech}</li>
+        <li class="bg-secondary-soft px-2 py-0.5 text-sm text-secondary">{tech}</li>
       ))
     }
   </ul>
 
   <div class="mt-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-line pt-5 text-[0.85rem]">
     <span class="text-ink-muted">{status}</span>
-    <span class="inline-flex items-center gap-1.5 font-500 text-primary">
+    <span class="inline-flex items-center gap-1.5 font-semibold text-primary">
       View project
       <svg
-        class="h-4 w-4 transition-transform duration-300 ease-out group-hover:translate-x-1"
+        class="h-4 w-4"
         viewBox="0 0 16 16"
         fill="none"
         stroke="currentColor"

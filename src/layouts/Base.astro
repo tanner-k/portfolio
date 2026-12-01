@@ -1,83 +1,20 @@
 ---
-import '../styles/global.css';
-import type { SiteSection } from '../lib/sections';
-import Nav from '../components/Nav.astro';
+import PaperLayout from './PaperLayout.astro';
 import Footer from '../components/Footer.astro';
-import SiteMetadata from '../components/SiteMetadata.astro';
+import type { SiteSection } from '../lib/sections';
 
 interface Props {
   title: string;
   description: string;
-  section?: SiteSection;
+  section: SiteSection;
 }
-
-const { title, description, section } = Astro.props;
 ---
 
-<!doctype html>
-<html lang="en">
-  <head>
-    <SiteMetadata title={title} description={description} />
-
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://api.fontshare.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&display=swap"
-    />
-    <link
-      rel="stylesheet"
-      href="https://api.fontshare.com/v2/css?f%5B%5D=cabinet-grotesk@500,700,800&display=swap"
-    />
-    <script is:inline>
-      // Apply the saved colour mode before first paint so nothing flashes.
-      try {
-        const mode = localStorage.getItem('mode');
-        if (mode === 'light' || mode === 'dark') {
-          document.documentElement.setAttribute('data-mode', mode);
-        }
-      } catch {}
-    </script>
-  </head>
-
-  <body class="min-h-dvh flex flex-col">
-    <a
-      href="#main"
-      class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-md focus:bg-ink focus:px-4 focus:py-2 focus:text-bg"
-    >
-      Skip to content
-    </a>
-
-    <Nav section={section} />
-    <main id="main" class="flex-1">
+<PaperLayout {...Astro.props}>
+  <div class="paper-reader">
+    <main id="main" class="paper-reader-pages" data-paper-reader tabindex="-1">
       <slot />
     </main>
     <Footer />
-
-    <script>
-      // Effect 2 driver: track the pointer as percentages on any glow surface.
-      // Bails out entirely when the visitor asked for reduced motion.
-      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-
-      function wireGlow(el: HTMLElement) {
-        let frame = 0;
-        el.addEventListener('pointermove', (event) => {
-          if (frame) return; // throttle to one update per frame
-          frame = requestAnimationFrame(() => {
-            frame = 0;
-            const box = el.getBoundingClientRect();
-            el.style.setProperty('--mx', `${((event.clientX - box.left) / box.width) * 100}%`);
-            el.style.setProperty('--my', `${((event.clientY - box.top) / box.height) * 100}%`);
-          });
-        });
-        el.addEventListener('pointerenter', () => el.setAttribute('data-glow', 'on'));
-        el.addEventListener('pointerleave', () => el.removeAttribute('data-glow'));
-      }
-
-      if (!reduced.matches) {
-        document.querySelectorAll<HTMLElement>('.cursor-glow').forEach(wireGlow);
-      }
-    </script>
-  </body>
-</html>
+  </div>
+</PaperLayout>

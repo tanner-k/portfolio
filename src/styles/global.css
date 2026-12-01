@@ -1,161 +1,240 @@
 @import "tailwindcss";
 
-/* ---- Color system.
-
-   Every token is light-dark(light, dark), resolved from the element's computed
-   color-scheme. That means one declaration per colour instead of a rule plus a
-   prefers-color-scheme duplicate, and an explicit override is just a different
-   color-scheme value — no extra CSS per theme.
-
-   bg / surface / surface-alt  three background depths
-   ink / ink-muted / line      text and structure
-   primary / primary-soft      lead colour + its tint for panels and tags
-   secondary / secondary-soft  supporting colour + its tint
-   glow                        primary colour for the cursor effect
-   ---- */
 :root {
-  color-scheme: light dark;
-
-  /* Harvest: cream ground, walnut lead, olive support. */
-  --bg:             light-dark(#fbf7f0, #15110d);
-  --surface:        light-dark(#fffdf9, #1e1813);
-  --surface-alt:    light-dark(#f3eadc, #251d16);
-  --ink:            light-dark(#2a2119, #f2e9dd);
-  --ink-muted:      light-dark(#6a5a4a, #a59383);
-  --line:           light-dark(#e5d9c6, #33281f);
-  --primary:        light-dark(#7a4a2b, #e09c6a);
-  --primary-soft:   light-dark(#efe0d0, #32241a);
-  --secondary:      light-dark(#5b6733, #b0bf74);
-  --secondary-soft: light-dark(#e7ead6, #262b1a);
-  --glow:           light-dark(#7a4a2b, #e09c6a);
-
-  /* Cabinet Grotesk for display, Archivo for body. The weight, tracking and
-     leading below are tuned to Cabinet specifically — changing the face
-     without revisiting them will look wrong. */
-  --display-family:   'Cabinet Grotesk', ui-sans-serif, system-ui, sans-serif;
-  --body-family:      'Archivo', ui-sans-serif, system-ui, sans-serif;
-  --display-weight:   700;
-  --display-tracking: -0.024em;
-  --display-leading:  1.04;
-  --body-leading:     1.65;
+  color-scheme: light;
+  --bg: #f2f5f9;
+  --surface: #fafcfd;
+  --surface-alt: #edf1f6;
+  --ink: #1a1d20;
+  --ink-muted: #56595d;
+  --line: #cbd6e0;
+  --primary: #52708f;
+  --primary-soft: #e4ecf5;
+  --secondary: #755358;
+  --secondary-soft: #f1e8e9;
+  --paper-olive: #4f5a43;
+  --paper-grid: #52708f14;
+  --paper-shadow: 0 8px 28px #1d2a2412;
+  --paper-pad: clamp(1.25rem, 4vw, 3.25rem);
+  --display-family: 'Lora', Georgia, serif;
+  --body-family: 'Source Sans 3', ui-sans-serif, system-ui, sans-serif;
+  --paper-hand: 'Caveat', 'Segoe Print', 'Bradley Hand', cursive;
 }
-
-/* Visitor's explicit choice. Absent means follow the operating system. */
-html[data-mode='light'] { color-scheme: light; }
-html[data-mode='dark']  { color-scheme: dark; }
 
 @theme inline {
   --font-display: var(--display-family);
-  --font-sans:    var(--body-family);
+  --font-sans: var(--body-family);
 
-  --color-bg:             var(--bg);
-  --color-surface:        var(--surface);
-  --color-surface-alt:    var(--surface-alt);
-  --color-ink:            var(--ink);
-  --color-ink-muted:      var(--ink-muted);
-  --color-line:           var(--line);
-  --color-primary:        var(--primary);
-  --color-primary-soft:   var(--primary-soft);
-  --color-secondary:      var(--secondary);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-alt: var(--surface-alt);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-line: var(--line);
+  --color-primary: var(--primary);
+  --color-primary-soft: var(--primary-soft);
+  --color-secondary: var(--secondary);
   --color-secondary-soft: var(--secondary-soft);
 }
 
 @layer base {
-  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
-  body {
-    background: var(--bg);
-    color: var(--ink);
-    font-family: var(--body-family);
-    font-size: 1.0625rem;
-    line-height: var(--body-leading, 1.65);
-    -webkit-font-smoothing: antialiased;
+  html {
+    min-width: 0;
+    -webkit-text-size-adjust: 100%;
   }
+
+  body {
+    min-height: 100dvh;
+    color: var(--ink);
+    background-color: var(--bg);
+    font: 1.0625rem / 1.65 var(--body-family);
+  }
+
   h1, h2, h3, h4 {
     font-family: var(--display-family);
-    font-weight: var(--display-weight, 600);
-    letter-spacing: var(--display-tracking, -0.022em);
-    line-height: var(--display-leading, 1.1);
+    font-weight: 500;
+    line-height: 1.12;
     text-wrap: balance;
   }
-  ::selection { background: var(--primary); color: var(--bg); }
+
+  a {
+    color: var(--primary);
+    text-underline-offset: 0.22em;
+  }
+
+  ::selection { color: #fff; background: var(--primary); }
+
   :focus-visible {
-    outline: 2px solid var(--primary);
+    outline: 3px solid var(--primary);
     outline-offset: 3px;
-    border-radius: 2px;
   }
 }
 
 @layer components {
-  .wrap { width: 100%; max-width: 68rem; margin-inline: auto; padding-inline: 1.5rem; }
-  .prose-measure { max-width: 34rem; }
+  .prose-measure { max-width: 62ch; }
 
-  /* Link underline that wipes in from the left. */
-  .link-wipe {
-    background-image: linear-gradient(var(--primary), var(--primary));
-    background-size: 0% 1px;
-    background-position: 0 100%;
-    background-repeat: no-repeat;
-    transition: background-size 220ms cubic-bezier(0.33, 1, 0.68, 1);
+  .paper-reader,
+  .paper-reader-pages {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(2rem, 5vw, 4rem);
   }
-  .link-wipe:hover, .link-wipe:focus-visible { background-size: 100% 1px; }
-}
 
-/* ---- Effect 1: scroll reveal.
-   Pure CSS, runs on the compositor. Firefox lacks animation-timeline, so the
-   whole thing is nested inside @supports: unsupported browsers simply render
-   the content with no hidden start state. No JS, no fallback needed.
-   ponytail: swap in IntersectionObserver (~12 lines) only if Firefox parity
-   ever actually matters. ---- */
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .reveal {
-      animation: reveal-in both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 55%;
-    }
+  .paper-reader {
+    width: min(100%, 70rem);
+    min-width: 0;
+    margin-inline: auto;
+    padding: clamp(2.5rem, 5vw, 4.5rem) clamp(0.85rem, 5vw, 3.5rem);
   }
-}
 
-@keyframes reveal-in {
-  from { opacity: 0; transform: translateY(14px); }
-  to   { opacity: 1; transform: none; }
-}
-
-/* ---- Effect 2: cursor-reactive hero glow. ---- */
-.cursor-glow::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: radial-gradient(
-    30rem 30rem at var(--mx, 50%) var(--my, 30%),
-    rgb(from var(--glow) r g b / 0.13),
-    transparent 70%
-  );
-  opacity: 0;
-  transition: opacity 600ms ease-out;
-}
-.cursor-glow[data-glow="on"]::before { opacity: 1; }
-
-/* ---- Effect 3: project marquee. ---- */
-.marquee { overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
-.marquee__track { display: flex; width: max-content; animation: marquee 42s linear infinite; }
-.marquee:hover .marquee__track,
-.marquee:focus-within .marquee__track { animation-play-state: paused; }
-
-@keyframes marquee {
-  from { transform: translateX(0); }
-  to   { transform: translateX(-50%); }
-}
-
-/* Reduced motion: kill decorative movement, keep transitionend firing. */
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+  .study-sheet {
+    position: relative;
+    min-width: 0;
+    padding: clamp(1.25rem, 3vw, 2rem);
+    background-color: var(--surface);
+    box-shadow: var(--paper-shadow);
   }
-  .marquee__track { animation: none; transform: none; }
-  .cursor-glow::before { display: none; }
+
+  .reader-sheet {
+    padding: var(--paper-pad);
+  }
+
+  .reader-title {
+    font-size: clamp(2.15rem, 5.2vw, 3.7rem);
+    letter-spacing: -0.045em;
+    overflow-wrap: anywhere;
+  }
+
+  .reader-title::after {
+    display: block;
+    width: 2.65rem;
+    height: 0.58rem;
+    margin-block-start: 0.55rem;
+    border-top: 1.5px solid var(--primary);
+    border-radius: 58% 47% 0 0;
+    content: '';
+    transform: rotate(-4deg);
+  }
+
+  .reader-subtitle {
+    font-size: clamp(1.4rem, 3vw, 2rem);
+    letter-spacing: -0.025em;
+  }
+
+  .paper-facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+    gap: 1.25rem;
+  }
+
+  .paper-facts div {
+    min-width: 0;
+    padding-block-start: 0.6rem;
+    border-block-start: 1px solid var(--line);
+    overflow-wrap: anywhere;
+  }
+
+  .paper-card-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 1.25rem;
+  }
+
+  .paper-card {
+    display: block;
+    min-width: 0;
+    padding: clamp(1rem, 3vw, 1.65rem);
+    border: 1px solid var(--line);
+    color: var(--ink);
+    background: var(--surface);
+    overflow-wrap: anywhere;
+    box-shadow: 0 3px 12px #1d2a2410;
+  }
+
+  .paper-card:hover {
+    border-color: var(--primary);
+  }
+
+  .paper-card:hover h3 {
+    color: var(--primary);
+    text-decoration: underline;
+  }
+
+  .paper-link {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+  }
+
+  .paper-link:hover,
+  .paper-link:focus-visible {
+    color: var(--ink);
+    text-decoration-thickness: 2px;
+  }
+
+  .paper-button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0.55rem 0.85rem;
+    color: #fff;
+    background: var(--primary);
+    font-weight: 650;
+  }
+
+  .paper-button:hover {
+    background: #3f5c79;
+  }
+
+  .paper-prose h2 {
+    margin-block-start: 2.5rem;
+    color: var(--ink);
+    font-size: clamp(1.45rem, 3vw, 1.95rem);
+  }
+
+  .paper-prose h3 {
+    margin-block-start: 2rem;
+    color: var(--ink);
+    font-size: 1.25rem;
+  }
+
+  .paper-prose h2 + h3 { margin-block-start: 0.75rem; }
+  .paper-prose strong { color: var(--ink); }
+  .paper-prose ul { list-style: disc; }
+  .paper-prose ol { list-style: decimal; }
+
+  .paper-prose :is(ol, ul) {
+    padding-inline-start: 1.25rem;
+  }
+
+  .paper-prose li + li { margin-block-start: 0.5rem; }
+
+  .paper-table {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  .paper-prose :is(p, ul, ol) {
+    max-width: 62ch;
+    overflow-wrap: anywhere;
+  }
+
+  .paper-prose a {
+    text-decoration: underline;
+  }
+
+  .paper-prose figure img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    border: 1px solid var(--line);
+    background: #fff;
+  }
+
+  .paper-prose figcaption {
+    max-width: 62ch;
+    margin-top: 0.6rem;
+    color: var(--ink-muted);
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
 }

@@ -21,19 +21,17 @@ const formatted = date.toLocaleDateString('en-US', {
 ---
 
 <Base title={title} description={description} section="research">
-  <article class="wrap post-article py-20">
-    <a href={sitePath('/research')} class="link-wipe text-[0.9rem] text-ink-muted hover:text-ink print:hidden">← Research</a>
+  <article class="study-sheet reader-sheet post-article">
+    <a href={sitePath('/research')} class="paper-link text-sm text-ink-muted print:hidden">← Research</a>
 
-    <header class="mt-8">
-      <time datetime={date.toISOString()} class="text-[0.85rem] text-ink-muted tabular-nums">
+    <header class="mt-7 border-b border-line pb-8">
+      <time datetime={date.toISOString()} class="study-kicker tabular-nums">
         {formatted}
       </time>
-      <h1 class="mt-3 max-w-3xl text-[clamp(2rem,4.5vw,3.25rem)]">{title}</h1>
+      <h1 class="reader-title mt-3">{title}</h1>
     </header>
 
-    <div
-      class="post-body prose-measure mt-12 space-y-6 [&_h2]:mt-12 [&_h2]:font-display [&_h2]:text-2xl [&_li]:text-ink-muted [&_p]:text-lg [&_p]:text-ink-muted [&_strong]:text-ink [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-5"
-    >
+    <div class="paper-prose post-body mt-9 space-y-6 text-lg text-ink-muted">
       <Content />
     </div>
   </article>
@@ -42,25 +40,6 @@ const formatted = date.toLocaleDateString('en-US', {
 <style is:global>
   /* Rendered markdown carries no Astro scope attribute, hence is:global. Everything
      is keyed to .post-body / .post-article so no other page is affected. */
-
-  /* Wide elements (tables, figures) may extend past the 34rem text column
-     up to the page's content width. */
-  .post-body { --bleed: min(65rem, calc(100vw - 3rem)); }
-
-  .post-body a {
-    color: var(--primary);
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.2em;
-  }
-  .post-body a:hover { text-decoration-thickness: 2px; }
-
-  .post-body h3 { margin-top: 2rem; font-size: 1.25rem; }
-  .post-body h2 + h3 { margin-top: 0; }
-
-  .post-body ol { list-style: decimal; padding-left: 1.25rem; }
-  .post-body ol > li + li { margin-top: 0.5rem; }
-  .post-body ol > li { color: var(--ink-muted); }
 
   .post-body code {
     font-size: 0.88em;
@@ -71,9 +50,7 @@ const formatted = date.toLocaleDateString('en-US', {
   }
 
   .post-body table {
-    width: max-content;
-    min-width: 100%;
-    max-width: var(--bleed);
+    width: 100%;
     border-collapse: collapse;
     font-size: 0.82rem;
     line-height: 1.45;
@@ -88,27 +65,6 @@ const formatted = date.toLocaleDateString('en-US', {
     color: var(--ink-muted);
   }
   .post-body th { background: var(--surface-alt); color: var(--ink); font-weight: 600; }
-  /* Narrow screens: let the table scroll sideways instead of overflowing the page. */
-  @media screen and (max-width: 48rem) {
-    .post-body table { display: block; overflow-x: auto; }
-  }
-
-  .post-body figure { width: var(--bleed); margin-block: 2rem; }
-  .post-body figure img {
-    max-width: 100%;
-    height: auto;
-    background: #fff; /* the charts are opaque white; keep them a clean card in dark mode */
-    border: 1px solid var(--line);
-    border-radius: 6px;
-  }
-  .post-body figcaption {
-    max-width: 44rem;
-    margin-top: 0.6rem;
-    font-size: 0.82rem;
-    line-height: 1.5;
-    color: var(--ink-muted);
-  }
-
   .post-body .equation {
     overflow-x: auto;
     padding: 0.5rem 0;
@@ -122,7 +78,6 @@ const formatted = date.toLocaleDateString('en-US', {
   @page { size: Letter; margin: 0.75in; }
 
   @media print {
-    /* Light palette whatever the screen mode was. */
     html:root {
       color-scheme: light !important;
       --bg: #fff;
@@ -133,26 +88,29 @@ const formatted = date.toLocaleDateString('en-US', {
       --line: #b8b8b8;
       --primary: #5a3418;
     }
-    body { background: #fff; color: #111; font-size: 10.5pt; }
+    body.design-study { display: block; min-height: auto; background: #fff; color: #111; font-size: 10.5pt; }
 
-    /* Site chrome: nav (body > header), footer, mode toggle. The back link uses print:hidden. */
-    body > header,
-    body > footer,
-    [data-mode-toggle] { display: none !important; }
+    [data-paper-sidebar],
+    .study-skip,
+    .paper-contact,
+    .post-article::before,
+    .post-article h1::after { display: none !important; }
 
-    /* Scroll-reveal start states must not hide anything on paper. */
-    .reveal { animation: none !important; opacity: 1 !important; transform: none !important; }
-
-    .post-article { max-width: none; padding: 0; }
+    .paper-reader,
+    .paper-reader-pages,
+    .post-article { display: block; width: auto; max-width: none; padding: 0; box-shadow: none; }
+    .post-article header { padding-block-end: 0.5rem; }
     .post-article h1 { font-size: 22pt; }
-    .post-body { --bleed: 100%; max-width: none; margin-top: 1.25rem; }
+    .post-body { margin-top: 1.25rem; }
+    .post-body :is(p, ul, ol) { max-width: none; }
+    .post-body .paper-table { overflow: visible; }
     .post-body p,
     .post-body li { font-size: 10.5pt; line-height: 1.5; color: #1a1a1a; orphans: 3; widows: 3; }
     .post-body h2 { margin-top: 1.5rem; font-size: 15pt; }
     .post-body h3 { margin-top: 1.1rem; font-size: 12pt; }
     .post-body h2,
     .post-body h3,
-    .post-body p:has(+ table),
+    .post-body p:has(+ .paper-table),
     .post-body p:has(+ figure),
     .post-body p:has(+ .equation) { break-after: avoid; }
     .post-body a { color: #5a3418; }

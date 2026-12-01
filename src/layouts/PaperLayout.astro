@@ -1,0 +1,39 @@
+---
+import '../styles/global.css';
+import '../styles/design-study.css';
+import Nav from '../components/Nav.astro';
+import SiteMetadata from '../components/SiteMetadata.astro';
+import type { SiteSection } from '../lib/sections';
+
+interface Props {
+  title: string;
+  description: string;
+  section?: SiteSection;
+  desk?: boolean;
+  noindex?: boolean;
+}
+
+const { title, description, section, desk, noindex } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <SiteMetadata title={title} description={description} noindex={noindex} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Lora:ital,wght@0,500;1,500&family=Source+Sans+3:wght@400;600;650;700&display=swap"
+    />
+  </head>
+  <body class="design-study study-grid">
+    <a class="study-skip" href={desk ? '#desk-content' : '#main'}>Skip to content</a>
+
+    <Nav section={section} desk={desk} preview={noindex}>
+      <slot name="desk-controls" />
+    </Nav>
+
+    <slot />
+  </body>
+</html>

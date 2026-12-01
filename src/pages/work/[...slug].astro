@@ -30,66 +30,39 @@ if (data.kind === 'client') {
 ---
 
 <Base title={title} description={summary} section={section}>
-  <article>
-    <header class="cursor-glow relative overflow-hidden border-b border-line bg-surface-alt">
-      <div class="wrap relative py-20">
-        <a href={sitePath(`/${section}`)} class="link-wipe text-[0.9rem] text-ink-muted hover:text-ink">← {sectionLabels[section]}</a>
+  <article class="study-sheet reader-sheet">
+    <header class="border-b border-line pb-8">
+      <a href={sitePath(`/${section}`)} class="paper-link text-sm text-ink-muted">← {sectionLabels[section]}</a>
 
-        <p class="mt-8 text-sm text-secondary">{projectKindLabels[kind]}</p>
-        <h1 class="mt-2 max-w-3xl text-[clamp(2.25rem,5.5vw,4rem)]">{title}</h1>
-        <p class="prose-measure mt-5 text-lg text-ink-muted">{tagline}</p>
+      <p class="study-kicker mt-7">{projectKindLabels[kind]}</p>
+      <h1 class="reader-title mt-2">{title}</h1>
+      <p class="prose-measure mt-4 text-lg text-ink-muted">{tagline}</p>
 
-        <dl class="mt-12 grid gap-8 sm:grid-cols-3">
-          {
-            facts.map((fact) => (
-              <div>
-                <dt class="font-display text-[0.75rem] tracking-[0.14em] text-secondary uppercase">
-                  {fact.label}
-                </dt>
-                <dd class="mt-2">{fact.value}</dd>
-              </div>
-            ))
-          }
-        </dl>
+      <dl class="paper-facts mt-8">
+        {facts.map(({ label, value }) => (
+          <div>
+            <dt class="study-kicker">{label}</dt>
+            <dd class="mt-2">{value}</dd>
+          </div>
+        ))}
+      </dl>
 
-        <ul class="mt-10 flex flex-wrap gap-2" aria-label="Technologies used">
-          {
-            stack.map((tech) => (
-              <li class="rounded-full bg-secondary-soft px-3 py-1 text-[0.8rem] text-secondary">
-                {tech}
-              </li>
-            ))
-          }
-        </ul>
+      <ul class="mt-7 flex flex-wrap gap-2" aria-label="Technologies used">
+        {stack.map((tech) => (
+          <li class="bg-secondary-soft px-2 py-0.5 text-sm text-secondary">{tech}</li>
+        ))}
+      </ul>
 
-        {
-          (liveUrl || repoUrl) && (
-            <div class="mt-10 flex flex-wrap gap-x-8 gap-y-3">
-              {liveUrl && (
-                <a
-                  href={liveUrl}
-                  class="rounded-full bg-primary px-6 py-3 font-display text-[0.95rem] text-bg transition-transform duration-200 ease-out hover:-translate-y-0.5 hover:brightness-110"
-                >
-                  Visit the live site
-                </a>
-              )}
-              {repoUrl && (
-                <a href={repoUrl} class="link-wipe self-center text-ink-muted hover:text-ink">
-                  Source code
-                </a>
-              )}
-            </div>
-          )
-        }
-      </div>
+      {(liveUrl || repoUrl) && (
+        <div class="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
+          {liveUrl && <a href={liveUrl} class="paper-button">Visit the live site</a>}
+          {repoUrl && <a href={repoUrl} class="paper-link">Source code</a>}
+        </div>
+      )}
     </header>
 
-    <div class="wrap py-20">
-      <div
-        class="prose-measure space-y-6 [&_h2]:mt-14 [&_h2]:font-display [&_h2]:text-[1.75rem] [&_h3]:mt-10 [&_h3]:font-display [&_h3]:text-xl [&_li]:text-ink-muted [&_p]:text-ink-muted [&_strong]:text-ink [&_ul]:list-disc [&_ul]:space-y-3 [&_ul]:pl-5"
-      >
-        <Content />
-      </div>
+    <div class="paper-prose mt-9 space-y-6 text-ink-muted">
+      <Content />
     </div>
   </article>
 </Base>
