@@ -434,7 +434,22 @@
 }
 
 .study-sketch {
-  display: none;
+  justify-self: end;
+  width: min(100%, 15rem);
+  padding: 1.2rem 1rem 0.9rem;
+  background-color: #f7fafc;
+  box-shadow: var(--study-shadow);
+  pointer-events: none;
+}
+
+.study-sketch svg {
+  display: block;
+  width: 100%;
+}
+
+.study-sketch figcaption {
+  padding-inline: 0.5rem;
+  text-align: end;
 }
 
 @media (min-width: 55rem) {
@@ -501,7 +516,7 @@
     display: block;
     width: 142rem;
     height: 108rem;
-    margin: 0;
+    margin: max(0rem, calc(50dvh - 33rem)) auto 0;
     padding: 0;
   }
 
@@ -529,7 +544,7 @@
   }
 
   [data-desk='on'] .study-intro {
-    --paper-x: 50rem;
+    --paper-x: 52rem;
     --paper-y: 33rem;
     --paper-width: 38rem;
     --paper-tilt: -0.85deg;
@@ -572,21 +587,6 @@
     --paper-y: 62.5rem;
     --paper-width: 17rem;
     --paper-tilt: 5.5deg;
-    display: block;
-    padding: 1.2rem 1rem 0.9rem;
-    background-color: #f7fafc;
-    box-shadow: var(--study-shadow);
-    pointer-events: none;
-  }
-
-  .study-sketch svg {
-    display: block;
-    width: 100%;
-  }
-
-  .study-sketch figcaption {
-    padding-inline: 0.5rem;
-    text-align: end;
   }
 }
 

@@ -206,6 +206,8 @@ const projectImages: Record<string, { path: string; width: number; height: numbe
     } catch {}
 
     const onDesk = () => document.body.dataset.desk === 'on';
+    const wantsDesk = () => desktop.matches && toggle.checked;
+    const papers = world.querySelectorAll<HTMLElement>(':scope > .study-sheet');
 
     function targetFor(hash: string) {
       const target = document.getElementById(hash.slice(1) || 'desk-home');
@@ -230,29 +232,58 @@ const projectImages: Record<string, { path: string; width: number; height: numbe
       if (viewport.hasPointerCapture(id)) viewport.releasePointerCapture(id);
     }
 
-    const updateLayout = () => {
+    const closestPaper = () => {
+      const area = viewport.getBoundingClientRect();
+      const x = area.left + area.width / 2;
+      const y = onDesk() ? area.top + area.height / 2 : window.innerHeight * 0.4;
+      let closest: HTMLElement | undefined;
+      let distance = Infinity;
+
+      for (const paper of papers) {
+        const { left, right, top, bottom } = paper.getBoundingClientRect();
+        const dx = Math.max(left - x, x - right, 0);
+        const dy = Math.max(top - y, y - bottom, 0);
+        const paperDistance = Math.hypot(dx, dy);
+        if (paperDistance < distance) {
+          closest = paper;
+          distance = paperDistance;
+        }
+      }
+      return closest;
+    };
+
+    let visiblePaper = targetFor(window.location.hash) ?? targetFor('');
+    const trackVisiblePaper = () => {
+      // A breakpoint can reflow the page before its change event is delivered.
+      if (onDesk() === wantsDesk()) visiblePaper = closestPaper();
+    };
+
+    const updateLayout = (target = visiblePaper) => {
       const wasDesk = onDesk();
-      const desk = desktop.matches && toggle.checked;
+      const desk = wantsDesk();
       if (pan) endPan(pan.id);
       setting.hidden = !desktop.matches;
       document.body.dataset.desk = desk ? 'on' : 'off';
       viewport.tabIndex = desk ? 0 : -1;
       hint.textContent = desk ? 'Drag empty space to move.' : 'Scroll to move through the portfolio.';
 
-      const target = targetFor(window.location.hash) ?? targetFor('');
       if (desk && !wasDesk) {
         window.scrollTo(0, 0);
         if (target) centerDesk(target);
       } else if (!desk && wasDesk && target) {
         target.scrollIntoView({ block: 'start' });
       }
+      trackVisiblePaper();
     };
 
     toggle.addEventListener('change', () => {
       try { localStorage.setItem(choiceKey, toggle.checked ? 'on' : 'off'); } catch {}
-      updateLayout();
+      updateLayout(closestPaper());
     });
-    desktop.addEventListener('change', updateLayout);
+    desktop.addEventListener('change', () => updateLayout());
+    viewport.addEventListener('scroll', trackVisiblePaper);
+    window.addEventListener('scroll', trackVisiblePaper);
+    window.addEventListener('resize', trackVisiblePaper);
 
     document.querySelectorAll<HTMLAnchorElement>('[data-desk-jump]').forEach((link) => {
       link.addEventListener('click', (event) => {
@@ -272,7 +303,7 @@ const projectImages: Record<string, { path: string; width: number; height: numbe
     });
 
     viewport.addEventListener('pointerdown', (event) => {
-      if (!onDesk() || event.target !== world || event.button !== 0 ||
+      if (!onDesk() || (event.target !== world && event.target !== viewport) || event.button !== 0 ||
           !event.isPrimary || event.pointerType === 'touch') return;
       event.preventDefault();
       pan = {
