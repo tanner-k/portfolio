@@ -1,4 +1,5 @@
 ---
+import { sitePath } from '../lib/site-path.mjs';
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Marquee from '../components/Marquee.astro';
@@ -7,7 +8,7 @@ import ProjectCard from '../components/ProjectCard.astro';
 const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
 const marqueeItems = projects.map((p) => ({
   title: p.data.title,
-  href: `/portfolio/work/${p.id}`,
+  href: sitePath(`/work/${p.id}`),
   tagline: p.data.status,
 }));
 ---
@@ -35,7 +36,7 @@ const marqueeItems = projects.map((p) => ({
 
       <div class="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
         <a
-          href="/portfolio/work"
+          href={sitePath('/work')}
           class="rounded-full bg-primary px-6 py-3 font-display text-[0.95rem] text-bg transition-transform duration-200 ease-out hover:-translate-y-0.5 hover:brightness-110"
         >
           See the work
@@ -62,7 +63,7 @@ const marqueeItems = projects.map((p) => ({
         projects.map((project) => (
           <div class="reveal">
             <ProjectCard
-              href={`/portfolio/work/${project.id}`}
+              href={sitePath(`/work/${project.id}`)}
               title={project.data.title}
               tagline={project.data.tagline}
               year={project.data.year}
@@ -92,7 +93,7 @@ const marqueeItems = projects.map((p) => ({
           AI agents do most of my typing now. My part is choosing the problem, checking the
           evidence, and deciding what is true enough to ship.
         </p>
-        <a href="/portfolio/about" class="link-wipe inline-block text-primary">More about how I work</a>
+        <a href={sitePath('/about')} class="link-wipe inline-block text-primary">More about how I work</a>
       </div>
     </div>
   </section>

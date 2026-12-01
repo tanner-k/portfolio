@@ -30,8 +30,8 @@ Two forces decide who wins. The fewer hours a machine runs, the worse ownership 
 The exhibit plots ten field operations on those two axes at three farm sizes. Bubble size is the number of Iowa providers reporting a custom rate. Select a figure to view it at full size.
 
 <figure>
-  <a href="/portfolio/images/projects/deere-farm-roi-copilot/landscape-quadrants.png" aria-label="View the machine landscape exhibit at full size">
-    <img src="/portfolio/images/projects/deere-farm-roi-copilot/landscape-quadrants.png" alt="Three panels at 500, 2,400 and 10,000 acres plotting ten field operations by annual machine hours and agronomic window in days, with the self-propelled sprayer in the low-use, narrow-window corner at every size." width="2400" height="880" decoding="async" class="rounded-xl border border-line" />
+  <a href="/images/projects/deere-farm-roi-copilot/landscape-quadrants.png" aria-label="View the machine landscape exhibit at full size">
+    <img src="/images/projects/deere-farm-roi-copilot/landscape-quadrants.png" alt="Three panels at 500, 2,400 and 10,000 acres plotting ten field operations by annual machine hours and agronomic window in days, with the self-propelled sprayer in the low-use, narrow-window corner at every size." width="2400" height="880" decoding="async" class="rounded-xl border border-line" />
   </a>
   <figcaption class="mt-3 text-sm text-ink-muted">Machines in the bottom-left corner are rarely used and must arrive on time. The idea predicts these are the ones farms hire out.</figcaption>
 </figure>
@@ -66,8 +66,8 @@ Each one is pinned by a test.
 The combines kept breaking the pattern, so I looked at why. The data had one row for the corn head and one for the soybean head, and the plot treated them as two lightly used machines. A farm owns one combine and swaps the head.
 
 <figure>
-  <a href="/portfolio/images/projects/deere-farm-roi-copilot/combine-shared-use.png" aria-label="View the shared-use combine exhibit at full size">
-    <img src="/portfolio/images/projects/deere-farm-roi-copilot/combine-shared-use.png" alt="Stacked bars of soybean and corn harvest hours on one base combine at 500, 2,400 and 10,000 acres, reaching 223 hours at 2,400 acres against a 200-hour line." width="1840" height="864" loading="lazy" decoding="async" class="rounded-xl border border-line" />
+  <a href="/images/projects/deere-farm-roi-copilot/combine-shared-use.png" aria-label="View the shared-use combine exhibit at full size">
+    <img src="/images/projects/deere-farm-roi-copilot/combine-shared-use.png" alt="Stacked bars of soybean and corn harvest hours on one base combine at 500, 2,400 and 10,000 acres, reaching 223 hours at 2,400 acres against a 200-hour line." width="1840" height="864" loading="lazy" decoding="async" class="rounded-xl border border-line" />
   </a>
   <figcaption class="mt-3 text-sm text-ink-muted">Counted as one machine, the combine runs 223 hours a year at 2,400 acres, above the line either crop alone falls under.</figcaption>
 </figure>
