@@ -8,7 +8,7 @@ Use the reference's Lora headings (weight500), Source Sans3 body (16px+, line-he
 
 ## Scope and page
 
-Create /design-study as a standalone, clearly labeled local design preview. It shows recognizable real portfolio content and the approved Professional/Projects/Research/About structure. Preserve existing published site appearance while direction is provisional. Reuse content queries and client gates; no fabricated facts/client examples. Use normal site navigation links or clearly local anchor navigation, no broken controls. Include a link back to the current site. Keep the normal design-study document metadata/canonical correct but mark it noindex and exclude it from sitemap. Preview is not published remotely.
+Apply the same paper design throughout the local portfolio, following Tanner's subsequent instruction: “Each of the pages should have the same look, not just the landing page”. This supersedes the original standalone-preview scope. The real homepage uses the draggable paper overview, and /design-study remains a noindex preview alias excluded from the sitemap. Professional, Projects, Research, About, project details, and writing details share the graph-paper background, literary typography, sidebar navigation, paper surfaces, handwritten accents, and cursor controls. Long content uses ordinary readable scrolling. Reuse content queries and client gates; preserve existing content, URLs, metadata, section grouping, and draft filtering. No fabricated facts/client examples or old résumé PDF. Keep changes local; no remote deployment requested.
 
 ## Interaction
 
@@ -23,3 +23,5 @@ Open the desktop desk at 75%. Place minus, the current percentage, plus, and Sho
 ## Validation
 
 Verify dragging moves the desk in both axes. Confirm the sidebar switch, zoom controls and scroll bounds, section shortcuts, clickable links, keyboard operation, text selection, motion preferences, and responsive reading view in the browser. Unit-test fit calculations, runner and trail behavior. Run type checks, regressions, both base builds, and the strict link and metadata checks. Retain the background server on port 4322.
+
+For site-wide consistency, verify the homepage, all four section indexes, at least one product detail, the Deere case study and the research article. Check shared navigation/active sections, full-size reading text, imagery and tables, narrow-screen overflow, and cursor choice persistence across navigation. Keep permission fixtures meaningful on the new homepage. The user is reviewing local design; PORT-58 remains open.
