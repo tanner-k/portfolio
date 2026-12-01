@@ -22,3 +22,11 @@ Own DeskOverview.astro and index section routes plus new reading detail routes, 
 ## Task 3: Regression and review
 
 Update generated publication fixture checks to the new overview→board hierarchy, moving fact assertions downstream rather than deleting them. Assert tape/sketch removed, real action links not anchor-wrapped cards, all indexes use boards, detail pages still readers, permitted clients visible only downstream and forbidden clients/assets excluded everywhere. Run npm run check and npm test, then builds and link/metadata validators at / and /portfolio. Root verifies native UI at desktop and narrow viewport, saved movement/reset and navigation. Independent final review of baseline diff. Record evidence, keep server4322 running, commit tracked changes and close PORT-55; do not close Tanner review.
+
+## Completion evidence
+
+Implemented in `7e4d835`, with reviewed interaction and accessibility fixes in `fbdaf22`. Independent review is clean. All 17 Node tests passed; Astro checked 38 files with zero diagnostics; isolated generated publication fixtures and cross-page link regressions passed. Both deployment bases built and passed link/metadata validation; final `/portfolio` output has 15 HTML pages, 178 local references, 11 indexable pages, the noindex preview and three legacy redirects.
+
+Native browser checks covered individual card dragging at 75% and 50%, position persistence and reset, explicit board navigation, native summary expansion, reflow below an expanded card, arrow movement and Escape undo, pointer pickup/drop, bounded board panning, Show all, mode persistence through history, far-right reading context and the 389px stacked fallback. New reading routes were opened successfully. The tape pseudo-element is absent. Reduced-motion/coarse-pointer and no-JavaScript behavior were reviewed in source; direct screen-reader speech was not tested.
+
+The local server remains on port 4322. No remote publication was requested. Tanner's design review is still PORT-58.
