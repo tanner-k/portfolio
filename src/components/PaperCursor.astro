@@ -1,0 +1,277 @@
+<fieldset data-paper-cursor aria-describedby="paper-cursor-status">
+  <legend>Cursor effects</legend>
+  <div class="choices">
+    <label><input type="radio" name="paper-cursor" value="pencil" checked /> Pencil trail</label>
+    <label><input type="radio" name="paper-cursor" value="runner" /> Runner</label>
+    <label><input type="radio" name="paper-cursor" value="off" /> Off</label>
+  </div>
+  <p id="paper-cursor-status" role="status">Cursor effects need JavaScript.</p>
+</fieldset>
+
+<canvas class="paper-cursor-canvas" data-paper-cursor-canvas aria-hidden="true"></canvas>
+
+<script>
+  import { stepRunner, trailOpacity, TRAIL_LIFETIME } from '../lib/paper-motion.mjs';
+
+  type Point = { x: number; y: number };
+  type Sample = Point & { time: number };
+  type Runner = ReturnType<typeof stepRunner>;
+
+  function setupPaperCursor() {
+    const controls = document.querySelector<HTMLFieldSetElement>('[data-paper-cursor]');
+    const status = document.querySelector<HTMLParagraphElement>('#paper-cursor-status');
+    const canvas = document.querySelector<HTMLCanvasElement>('[data-paper-cursor-canvas]');
+    const pen = canvas?.getContext('2d');
+    if (!controls || !status || !canvas || !pen) {
+      if (status) status.textContent = 'Cursor effects are unavailable in this browser.';
+      return;
+    }
+
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    const finePointer = matchMedia('(any-hover: hover) and (any-pointer: fine)');
+    const marks: { start: Point; end: Sample }[] = [];
+    let mode: string | undefined;
+    let previous: Sample | undefined;
+    let runner: Runner | undefined;
+    let target: Point | undefined;
+    let frame: number | undefined;
+    let lastFrameAt: number | undefined;
+    let width = 0;
+    let height = 0;
+
+    const clearCanvas = () => pen.clearRect(0, 0, width, height);
+
+    const reset = () => {
+      if (frame !== undefined) cancelAnimationFrame(frame);
+      frame = undefined;
+      lastFrameAt = undefined;
+      previous = undefined;
+      runner = undefined;
+      target = undefined;
+      marks.length = 0;
+      clearCanvas();
+    };
+
+    const resize = () => {
+      reset();
+      if (!finePointer.matches || reducedMotion.matches || mode === 'off') {
+        width = height = canvas.width = canvas.height = 0;
+        return;
+      }
+
+      width = canvas.clientWidth;
+      height = canvas.clientHeight;
+      const scale = Math.min(devicePixelRatio, 2);
+      canvas.width = width * scale;
+      canvas.height = height * scale;
+      pen.setTransform(scale, 0, 0, scale, 0, 0);
+      pen.lineCap = 'round';
+      pen.lineJoin = 'round';
+    };
+
+    const syncSettings = () => {
+      mode = controls.querySelector<HTMLInputElement>('input:checked')?.value;
+      if (mode === 'off') {
+        status.textContent = 'Cursor effects are off.';
+      } else if (reducedMotion.matches) {
+        status.textContent = 'Cursor effects are paused by your reduced-motion setting.';
+      } else if (!finePointer.matches) {
+        status.textContent = 'Cursor effects need a mouse or trackpad.';
+      } else {
+        status.textContent = 'Move your pointer to try it.';
+      }
+      resize();
+    };
+
+    const drawMarks = (now: number) => {
+      while (marks[0] && now - marks[0].end.time >= TRAIL_LIFETIME) marks.shift();
+      pen.strokeStyle = '#444d55';
+      for (const { start, end } of marks) {
+        const opacity = trailOpacity(end.time, now);
+        pen.globalAlpha = opacity;
+        pen.lineWidth = 1.2;
+        pen.beginPath();
+        pen.moveTo(start.x, start.y);
+        pen.lineTo(end.x, end.y);
+        pen.stroke();
+
+        pen.globalAlpha = opacity * 0.42;
+        pen.lineWidth = 0.55;
+        pen.beginPath();
+        pen.moveTo(start.x + 0.9, start.y + 0.7);
+        pen.lineTo(end.x + 0.9, end.y + 0.7);
+        pen.stroke();
+      }
+      pen.globalAlpha = 1;
+      return marks.length > 0;
+    };
+
+    const drawRunner = ({ x, y, facing, phase, stride }: Runner) => {
+      const lean = 4 * stride;
+      pen.save();
+      pen.translate(x, y - Math.abs(Math.sin(phase)) * stride);
+      pen.scale(facing, 1);
+      pen.strokeStyle = '#272c30';
+      pen.fillStyle = pen.strokeStyle;
+      pen.lineWidth = 1.65;
+
+      for (const side of [-1, 1]) {
+        const angle = side === 1 ? phase : phase + Math.PI;
+        const swing = Math.sin(angle) * stride;
+        const lift = Math.max(0, Math.cos(angle)) * stride;
+        const elbow = lean + side * 3 - swing * 7;
+        const foot = side * 4 + swing * 12 - lift * 3;
+        pen.globalAlpha = side === 1 ? 0.92 : 0.57;
+        pen.beginPath();
+        pen.moveTo(lean * 0.8, -22);
+        pen.lineTo(elbow, -17);
+        pen.lineTo(elbow + 5 * stride + side, -14 - 7 * stride + swing * 3);
+        pen.moveTo(0, -13);
+        pen.lineTo(side * 2 + swing * 8, -6 - lift * 5);
+        pen.lineTo(foot, -lift * 9);
+        pen.lineTo(foot + 2.5, -lift * 9);
+        pen.stroke();
+      }
+
+      pen.globalAlpha = 0.92;
+      pen.beginPath();
+      pen.moveTo(0, -13);
+      pen.quadraticCurveTo(lean * 0.4, -19, lean, -24);
+      pen.stroke();
+      pen.beginPath();
+      pen.ellipse(lean + 1, -29, 4.4, 5.1, -0.18, 0, Math.PI * 2);
+      pen.stroke();
+      pen.fillRect(lean + 2.2, -30, 1.15, 1.15);
+      pen.restore();
+    };
+
+    const animate = (now: number) => {
+      frame = undefined;
+      clearCanvas();
+      let keepAnimating = false;
+
+      if (mode === 'pencil') {
+        keepAnimating = drawMarks(now);
+      } else if (runner && target) {
+        const seconds = lastFrameAt === undefined ? 1 / 60 : (now - lastFrameAt) / 1000;
+        runner = stepRunner(runner, target, seconds);
+        drawRunner(runner);
+        keepAnimating = runner.moving;
+      }
+
+      lastFrameAt = keepAnimating ? now : undefined;
+      if (keepAnimating) frame = requestAnimationFrame(animate);
+    };
+
+    const movePointer = (event: PointerEvent) => {
+      if (event.pointerType === 'touch') {
+        reset();
+        return;
+      }
+      if (!width || !height || document.hidden) return;
+      const { clientX: x, clientY: y } = event;
+
+      if (mode === 'pencil') {
+        const sample = { x, y, time: performance.now() };
+        if (previous && sample.time - previous.time < TRAIL_LIFETIME &&
+            (previous.x !== x || previous.y !== y)) {
+          marks.push({ start: previous, end: sample });
+          if (marks.length > 90) marks.shift();
+        }
+        previous = sample;
+        if (!marks.length) return;
+      } else if (mode === 'runner') {
+        target = {
+          x: Math.max(17, Math.min(width - 17, x - 17)),
+          y: Math.max(36, Math.min(height - 4, y + 25)),
+        };
+        if (!runner) {
+          const spawnX = target.x >= 49 ? target.x - 32 : target.x + 32;
+          runner = { x: spawnX, y: target.y, vx: 0, vy: 0, facing: 1, phase: 0, stride: 0, moving: false };
+        }
+      } else {
+        return;
+      }
+
+      if (frame === undefined) frame = requestAnimationFrame(animate);
+    };
+
+    controls.addEventListener('change', syncSettings);
+    reducedMotion.addEventListener('change', syncSettings);
+    finePointer.addEventListener('change', syncSettings);
+    window.addEventListener('pointermove', movePointer, { passive: true });
+    window.addEventListener('pointerdown', (event) => {
+      if (event.pointerType === 'touch') reset();
+    }, { passive: true });
+    window.addEventListener('pointercancel', reset);
+    document.documentElement.addEventListener('pointerleave', reset);
+    document.addEventListener('visibilitychange', reset);
+    window.addEventListener('blur', reset);
+    window.addEventListener('resize', resize);
+    syncSettings();
+  }
+
+  setupPaperCursor();
+</script>
+
+<style>
+  fieldset {
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  legend {
+    padding: 0;
+    font-weight: 600;
+  }
+
+  .choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    margin-block-start: 0.35rem;
+  }
+
+  label {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-block-size: 44px;
+    padding-inline: 0.65rem;
+    border: 1px solid #929eaa;
+    border-radius: 2px;
+    cursor: pointer;
+  }
+
+  input {
+    margin: 0;
+    accent-color: #476789;
+  }
+
+  label:has(input:checked) {
+    border-color: #52708f;
+    background: #e4ecf5;
+  }
+
+  label:has(input:focus-visible) {
+    outline: 2px solid #375674;
+    outline-offset: 2px;
+  }
+
+  p {
+    margin: 0.35rem 0 0;
+    color: #56595d;
+    font-size: 0.9rem;
+  }
+
+  .paper-cursor-canvas {
+    position: fixed;
+    z-index: 10;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+</style>
