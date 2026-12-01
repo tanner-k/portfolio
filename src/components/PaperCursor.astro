@@ -28,12 +28,14 @@
     }
 
     const choiceKey = 'portfolio-paper-cursor';
-    try {
-      const saved = localStorage.getItem(choiceKey);
-      for (const choice of controls.querySelectorAll<HTMLInputElement>('input')) {
-        if (choice.value === saved) choice.checked = true;
-      }
-    } catch {}
+    const restoreChoice = () => {
+      try {
+        const saved = localStorage.getItem(choiceKey);
+        for (const choice of controls.querySelectorAll<HTMLInputElement>('input')) {
+          if (choice.value === saved) choice.checked = true;
+        }
+      } catch {}
+    };
 
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
     const finePointer = matchMedia('(any-hover: hover) and (any-pointer: fine)');
@@ -221,6 +223,13 @@
     document.addEventListener('visibilitychange', reset);
     window.addEventListener('blur', reset);
     window.addEventListener('resize', resize);
+    window.addEventListener('pageshow', (event) => {
+      if (event.persisted) {
+        restoreChoice();
+        syncSettings();
+      }
+    });
+    restoreChoice();
     syncSettings();
   }
 
