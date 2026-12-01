@@ -141,7 +141,13 @@ def check_publication(root):
 
 
 def check_empty_project_store(root):
-    copy_fixture(root)
+    projects = root / "src/content/projects"
+    shutil.rmtree(projects)
+    projects.mkdir()
+    client_assets = root / "public/images/clients"
+    if client_assets.exists():
+        shutil.rmtree(client_assets)
+
     granted = "fixture-removed"
     write_client(root, granted, "granted")
     asset = write_asset(root, granted)
@@ -149,7 +155,7 @@ def check_empty_project_store(root):
     dist = root / "dist"
     assert (dist / f"work/{granted}/index.html").is_file()
 
-    for project_file in (root / "src/content/projects").rglob("*.md"):
+    for project_file in projects.rglob("*.md"):
         project_file.unlink()
     build(root, error=f"public/images/clients/{granted}")
     shutil.rmtree(asset.parent)
@@ -162,5 +168,10 @@ if __name__ == "__main__":
     with tempfile.TemporaryDirectory(prefix="portfolio-client-publication-") as temp:
         check_publication(Path(temp))
     with tempfile.TemporaryDirectory(prefix="portfolio-client-publication-") as temp:
-        check_empty_project_store(Path(temp))
+        root = Path(temp)
+        copy_fixture(root)
+        # Exercise the scenario with an approved client already in the copied source.
+        write_client(root, "fixture-existing-client", "granted")
+        write_asset(root, "fixture-existing-client")
+        check_empty_project_store(root)
     print("Verified client permission, routes, listing cards, and assets in isolated Astro builds")

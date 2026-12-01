@@ -10,26 +10,30 @@ class Page(HTMLParser):
     def __init__(self, html):
         super().__init__()
         self.tags = []
+        self.ids = set()
         self.feed(html)
         self.close()
 
     def handle_starttag(self, tag, attrs):
-        self.tags.append((tag, dict(attrs)))
+        attrs = dict(attrs)
+        self.tags.append((tag, attrs))
+        if "id" in attrs:
+            self.ids.add(attrs["id"])
 
 
 def check_build(dist, site, base):
     base = base.rstrip("/")
-    pages = sorted(dist.rglob("*.html"))
+    pages = {file: Page(file.read_text(encoding="utf-8")) for file in sorted(dist.rglob("*.html"))}
     if not pages:
         raise SystemExit(f"No HTML pages found in {dist}")
 
     errors = []
     checked = 0
-    for file in pages:
+    for file, page in pages.items():
         relative = file.relative_to(dist).as_posix()
         route = "/" + relative.removesuffix("index.html")
         page_url = site + base + route
-        tags = Page(file.read_text(encoding="utf-8")).tags
+        tags = page.tags
         canonicals = [attrs.get("href") for tag, attrs in tags
                       if tag == "link" and attrs.get("rel") == "canonical"]
         if canonicals != [page_url]:
@@ -43,7 +47,6 @@ def check_build(dist, site, base):
             if active != [expected]:
                 errors.append(f"{relative}: expected current link {expected!r}, got {active!r}")
 
-        ids = {attrs.get("id") for _, attrs in tags}
         for tag, attrs in tags:
             for name in ("href", "src"):
                 value = attrs.get(name)
@@ -57,9 +60,12 @@ def check_build(dist, site, base):
                     errors.append(f"{relative}: {tag}[{name}] {value!r} is outside {base}/")
                     continue
                 target = dist / unquote(url.path[len(base) + 1:])
-                if not target.is_file() and not (target / "index.html").is_file():
+                if not target.is_file():
+                    target /= "index.html"
+                if not target.is_file():
                     errors.append(f"{relative}: {tag}[{name}] {value!r} has no target in {dist}")
-                if url.path == base + route and url.fragment and unquote(url.fragment) not in ids:
+                    continue
+                if url.fragment and target in pages and unquote(url.fragment) not in pages[target].ids:
                     errors.append(f"{relative}: {tag}[{name}] {value!r} has no matching ID")
 
     if errors:
