@@ -4,6 +4,7 @@ import {
   arrangeBoardCards,
   boardPositionFromPointer,
   clampBoardPosition,
+  findReadingAnchorIndex,
   readBoardPositions,
   writeBoardPositions,
 } from '../src/lib/board-layout.mjs';
@@ -38,6 +39,20 @@ test('keeps cards under the heading and within the recoverable coordinate range'
     clampBoardPosition({ x: 100_000, y: 100_000 }, { x: 24, y: 260 }),
     { x: 12_000, y: 12_000 },
   );
+});
+
+test('preserves the visible card when the header is horizontally offscreen', () => {
+  const viewport = { left: 250, right: 970, top: 0, bottom: 558 };
+  const heading = { left: -400, right: 244, top: 24, bottom: 138 };
+  const card = { left: 945, right: 1200, top: 505, bottom: 610 };
+  assert.equal(findReadingAnchorIndex([heading, card], viewport), 1);
+});
+
+test('keeps the heading at the start of the board when it is visible', () => {
+  const viewport = { left: 250, right: 970, top: 0, bottom: 558 };
+  const heading = { left: 274, right: 910, top: 24, bottom: 138 };
+  const card = { left: 500, right: 814, top: 158, bottom: 325 };
+  assert.equal(findReadingAnchorIndex([heading, card], viewport), 0);
 });
 
 test('round trips known card positions in their stacking order', () => {

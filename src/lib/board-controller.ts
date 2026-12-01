@@ -2,6 +2,7 @@ import {
   arrangeBoardCards,
   boardPositionFromPointer,
   clampBoardPosition,
+  findReadingAnchorIndex,
   readBoardPositions,
   writeBoardPositions,
 } from './board-layout.mjs';
@@ -64,6 +65,7 @@ export function setupBoard() {
     const move = element.querySelector<HTMLButtonElement>('[data-board-move]');
     return move ? [{ element, move, position: { x: 0, y: 0 }, width: 0, height: 0 }] : [];
   });
+  const items = [header, ...cards.map(({ element }) => element)];
   const cardIds = new Set(cards.map(({ element }) => element.id));
   const storageKey = `portfolio-board-positions-v1:${viewport.dataset.boardId}`;
   const onDesk = () => document.body.dataset.desk === 'on';
@@ -199,6 +201,7 @@ export function setupBoard() {
     zoomReset.setAttribute('aria-label', `${zoom}%, reset desk zoom to 100%`);
     zoomOut.setAttribute('aria-disabled', String(zoom <= minZoom));
     zoomIn.setAttribute('aria-disabled', String(zoom >= maxZoom));
+    status.textContent = `Desk zoom ${zoom}%.`;
     updateWorldOrigin();
 
     const after = world.getBoundingClientRect();
@@ -220,24 +223,10 @@ export function setupBoard() {
   const trackVisibleItem = () => {
     // A media-query change can update CSS before its JavaScript event arrives.
     if (onDesk() !== wantsDesk()) return;
-    const area = viewport.getBoundingClientRect();
-    const { top, bottom } = header.getBoundingClientRect();
-    const visibleTop = onDesk() ? area.top : 0;
-    if (top >= visibleTop || bottom > visibleTop + 32) {
-      visibleItem = header;
-      return;
-    }
-    const x = area.left + area.width / 2;
-    const y = visibleTop + (onDesk() ? area.height : window.innerHeight) / 2;
-    let nearest = Infinity;
-    for (const { element } of cards) {
-      const { left, right, top, bottom } = element.getBoundingClientRect();
-      const distance = Math.hypot(Math.max(left - x, x - right, 0), Math.max(top - y, y - bottom, 0));
-      if (distance < nearest) {
-        visibleItem = element;
-        nearest = distance;
-      }
-    }
+    const { left, right, top, bottom } = viewport.getBoundingClientRect();
+    const area = onDesk() ? { left, right, top, bottom } : { left, right, top: 0, bottom: window.innerHeight };
+    const index = findReadingAnchorIndex(items.map((item) => item.getBoundingClientRect()), area);
+    visibleItem = items[index];
   };
 
   const updateMode = () => {
@@ -299,8 +288,10 @@ export function setupBoard() {
     if (control && control !== card?.move) return;
     if (!card && target !== viewport && target !== stage && target !== world) return;
 
-    finishKeyboard();
-    if (!control) event.preventDefault();
+    if (!control) {
+      finishKeyboard();
+      event.preventDefault();
+    }
     const start = pointFromEvent(event);
     const origin = card?.position ?? { x: viewport.scrollLeft, y: viewport.scrollTop };
     gesture = {
@@ -325,6 +316,7 @@ export function setupBoard() {
         finishPointer(false);
         return;
       }
+      finishKeyboard();
       gesture.started = true;
       if (gesture.card) gesture.card.element.dataset.lifted = 'pointer';
       else viewport.dataset.panning = '';

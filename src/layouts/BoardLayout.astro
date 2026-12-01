@@ -42,7 +42,7 @@ const headingId = section ? `${section}-title` : noindex ? 'intro-title' : 'main
   <main id="desk-content" class="study-viewport study-grid" data-board-id={boardId} tabindex="-1" aria-labelledby={headingId}>
     <div class="study-stage" data-desk-stage>
       <div class="study-world" data-desk-world>
-        <header id={section ? undefined : 'desk-home'} class="study-board-header" data-board-header>
+        <header id={section ? 'main' : 'desk-home'} class="study-board-header" data-board-header>
           {section && <a class="study-return" href={sitePath('/')}><span aria-hidden="true">←</span> Back to overview</a>}
           <h1 id={headingId}>{heading}</h1>
           {summary && <p>{summary}</p>}

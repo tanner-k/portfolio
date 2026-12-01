@@ -32,7 +32,9 @@ const headingSuffix = Astro.props.noindex ? 'title' : 'heading';
 
   {sections.map(({ id, summary }) => (
     <BoardCard id={id} title={sectionLabels[id]} headingId={`${id}-${headingSuffix}`}>
-      <p id={id === 'professional' ? 'client-work' : undefined}>{summary}</p>
+      <p id={id === 'professional' ? 'client-work' : undefined}>
+        {id === 'professional' ? <span id="client-work-heading">{summary}</span> : summary}
+      </p>
       <a slot="actions" class="study-link" href={sitePath(`/${id}`)} aria-label={`See more about ${sectionLabels[id]}`}>
         See more <span aria-hidden="true">↗</span>
       </a>

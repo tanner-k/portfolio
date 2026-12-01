@@ -244,7 +244,7 @@ def check_overviews(dist):
         board = BoardPage(html)
         is_home = relative == "index.html"
         assert set(board.cards) == {section for section, _ in SECTIONS}, f"{relative}: expected four section cards"
-        assert {"desk-home", "client-work", "main" if is_home else "intro-title"} <= board.ids, relative
+        assert {"desk-home", "client-work", "client-work-heading", "main" if is_home else "intro-title"} <= board.ids, relative
         for section, label in SECTIONS:
             card = board.cards[section]
             heading = f"{section}-{'heading' if is_home else 'title'}"
@@ -275,7 +275,8 @@ def check_sections(dist, granted):
         "about": {"about-title", "work-heading", "role-heading"},
     }
     for section, ids in fragments.items():
-        assert ids <= boards[section].ids, f"{section}: missing existing fragments {ids - boards[section].ids}"
+        missing = (ids | {"main"}) - boards[section].ids
+        assert not missing, f"{section}: missing existing fragments {missing}"
 
     product_card = card_with_link(boards["projects"], "/work/stories-restored")
     product = "".join(product_card["text"])

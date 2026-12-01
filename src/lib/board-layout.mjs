@@ -1,5 +1,6 @@
 /** @typedef {{ x: number, y: number }} Point */
 /** @typedef {{ width: number, height: number }} Size */
+/** @typedef {{ left: number, right: number, top: number, bottom: number }} Bounds */
 
 // Bound restored coordinates so a bad storage value cannot create an enormous scroll area.
 const maxCoordinate = 12_000;
@@ -44,6 +45,36 @@ export function clampBoardPosition(position, minimum) {
     x: Math.max(minimum.x, Math.min(maxCoordinate, Math.round(position.x))),
     y: Math.max(minimum.y, Math.min(maxCoordinate, Math.round(position.y))),
   };
+}
+
+/**
+ * @param {Bounds[]} items
+ * @param {Bounds} viewport
+ */
+export function findReadingAnchorIndex(items, viewport) {
+  const [header] = items;
+  /** @param {Bounds} item */
+  const visibleHeight = (item) => Math.min(item.bottom, viewport.bottom) - Math.max(item.top, viewport.top);
+  /** @param {Bounds} item */
+  const visible = (item) => item.left < viewport.right && item.right > viewport.left && visibleHeight(item) > 0;
+  if (visible(header) && visibleHeight(header) >= Math.min(32, header.bottom - header.top)) return 0;
+
+  const x = (viewport.left + viewport.right) / 2;
+  const y = (viewport.top + viewport.bottom) / 2;
+  let nearest = Infinity;
+  let anchorIndex = 0;
+  let anchorVisible = false;
+  items.forEach((item, index) => {
+    const { left, right, top, bottom } = item;
+    const itemVisible = visible(item);
+    const distance = Math.hypot(Math.max(left - x, x - right, 0), Math.max(top - y, y - bottom, 0));
+    if ((itemVisible && !anchorVisible) || (itemVisible === anchorVisible && distance < nearest)) {
+      nearest = distance;
+      anchorIndex = index;
+      anchorVisible = itemVisible;
+    }
+  });
+  return anchorIndex;
 }
 
 /** @param {unknown} value */
