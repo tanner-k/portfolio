@@ -18,14 +18,14 @@
 
 ## Shared design implementation
 
-- [ ] Extract shared paper layout/sidebar resources and the reusable desk overview; make `src/pages/index.astro` and `src/pages/design-study.astro` use the same overview with route-appropriate metadata.
-- [ ] Apply the paper reading layout through `src/layouts/Base.astro`, replacing the old warm palette, fonts and glow styling. Adapt navigation, project cards, footer and page surface styles as necessary for a coherent look.
-- [ ] Preserve page content and semantics on Professional, Projects, Research, About, `work/[...slug]`, and `writing/[...slug]`; ensure the long article and its print styles remain readable.
-- [ ] Keep one decorative cursor canvas per page and persist the chosen Pencil/Runner/Off option so navigating does not re-enable an effect someone disabled.
+- [x] Extract shared paper layout/sidebar resources and the reusable desk overview; make `src/pages/index.astro` and `src/pages/design-study.astro` use the same overview with route-appropriate metadata.
+- [x] Apply the paper reading layout through `src/layouts/Base.astro`, replacing the old warm palette, fonts and glow styling. Adapt navigation, project cards, footer and page surface styles as necessary for a coherent look.
+- [x] Preserve page content and semantics on Professional, Projects, Research, About, `work/[...slug]`, and `writing/[...slug]`; ensure the long article and its print styles remain readable.
+- [x] Keep one decorative cursor canvas per page and persist the chosen Pencil/Runner/Off option so navigating does not re-enable an effect someone disabled.
 
 ## Verification and review
 
-- [ ] Update generated-output tests to check the shared layout and active route grouping while retaining client-publication, draft, metadata and link protections.
-- [ ] Run `npm run check`, `npm test`, and both deployment-base builds with existing link and metadata validators. Restore the default build output.
-- [ ] Check the real homepage, section indexes, product/case-study/article pages, navigation and a narrow layout in the browser. Verify cursor preference across navigation and desk controls on returning home.
-- [ ] Complete independent review, record accurate Onigiri results, and leave the local preview ready for Tanner.
+- [x] Update generated-output tests to check the shared layout and active route grouping while retaining client-publication, draft, metadata and link protections.
+- [x] Run `npm run check`, `npm test`, and both deployment-base builds with existing link and metadata validators. Restore the default build output.
+- [x] Check the real homepage, section indexes, product/case-study/article pages, navigation and a narrow layout in the browser. Verify cursor preference across navigation and desk controls on returning home.
+- [x] Complete independent review, record accurate Onigiri results, and leave the local preview ready for Tanner.
