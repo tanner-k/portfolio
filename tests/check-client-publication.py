@@ -114,6 +114,13 @@ def check_sections(root, granted):
         assert f'href="/portfolio/{section}"' in home.split('<main', 1)[1], f"Home has no link to {section}"
     assert home.index('id="client-work"') < home.index(">Projects</h2>")
 
+    study = Page((dist / "design-study/index.html").read_text(encoding="utf-8"))
+    jump_links = {attrs.get("href") for tag, attrs in study.tags if tag == "a" and "data-desk-jump" in attrs}
+    assert jump_links == {"#desk-home", "#professional", "#projects", "#research", "#about"}
+    assert {href[1:] for href in jump_links} <= study.ids, "Desk navigation is missing a target"
+    switches = [attrs for tag, attrs in study.tags if tag == "input" and "data-desk-toggle" in attrs]
+    assert len(switches) == 1 and switches[0].get("role") == "switch" and "checked" in switches[0]
+
     listings = {"professional": professional, "projects": projects, "research": research}
     for route, section in (
         (f"work/{granted}", "professional"),
@@ -202,7 +209,8 @@ draft: true
     home = (dist / "index.html").read_text(encoding="utf-8")
     home_clients = client_section(home)
     professional = (dist / "professional/index.html").read_text(encoding="utf-8")
-    for page in (home_clients, professional):
+    design_study = (dist / "design-study/index.html").read_text(encoding="utf-8")
+    for page in (home_clients, professional, design_study):
         assert marker(granted, "title") in page, "Granted project card is missing"
         assert f'/work/{granted}"' in page, "Granted project card has no detail link"
     assert "Deere Farm ROI Copilot" not in home_clients

@@ -9,6 +9,9 @@ import xml.etree.ElementTree as ET
 from build_html import Page, REDIRECTS, redirect_errors
 
 
+DESIGN_STUDY = 'design-study/index.html'
+
+
 def check_metadata(dist, site, base):
     origin = site.rstrip('/')
     base = base.rstrip('/')
@@ -27,7 +30,13 @@ def check_metadata(dist, site, base):
 
         assert len(page.canonicals) == 1 and page.canonicals[0], f'{file}: expected one canonical URL'
         canonical = page.canonicals[0]
-        canonical_urls.add(canonical)
+        if relative == DESIGN_STUDY:
+            robots = [attrs.get('content') for tag, attrs in page.tags
+                      if tag == 'meta' and attrs.get('name') == 'robots']
+            assert robots == ['noindex'], f'{file}: expected design study to be marked noindex'
+            assert canonical == prefix + '/design-study/', f'{file}: unexpected canonical {canonical}'
+        else:
+            canonical_urls.add(canonical)
         meta = {attrs.get('property', attrs.get('name')): attrs.get('content')
                 for tag, attrs in page.tags if tag == 'meta'}
         assert meta.get('og:url') == canonical, f'{file}: Open Graph URL differs from canonical'
@@ -37,6 +46,7 @@ def check_metadata(dist, site, base):
         for key in ('og:title', 'og:description', 'og:image:alt'):
             assert meta.get(key), f'{file}: missing {key}'
     assert canonical_urls, 'No rendered pages to check'
+    assert (dist / DESIGN_STUDY).is_file(), 'Design study is missing'
     assert redirects == REDIRECTS.keys(), f'Missing redirects: {REDIRECTS.keys() - redirects}'
     png = (dist / 'social-card.png').read_bytes()
     assert png[:8] == b'\x89PNG\r\n\x1a\n', 'Share image is not a PNG'
@@ -53,7 +63,8 @@ def check_metadata(dist, site, base):
     assert sitemap_urls == canonical_urls, f'Sitemap differs from rendered pages: {sitemap_urls ^ canonical_urls}'
     robots = (dist / 'robots.txt').read_text()
     assert f'Sitemap: {prefix}/sitemap-index.xml' in robots, 'robots.txt points to the wrong sitemap'
-    print(f'Checked sharing metadata, PNG, sitemap and {len(redirects)} redirects for {len(canonical_urls)} pages at {prefix}/')
+    print(f'Checked sharing metadata, PNG, sitemap and {len(redirects)} redirects for '
+          f'{len(canonical_urls)} indexable pages and the design study at {prefix}/')
 
 
 if __name__ == '__main__':
