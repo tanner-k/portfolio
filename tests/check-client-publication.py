@@ -163,8 +163,10 @@ def write_asset(root, name):
 def check_nav(page, active=None):
     sidebar = page.split("<aside ", 1)[1].split("</aside>", 1)[0]
     sidebar_tags = Page(sidebar.split(">", 1)[1]).tags
-    assert any(tag == "a" and attrs.get("aria-label") == "Fieldnotes home" and attrs.get("href") == BASE + "/"
-               for tag, attrs in sidebar_tags), "Sidebar wordmark has no link to the homepage"
+    assert any(tag == "a" and attrs.get("aria-label") == "Tanner Kunz — portfolio home" and attrs.get("href") == BASE + "/"
+               for tag, attrs in sidebar_tags), "Sidebar has no link to the homepage"
+    assert "Fieldnotes" not in sidebar, "Fieldnotes branding remains in the sidebar"
+    assert not any("data-sidebar-show" in attrs for _, attrs in sidebar_tags), "Reopen control is inside the hidden panel"
     nav = sidebar.split("<nav ", 1)[1].split("</nav>", 1)[0]
     links = re.findall(r"<a\b([^>]*)>(.*?)</a>", nav, flags=re.S)
     links = [(re.search(r'href="([^"]+)"', attrs)[1], label.split("<span", 1)[0].strip(), attrs)
@@ -190,6 +192,13 @@ def check_paper_shell(dist):
         canvases = [attrs for tag, attrs in page.tags if tag == "canvas" and "data-paper-cursor-canvas" in attrs]
         assert len(body) == 1 and {"design-study", "study-grid"} <= set(body[0].get("class", "").split()), relative
         assert len(sidebars) == len(mains) == 1, f"{relative}: expected one paper sidebar and main"
+        assert sidebars[0].get("id") == "portfolio-sidebar" and "hidden" not in sidebars[0], f"{relative}: sidebar unavailable without JavaScript"
+        for action, label in (("hide", "Hide sidebar"), ("show", "Show sidebar")):
+            buttons = [attrs for tag, attrs in page.tags if tag == "button" and f"data-sidebar-{action}" in attrs]
+            assert len(buttons) == 1, f"{relative}: missing or duplicate sidebar {action} control"
+            assert buttons[0].get("aria-label") == label and buttons[0].get("aria-controls") == "portfolio-sidebar", relative
+            assert buttons[0].get("aria-expanded") in ("true", "false"), relative
+            assert "hidden" in buttons[0], f"{relative}: nonfunctional sidebar control exposed without JavaScript"
         assert len(controls) == len(canvases) == 1, f"{relative}: expected one cursor component"
         assert canvases[0].get("aria-hidden") == "true", f"{relative}: decorative canvas is exposed"
         canonical = SITE + BASE + "/" + relative.removesuffix("index.html")

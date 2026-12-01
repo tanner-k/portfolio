@@ -58,7 +58,7 @@ export function setupBoard() {
   const zoomValue = zoomReset?.querySelector<HTMLElement>('[data-desk-zoom-value]');
   const zoomFit = zoomControls?.querySelector<HTMLButtonElement>('[data-desk-zoom-fit]');
   const resetLayout = zoomControls?.querySelector<HTMLButtonElement>('[data-board-reset]');
-  const status = setting?.querySelector<HTMLElement>('[data-board-status]');
+  const status = viewport?.querySelector<HTMLElement>('[data-board-status]');
 
   if (!viewport || !stage || !world || !header || !setting || !toggle || !hint || !zoomControls ||
       !zoomOut || !zoomIn || !zoomReset || !zoomValue || !zoomFit || !resetLayout || !status) return;
@@ -78,6 +78,7 @@ export function setupBoard() {
   let saved = new Map<string, Point>();
   let zoom = initialZoom;
   let contentBounds = { left: 0, top: 0, right: 0, bottom: 0 };
+  let renderedViewport: { width: number; height: number; gutter: Point } | undefined;
   let fixedHeader: PlacedItem | undefined;
   let minimum: Point = { x: layoutInset, y: layoutInset };
   let visibleItem = header;
@@ -107,12 +108,23 @@ export function setupBoard() {
     boardPanGeometry(viewportSize(), contentBounds, requestedZoom, layoutInset);
 
   const renderStage = (geometry: ReturnType<typeof boardPanGeometry>) => {
+    const { width, height } = viewportSize();
+    const previous = renderedViewport;
+    const { scrollLeft, scrollTop } = viewport;
+    renderedViewport = { width, height, gutter: geometry.gutter };
     stage.style.setProperty('--desk-width', `${geometry.world.width}px`);
     stage.style.setProperty('--desk-height', `${geometry.world.height}px`);
     stage.style.setProperty('--desk-gutter-x', `${geometry.gutter.x}px`);
     stage.style.setProperty('--desk-gutter-y', `${geometry.gutter.y}px`);
     stage.style.setProperty('--desk-stage-width', `${geometry.stage.width}px`);
     stage.style.setProperty('--desk-stage-height', `${geometry.stage.height}px`);
+    if (previous && (previous.width !== width || previous.height !== height)) {
+      viewport.scrollTo({
+        left: scrollLeft + geometry.gutter.x - previous.gutter.x + (previous.width - width) / 2,
+        top: scrollTop + geometry.gutter.y - previous.gutter.y,
+        behavior: 'instant',
+      });
+    }
   };
 
   const updateBounds = () => {
@@ -450,6 +462,7 @@ export function setupBoard() {
 
   if (typeof ResizeObserver === 'function') {
     const resize = new ResizeObserver(layoutCards);
+    resize.observe(viewport);
     resize.observe(header);
     for (const { element } of cards) resize.observe(element);
   } else {
