@@ -35,3 +35,17 @@ for (const base of ['/', '/preview', '/preview/']) {
     assert.ok(code.includes('src="//static.example/cover.png"'));
   });
 }
+
+test('Markdown preserves table cells inside a focusable scroll group', async () => {
+  const renderer = await markdownWithBase('/preview').createRenderer({ syntaxHighlight: false });
+  const { code } = await renderer.render(`
+| Source |
+| --- |
+| [Case study](/work/example) |
+`);
+
+  assert.ok(code.includes('<div class="paper-table" tabindex="0" role="group" aria-label="Data table"><table>'));
+  assert.ok(code.includes('<th>Source</th>'));
+  assert.ok(code.includes('<td><a href="/preview/work/example">Case study</a></td>'));
+  assert.ok(code.includes('</table></div>'));
+});

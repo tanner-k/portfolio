@@ -13,6 +13,13 @@ from build_html import Page, REDIRECTS, redirect_errors
 
 REPO = Path(__file__).resolve().parents[1]
 FIELDS = ("title", "summary", "outcome", "body")
+SECTIONS = (
+    ("professional", "Professional"),
+    ("projects", "Projects"),
+    ("research", "Research"),
+    ("about", "About"),
+)
+DESK_ROUTES = ("index.html", "design-study/index.html")
 PIXEL = b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP43+AAAARBAcAM0e2RAAAAAElFTkSuQmCC")
 
 
@@ -79,47 +86,72 @@ def write_asset(root, name):
     return path
 
 
-def client_section(home):
-    return home.split('id="client-work"', 1)[1].split("</section>", 1)[0]
+def client_section(page):
+    assert 'id="client-work"' in page, "Client work section is missing"
+    return page.split('id="client-work"', 1)[1].split("</section>", 1)[0]
 
 
-def check_nav(page, active=None):
-    nav = page.split('<nav ', 1)[1].split('</nav>', 1)[0]
-    links = re.findall(r'<a\b([^>]*)>(.*?)</a>', nav, flags=re.S)
-    assert [(re.search(r'href="([^"]+)"', attrs)[1], label.strip()) for attrs, label in links] == [
-        ("/portfolio/", "Tanner&nbsp;Kunz"),
-        ("/portfolio/professional", "Professional"),
-        ("/portfolio/projects", "Projects"),
-        ("/portfolio/research", "Research"),
-        ("/portfolio/about", "About"),
-    ]
-    assert [re.search(r'href="([^"]+)"', attrs)[1] for attrs, _ in links if 'aria-current="page"' in attrs] == (
-        [f"/portfolio/{active}"] if active else []
-    )
+def check_nav(page, active=None, *, desk=False):
+    sidebar = page.split("<aside ", 1)[1].split("</aside>", 1)[0]
+    if not desk:
+        assert 'href="/portfolio/"' in sidebar, "Reading sidebar has no link to the homepage"
+    nav = sidebar.split("<nav ", 1)[1].split("</nav>", 1)[0]
+    links = re.findall(r"<a\b([^>]*)>(.*?)</a>", nav, flags=re.S)
+    prefix = "#" if desk else "/portfolio/"
+    links = [(re.search(r'href="([^"]+)"', attrs)[1], label.split("<span", 1)[0].strip(), attrs)
+             for attrs, label in links]
+    assert [(href, label) for href, label, _ in links] == [(prefix + section, label) for section, label in SECTIONS]
+    current = [href for href, _, attrs in links if 'aria-current="page"' in attrs]
+    expected = [f"/portfolio/{active}"] if active else []
+    assert current == expected, f"Expected current sidebar links {expected!r}, got {current!r}"
+
+
+def check_paper_shell(dist):
+    for file in dist.rglob("*.html"):
+        relative = file.relative_to(dist).as_posix()
+        if relative in REDIRECTS:
+            continue
+        html = file.read_text(encoding="utf-8")
+        page = Page(html)
+        body = [attrs for tag, attrs in page.tags if tag == "body"]
+        sidebars = [attrs for tag, attrs in page.tags if tag == "aside" and "data-paper-sidebar" in attrs]
+        mains = [attrs for tag, attrs in page.tags if tag == "main"]
+        controls = [attrs for tag, attrs in page.tags if tag == "fieldset" and "data-paper-cursor" in attrs]
+        canvases = [attrs for tag, attrs in page.tags if tag == "canvas" and "data-paper-cursor-canvas" in attrs]
+        assert len(body) == 1 and "design-study" in body[0].get("class", "").split(), f"{relative}: missing paper body"
+        assert len(sidebars) == len(mains) == 1, f"{relative}: expected one paper sidebar and main"
+        assert len(controls) == len(canvases) == 1, f"{relative}: expected one cursor component"
+        assert canvases[0].get("aria-hidden") == "true", f"{relative}: decorative canvas is exposed"
+
+        worlds = [attrs for _, attrs in page.tags if "data-desk-world" in attrs]
+        switches = [attrs for tag, attrs in page.tags if tag == "input" and "data-desk-toggle" in attrs]
+        if relative in DESK_ROUTES:
+            assert mains[0].get("id") == "desk-content" and len(worlds) == 1, relative
+            assert len(switches) == 1 and switches[0].get("role") == "switch" and "checked" in switches[0], relative
+            jumps = {attrs.get("href") for tag, attrs in page.tags if tag == "a" and "data-desk-jump" in attrs}
+            assert jumps == {"#desk-home", "#professional", "#projects", "#research", "#about"}, relative
+            assert {href[1:] for href in jumps} <= page.ids, f"{relative}: desk navigation is missing a target"
+            check_nav(html, desk=True)
+        else:
+            assert mains[0].get("id") == "main" and "data-paper-reader" in mains[0], relative
+            assert not worlds and not switches, f"{relative}: reading page has desk controls"
 
 
 def check_sections(root, granted):
     dist = root / "dist"
     home = (dist / "index.html").read_text(encoding="utf-8")
+    home_main = home.split("<main", 1)[1].split("</main>", 1)[0]
     assert (dist / "professional/index.html").is_file(), "Professional page is missing"
     professional = (dist / "professional/index.html").read_text(encoding="utf-8")
     projects = (dist / "projects/index.html").read_text(encoding="utf-8")
     research = (dist / "research/index.html").read_text(encoding="utf-8")
     about = (dist / "about/index.html").read_text(encoding="utf-8")
-    check_nav(home)
     for section, page in (
         ("professional", professional), ("projects", projects), ("research", research), ("about", about),
     ):
         check_nav(page, section)
-        assert f'href="/portfolio/{section}"' in home.split('<main', 1)[1], f"Home has no link to {section}"
-    assert home.index('id="client-work"') < home.index(">Projects</h2>")
-
-    study = Page((dist / "design-study/index.html").read_text(encoding="utf-8"))
-    jump_links = {attrs.get("href") for tag, attrs in study.tags if tag == "a" and "data-desk-jump" in attrs}
-    assert jump_links == {"#desk-home", "#professional", "#projects", "#research", "#about"}
-    assert {href[1:] for href in jump_links} <= study.ids, "Desk navigation is missing a target"
-    switches = [attrs for tag, attrs in study.tags if tag == "input" and "data-desk-toggle" in attrs]
-    assert len(switches) == 1 and switches[0].get("role") == "switch" and "checked" in switches[0]
+        assert f'href="/portfolio/{section}"' in home_main, f"Home has no link to {section}"
+    assert home.index('id="client-work"') < home.index('id="projects"')
 
     listings = {"professional": professional, "projects": projects, "research": research}
     for route, section in (
@@ -139,7 +171,10 @@ def check_sections(root, granted):
     assert research.count("Layoffs, AI and New Businesses: Early Evidence from US States") == 1
     assert "Independent case study" in research
     assert not (dist / "writing/fixture-draft").exists(), "Draft post has a public detail route"
-    assert "fixture-draft" not in research and "Fixture draft article" not in research, "Draft post is listed"
+    assert not list(dist.rglob("fixture-draft-source.*")), "Draft post has a public Markdown image"
+    for file in dist.rglob("*.html"):
+        page = file.read_text(encoding="utf-8")
+        assert "fixture-draft" not in page and "Fixture draft article" not in page, f"{file}: draft post is listed"
 
     for relative in REDIRECTS:
         page = Page((dist / relative).read_text(encoding="utf-8"))
@@ -193,8 +228,11 @@ description: "Synthetic draft"
 date: 2026-01-02
 draft: true
 ---
+
+![Synthetic draft image](./fixture-draft-source.png)
 """, encoding="utf-8",
     )
+    (root / "src/content/posts/fixture-draft-source.png").write_bytes(PIXEL)
 
     build(root)
     dist = root / "dist"
@@ -204,16 +242,16 @@ draft: true
         assert marker(granted, field) in detail, f"Granted detail is missing {field}"
     assert list(dist.rglob(f"{granted}-source.*")), "Granted Markdown image is missing"
     assert (dist / asset.relative_to(root / "public")).read_bytes() == asset.read_bytes()
+    check_paper_shell(dist)
     check_sections(root, granted)
 
-    home = (dist / "index.html").read_text(encoding="utf-8")
-    home_clients = client_section(home)
-    professional = (dist / "professional/index.html").read_text(encoding="utf-8")
-    design_study = (dist / "design-study/index.html").read_text(encoding="utf-8")
-    for page in (home_clients, professional, design_study):
-        assert marker(granted, "title") in page, "Granted project card is missing"
-        assert f'/work/{granted}"' in page, "Granted project card has no detail link"
-    assert "Deere Farm ROI Copilot" not in home_clients
+    client_pages = (*DESK_ROUTES, "professional/index.html")
+    for route in client_pages:
+        clients = client_section((dist / route).read_text(encoding="utf-8"))
+        assert marker(granted, "title") in clients, f"{route}: granted project card is missing"
+        assert marker(granted, "outcome") in clients, f"{route}: granted project outcome is missing"
+        assert f'href="/portfolio/work/{granted}"' in clients, f"{route}: granted project card has no detail link"
+        assert "Deere Farm ROI Copilot" not in clients, f"{route}: research case study is listed as client work"
 
     write_client(root, granted, "pending")
     build(root, error=f"public/images/clients/{granted}")
@@ -221,10 +259,10 @@ draft: true
     build(root)
     assert_omitted(dist, [granted, pending, denied, omitted])
     assert not (dist / asset.relative_to(root / "public")).exists(), "Revoked client's asset is stale"
-    home = (dist / "index.html").read_text(encoding="utf-8")
-    professional = (dist / "professional/index.html").read_text(encoding="utf-8")
-    for page in (client_section(home), client_section(professional)):
-        assert 'href="mailto:tanner.kunz22@gmail.com"' in page
+    for route in client_pages:
+        clients = client_section((dist / route).read_text(encoding="utf-8"))
+        assert "I help teams turn data and AI ideas into useful systems" in clients, f"{route}: client intro is missing"
+        assert 'href="mailto:tanner.kunz22@gmail.com"' in clients, f"{route}: client contact link is missing"
 
     unknown_asset = write_asset(root, "fixture-unknown")
     build(root, error="public/images/clients/fixture-unknown")
@@ -265,4 +303,4 @@ if __name__ == "__main__":
         write_client(root, "fixture-existing-client", "granted")
         write_asset(root, "fixture-existing-client")
         check_empty_project_store(root)
-    print("Verified section navigation, listing groups, and client permission in isolated Astro builds")
+    print("Verified paper layouts, section navigation, listing groups, and client permission in isolated Astro builds")

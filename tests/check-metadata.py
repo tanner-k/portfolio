@@ -30,12 +30,16 @@ def check_metadata(dist, site, base):
 
         assert len(page.canonicals) == 1 and page.canonicals[0], f'{file}: expected one canonical URL'
         canonical = page.canonicals[0]
+        robots = [attrs.get('content', '') for tag, attrs in page.tags
+                  if tag == 'meta' and attrs.get('name', '').lower() == 'robots']
         if relative == DESIGN_STUDY:
-            robots = [attrs.get('content') for tag, attrs in page.tags
-                      if tag == 'meta' and attrs.get('name') == 'robots']
             assert robots == ['noindex'], f'{file}: expected design study to be marked noindex'
             assert canonical == prefix + '/design-study/', f'{file}: unexpected canonical {canonical}'
         else:
+            if relative == 'index.html':
+                directives = {value.strip().lower() for content in robots for value in content.split(',')}
+                assert not directives & {'noindex', 'none'}, f'{file}: homepage must be indexable'
+                assert canonical == prefix + '/', f'{file}: unexpected homepage canonical {canonical}'
             canonical_urls.add(canonical)
         meta = {attrs.get('property', attrs.get('name')): attrs.get('content')
                 for tag, attrs in page.tags if tag == 'meta'}
@@ -46,6 +50,7 @@ def check_metadata(dist, site, base):
         for key in ('og:title', 'og:description', 'og:image:alt'):
             assert meta.get(key), f'{file}: missing {key}'
     assert canonical_urls, 'No rendered pages to check'
+    assert (dist / 'index.html').is_file(), 'Homepage is missing'
     assert (dist / DESIGN_STUDY).is_file(), 'Design study is missing'
     assert redirects == REDIRECTS.keys(), f'Missing redirects: {REDIRECTS.keys() - redirects}'
     png = (dist / 'social-card.png').read_bytes()
