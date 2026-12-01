@@ -1,13 +1,14 @@
 ---
 import { sitePath } from '../lib/site-path.mjs';
-import { getPublishedProjects } from '../lib/projects';
+import { getPublishedProjects, projectSections } from '../lib/projects';
 import Base from '../layouts/Base.astro';
 import ClientWork from '../components/ClientWork.astro';
 import Marquee from '../components/Marquee.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 
 const projects = await getPublishedProjects();
-const selectedWork = projects.filter(({ data }) => data.kind !== 'client');
+const products = projects.filter(({ data }) => projectSections[data.kind] === 'projects');
+const studies = projects.filter(({ data }) => projectSections[data.kind] === 'research');
 const marqueeItems = projects.map((p) => ({
   title: p.data.title,
   href: sitePath(`/work/${p.id}`),
@@ -38,10 +39,10 @@ const marqueeItems = projects.map((p) => ({
 
       <div class="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
         <a
-          href={sitePath('/work')}
+          href={sitePath('/professional')}
           class="rounded-full bg-primary px-6 py-3 font-display text-[0.95rem] text-bg transition-transform duration-200 ease-out hover:-translate-y-0.5 hover:brightness-110"
         >
-          See the work
+          See professional work
         </a>
         <a href="mailto:tanner.kunz22@gmail.com" class="link-wipe text-[0.95rem] text-ink-muted hover:text-ink">
           Start a conversation
@@ -50,35 +51,59 @@ const marqueeItems = projects.map((p) => ({
     </div>
   </section>
 
-  <Marquee items={marqueeItems} />
+  <section class="wrap border-t border-line py-20" aria-labelledby="professional-heading">
+    <h2 id="professional-heading" class="font-display text-[clamp(1.75rem,3.5vw,2.5rem)]">Professional</h2>
+    <p class="prose-measure mt-3 text-ink-muted">
+      At Strider Technologies I built record-matching pipelines, retrieval models, and bias tests for AI screening.
+    </p>
+    <a href={sitePath('/professional')} class="link-wipe mt-5 inline-block text-primary">See my Strider work &rarr;</a>
 
-  <section id="client-work" class="wrap pt-20" aria-labelledby="client-work-heading">
-    <h2 id="client-work-heading" class="font-display text-[clamp(1.75rem,3.5vw,2.5rem)]">Client work</h2>
-    <ClientWork projects={projects} />
+    <section id="client-work" class="mt-12" aria-labelledby="client-work-heading">
+      <h3 id="client-work-heading" class="font-display text-2xl">Client work</h3>
+      <ClientWork projects={projects} />
+    </section>
   </section>
 
-  <section class="wrap py-24">
+  <Marquee items={marqueeItems} />
+
+  <section class="wrap py-24" aria-labelledby="projects-heading">
     <div class="reveal">
-      <h2 class="font-display text-[clamp(1.75rem,3.5vw,2.5rem)]">Selected work</h2>
+      <h2 id="projects-heading" class="font-display text-[clamp(1.75rem,3.5vw,2.5rem)]">Projects</h2>
       <p class="prose-measure mt-3 text-ink-muted">
-        Things I&rsquo;ve built, why they exist, and what I learned shipping them.
+        Personal products for restoring old photos and planning what to cook.
       </p>
     </div>
 
-    <div class:list={["mt-12 grid gap-6", selectedWork.length > 1 && "sm:grid-cols-2"]}>
+    <div class:list={["mt-12 grid gap-6", products.length > 1 && "sm:grid-cols-2"]}>
       {
-        selectedWork.map((project) => (
+        products.map((project) => (
           <div class="reveal">
             <ProjectCard project={project} />
           </div>
         ))
       }
     </div>
+    <a href={sitePath('/projects')} class="link-wipe mt-8 inline-block text-primary">See all projects &rarr;</a>
   </section>
 
-  <section class="mt-8 bg-surface-alt">
+  <section class="wrap border-t border-line py-20" aria-labelledby="research-heading">
+    <h2 id="research-heading" class="font-display text-[clamp(1.75rem,3.5vw,2.5rem)]">Research</h2>
+    <p class="prose-measure mt-3 text-ink-muted">
+      A working paper on layoffs, AI, and new businesses, alongside independent case studies.
+    </p>
+    {studies.length > 0 && (
+      <ul class="mt-5 space-y-2">
+        {studies.map((project) => (
+          <li><a href={sitePath(`/work/${project.id}`)} class="link-wipe text-ink">{project.data.title}</a></li>
+        ))}
+      </ul>
+    )}
+    <a href={sitePath('/research')} class="link-wipe mt-5 inline-block text-primary">Explore the research &rarr;</a>
+  </section>
+
+  <section class="bg-surface-alt" aria-labelledby="about-heading">
     <div class="wrap reveal grid gap-10 py-24 md:grid-cols-[1fr_1.4fr]">
-      <h2 class="font-display text-[clamp(1.75rem,3.5vw,2.5rem)]">How I work</h2>
+      <h2 id="about-heading" class="font-display text-[clamp(1.75rem,3.5vw,2.5rem)]">About</h2>
       <div class="space-y-4 text-ink-muted">
         <p>
           I start from the decision someone has to make, not from the model. In the Deere case

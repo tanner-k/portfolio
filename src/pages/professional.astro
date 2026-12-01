@@ -1,0 +1,37 @@
+---
+import Base from '../layouts/Base.astro';
+import ClientWork from '../components/ClientWork.astro';
+import { getPublishedProjects } from '../lib/projects';
+
+const projects = await getPublishedProjects();
+---
+
+<Base title="Professional" description="My data science and AI engineering work at Strider Technologies and with clients.">
+  <section class="wrap py-20" aria-labelledby="strider-heading">
+    <h1 class="text-[clamp(2.25rem,5vw,3.5rem)]">Professional</h1>
+
+    <div class="mt-14 border-t border-line pt-10">
+      <h2 id="strider-heading" class="font-display text-[clamp(1.5rem,3vw,2rem)]">Strider Technologies</h2>
+      <div class="prose-measure mt-5 space-y-6 text-lg text-ink-muted">
+        <p>
+          From 2022 to early 2026 I worked at Strider Technologies, building the pipelines that
+          matched hundreds of millions of company records across business registries, trade data
+          and multilingual sources.
+        </p>
+        <p>
+          Sending the uncertain matches to a language model for review lifted recall from 71% to
+          83% and precision from 86% to 90%. A retrieval model I built to match technical expertise
+          to people reached 97.5% recall in its top 20 results. I also built the bias tests an AI
+          resume-screening model had to pass before wider use.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section id="client-work" class="wrap pb-20" aria-labelledby="client-work-heading">
+    <div class="border-t border-line pt-10">
+      <h2 id="client-work-heading" class="font-display text-[clamp(1.5rem,3vw,2rem)]">Client work</h2>
+      <ClientWork projects={projects} />
+    </div>
+  </section>
+</Base>

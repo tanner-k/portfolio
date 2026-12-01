@@ -1,15 +1,17 @@
 ---
 import '../styles/global.css';
 import { sitePath } from '../lib/site-path.mjs';
+import type { SiteSection } from '../lib/sections';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 
 interface Props {
   title: string;
   description: string;
+  section?: SiteSection;
 }
 
-const { title, description } = Astro.props;
+const { title, description, section } = Astro.props;
 const SITE_NAME = 'Tanner Kunz';
 const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? Astro.url);
 const shareImageURL = new URL(sitePath('/social-card.png'), canonicalURL);
@@ -69,7 +71,7 @@ const shareImageURL = new URL(sitePath('/social-card.png'), canonicalURL);
       Skip to content
     </a>
 
-    <Nav />
+    <Nav section={section} />
     <main id="main" class="flex-1">
       <slot />
     </main>

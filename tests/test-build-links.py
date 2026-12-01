@@ -48,4 +48,36 @@ with tempfile.TemporaryDirectory(prefix="portfolio-build-links-") as temp:
     assert result.returncode != 0, "Checker accepted a missing fragment on another HTML page"
     assert f"index.html: a[href] {broken_link!r} has no matching ID" in result.stderr, result.stderr
 
-print("Verified cross-page HTML fragments, including percent-encoded IDs and PDF links")
+    home.write_text(valid_markup, encoding="utf-8")
+    retired = dist / "work/index.html"
+    retired.parent.mkdir()
+    destination = dist / "projects/index.html"
+    destination.parent.mkdir()
+    target = f"{BASE}/projects/"
+    destination.write_text(
+        f'<link rel="canonical" href="{SITE}{target}">'
+        f'<a aria-current="page" href="{target.rstrip("/")}">Projects</a>',
+        encoding="utf-8",
+    )
+    redirect_markup = (
+        f'<link rel="canonical" href="{SITE}{target}">'
+        '<meta name="robots" content="noindex">'
+        f'<meta http-equiv="refresh" content="0;url={target}">'
+        f'<a href="{target}">Projects</a>'
+    )
+    retired.write_text(redirect_markup, encoding="utf-8")
+    result = check_links(dist)
+    assert result.returncode == 0, result.stderr
+
+    retired.write_text(redirect_markup.replace(f"0;url={target}", "0;url=/projects/"), encoding="utf-8")
+    result = check_links(dist)
+    assert result.returncode != 0, "Checker accepted an out-of-base redirect refresh"
+    assert "work/index.html: expected redirect refresh" in result.stderr, result.stderr
+
+    retired.write_text(redirect_markup, encoding="utf-8")
+    destination.unlink()
+    result = check_links(dist)
+    assert result.returncode != 0, "Checker accepted a missing redirect destination"
+    assert "work/index.html: redirect destination" in result.stderr, result.stderr
+
+print("Verified cross-page fragments, PDF links, and legacy redirect destinations")

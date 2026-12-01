@@ -1,7 +1,8 @@
 ---
 import { sitePath } from '../../lib/site-path.mjs';
 import { render } from 'astro:content';
-import { getPublishedProjects, projectKindLabels } from '../../lib/projects';
+import { getPublishedProjects, projectKindLabels, projectSections } from '../../lib/projects';
+import { sectionLabels } from '../../lib/sections';
 import Base from '../../layouts/Base.astro';
 
 export async function getStaticPaths() {
@@ -13,6 +14,7 @@ const { project } = Astro.props;
 const { Content } = await render(project);
 const data = project.data;
 const { kind, title, tagline, summary, year, role, status, stack, liveUrl, repoUrl } = data;
+const section = projectSections[kind];
 
 const facts = [
   { label: 'Year', value: year },
@@ -27,11 +29,11 @@ if (data.kind === 'client') {
 }
 ---
 
-<Base title={title} description={summary}>
+<Base title={title} description={summary} section={section}>
   <article>
     <header class="cursor-glow relative overflow-hidden border-b border-line bg-surface-alt">
       <div class="wrap relative py-20">
-        <a href={sitePath('/work')} class="link-wipe text-[0.9rem] text-ink-muted hover:text-ink">← All work</a>
+        <a href={sitePath(`/${section}`)} class="link-wipe text-[0.9rem] text-ink-muted hover:text-ink">← {sectionLabels[section]}</a>
 
         <p class="mt-8 text-sm text-secondary">{projectKindLabels[kind]}</p>
         <h1 class="mt-2 max-w-3xl text-[clamp(2.25rem,5.5vw,4rem)]">{title}</h1>

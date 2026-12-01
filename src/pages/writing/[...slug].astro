@@ -20,9 +20,9 @@ const formatted = date.toLocaleDateString('en-US', {
 });
 ---
 
-<Base title={title} description={description}>
+<Base title={title} description={description} section="research">
   <article class="wrap post-article py-20">
-    <a href={sitePath('/writing')} class="link-wipe text-[0.9rem] text-ink-muted hover:text-ink print:hidden">← All writing</a>
+    <a href={sitePath('/research')} class="link-wipe text-[0.9rem] text-ink-muted hover:text-ink print:hidden">← Research</a>
 
     <header class="mt-8">
       <time datetime={date.toISOString()} class="text-[0.85rem] text-ink-muted tabular-nums">

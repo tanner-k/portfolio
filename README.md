@@ -15,9 +15,11 @@ Static site. Astro + Tailwind 4, no client framework.
 
 ## Adding content
 
-**A project:** add a `.md` file in `src/content/projects/` with a `kind` of
-`client`, `case-study`, `product`, or `research`. The frontmatter schema is in
-`src/content.config.ts`. The build rejects missing required fields and invalid values.
+Add project entries to `src/content/projects/` as Markdown with a `kind` of
+`client`, `case-study`, `product`, or `research`. Approved client entries appear
+under Professional, products under Projects, and independent case studies and
+research projects under Research. Detail pages use `/work/<slug>/`. The build
+validates frontmatter against the schema in `src/content.config.ts`.
 
 **Client work:** add a `client` block with `sector`, `outcome`, and `permission`.
 Permission defaults to `pending` and also accepts `denied` or `granted`. Only
@@ -30,10 +32,12 @@ Astro publishes `public/` wholesale. Keep confidential drafts and unapproved
 assets outside this public repository. Revoking permission applies to future
 builds. Previous deployments and Git history retain prior material.
 
-**A post:** drop a `.md` file in `src/content/posts/`. Set `draft: true` to keep it
-off the index while you work on it.
+Add posts to `src/content/posts/` as Markdown. Published posts appear under
+Research, with detail pages at `/writing/<slug>/`. Set `draft: true` to exclude
+a post from the Research listing and its detail route.
 
-Filename becomes the URL slug.
+The filename becomes the URL slug. The former `/work/`, `/client-work/`, and
+`/writing/` indexes redirect to Projects, Professional, and Research, respectively.
 
 ## Design tokens
 

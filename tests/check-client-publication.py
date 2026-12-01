@@ -3,9 +3,12 @@
 from base64 import b64decode
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import tempfile
+
+from build_html import Page, REDIRECTS, redirect_errors
 
 
 REPO = Path(__file__).resolve().parents[1]
@@ -80,6 +83,63 @@ def client_section(home):
     return home.split('id="client-work"', 1)[1].split("</section>", 1)[0]
 
 
+def check_nav(page, active=None):
+    nav = page.split('<nav ', 1)[1].split('</nav>', 1)[0]
+    links = re.findall(r'<a\b([^>]*)>(.*?)</a>', nav, flags=re.S)
+    assert [(re.search(r'href="([^"]+)"', attrs)[1], label.strip()) for attrs, label in links] == [
+        ("/portfolio/", "Tanner&nbsp;Kunz"),
+        ("/portfolio/professional", "Professional"),
+        ("/portfolio/projects", "Projects"),
+        ("/portfolio/research", "Research"),
+        ("/portfolio/about", "About"),
+    ]
+    assert [re.search(r'href="([^"]+)"', attrs)[1] for attrs, _ in links if 'aria-current="page"' in attrs] == (
+        [f"/portfolio/{active}"] if active else []
+    )
+
+
+def check_sections(root, granted):
+    dist = root / "dist"
+    home = (dist / "index.html").read_text(encoding="utf-8")
+    assert (dist / "professional/index.html").is_file(), "Professional page is missing"
+    professional = (dist / "professional/index.html").read_text(encoding="utf-8")
+    projects = (dist / "projects/index.html").read_text(encoding="utf-8")
+    research = (dist / "research/index.html").read_text(encoding="utf-8")
+    about = (dist / "about/index.html").read_text(encoding="utf-8")
+    check_nav(home)
+    for section, page in (
+        ("professional", professional), ("projects", projects), ("research", research), ("about", about),
+    ):
+        check_nav(page, section)
+        assert f'href="/portfolio/{section}"' in home.split('<main', 1)[1], f"Home has no link to {section}"
+    assert home.index('id="client-work"') < home.index(">Projects</h2>")
+
+    listings = {"professional": professional, "projects": projects, "research": research}
+    for route, section in (
+        (f"work/{granted}", "professional"),
+        ("work/stories-restored", "projects"),
+        ("work/all-around-foods", "projects"),
+        ("work/deere-farm-roi-copilot", "research"),
+        ("work/fixture-research", "research"),
+        ("writing/new-ai-businesses", "research"),
+        ("writing/fixture-published", "research"),
+    ):
+        link = f'href="/portfolio/{route}"'
+        assert [name for name, page in listings.items() if link in page] == [section], route
+        detail = (dist / route / "index.html").read_text(encoding="utf-8")
+        check_nav(detail, section)
+        assert f'href="/portfolio/{section}"' in detail.split('<main', 1)[1], f"No back link on {route}"
+    assert research.count("Layoffs, AI and New Businesses: Early Evidence from US States") == 1
+    assert "Independent case study" in research
+    assert not (dist / "writing/building-in-public").exists()
+    assert "building-in-public" not in research
+
+    for relative in REDIRECTS:
+        page = Page((dist / relative).read_text(encoding="utf-8"))
+        errors = redirect_errors(dist, relative, page, "https://tanner-k.github.io", "/portfolio")
+        assert not errors, "\n".join(errors)
+
+
 def copy_fixture(root):
     for directory in ("src", "public"):
         shutil.copytree(REPO / directory, root / directory)
@@ -101,6 +161,24 @@ def check_publication(root):
     for name, state in ((granted, "granted"), (pending, "pending"), (denied, "denied"), (omitted, None)):
         write_client(root, name, state)
     asset = write_asset(root, granted)
+    (root / "src/content/projects/fixture-research.md").write_text(
+        """---
+title: "Fixture research"
+tagline: "Synthetic research project"
+summary: "A test of research project publication"
+year: "2026"
+role: "Research"
+status: "Complete"
+kind: research
+stack: ["Python"]
+---
+Synthetic research project.
+""", encoding="utf-8",
+    )
+    (root / "src/content/posts/fixture-published.md").write_text(
+        '---\ntitle: "Fixture article"\ndescription: "Synthetic article"\ndate: 2026-01-01\n---\n',
+        encoding="utf-8",
+    )
 
     build(root)
     dist = root / "dist"
@@ -110,19 +188,15 @@ def check_publication(root):
         assert marker(granted, field) in detail, f"Granted detail is missing {field}"
     assert list(dist.rglob(f"{granted}-source.*")), "Granted Markdown image is missing"
     assert (dist / asset.relative_to(root / "public")).read_bytes() == asset.read_bytes()
+    check_sections(root, granted)
 
     home = (dist / "index.html").read_text(encoding="utf-8")
     home_clients = client_section(home)
-    assert home.index('id="client-work"') < home.index("Selected work")
-    client_page = (dist / "client-work/index.html").read_text(encoding="utf-8")
-    work_page = (dist / "work/index.html").read_text(encoding="utf-8")
-    for page in (home_clients, client_page, work_page):
+    professional = (dist / "professional/index.html").read_text(encoding="utf-8")
+    for page in (home_clients, professional):
         assert marker(granted, "title") in page, "Granted project card is missing"
         assert f'/work/{granted}"' in page, "Granted project card has no detail link"
-    for page in (home_clients, client_page):
-        assert "Deere Farm ROI Copilot" not in page
-    for relative in ("work/index.html", "work/deere-farm-roi-copilot/index.html"):
-        assert "Independent case study" in (dist / relative).read_text(encoding="utf-8")
+    assert "Deere Farm ROI Copilot" not in home_clients
 
     write_client(root, granted, "pending")
     build(root, error=f"public/images/clients/{granted}")
@@ -131,8 +205,8 @@ def check_publication(root):
     assert_omitted(dist, [granted, pending, denied, omitted])
     assert not (dist / asset.relative_to(root / "public")).exists(), "Revoked client's asset is stale"
     home = (dist / "index.html").read_text(encoding="utf-8")
-    client_page = (dist / "client-work/index.html").read_text(encoding="utf-8")
-    for page in (client_section(home), client_page):
+    professional = (dist / "professional/index.html").read_text(encoding="utf-8")
+    for page in (client_section(home), client_section(professional)):
         assert 'href="mailto:tanner.kunz22@gmail.com"' in page
 
     unknown_asset = write_asset(root, "fixture-unknown")
@@ -174,4 +248,4 @@ if __name__ == "__main__":
         write_client(root, "fixture-existing-client", "granted")
         write_asset(root, "fixture-existing-client")
         check_empty_project_store(root)
-    print("Verified client permission, routes, listing cards, and assets in isolated Astro builds")
+    print("Verified section navigation, listing groups, and client permission in isolated Astro builds")

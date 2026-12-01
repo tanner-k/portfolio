@@ -1,16 +1,14 @@
 ---
 import { sitePath } from '../lib/site-path.mjs';
+import { sectionLabels, type SiteSection } from '../lib/sections';
 import ModeToggle from './ModeToggle.astro';
 
-const links = [
-  { href: sitePath('/work'), label: 'Work' },
-  { href: sitePath('/client-work'), label: 'Client work' },
-  { href: sitePath('/research'), label: 'Research' },
-  { href: sitePath('/writing'), label: 'Writing' },
-  { href: sitePath('/about'), label: 'About' },
-];
-const path = Astro.url.pathname;
-const isActive = (href: string) => path === href || path.startsWith(`${href}/`);
+interface Props {
+  section?: SiteSection;
+}
+
+const { section } = Astro.props;
+const path = Astro.url.pathname.replace(/\/$/, '');
 ---
 
 <header class="sticky top-0 z-40 border-b border-line bg-bg/85 backdrop-blur-md">
@@ -22,20 +20,24 @@ const isActive = (href: string) => path === href || path.startsWith(`${href}/`);
     <div class="flex min-w-0 items-center gap-2 sm:gap-5">
       <ul class="flex min-w-0 flex-wrap items-center gap-x-3 text-[0.9rem] sm:gap-x-7">
       {
-        links.map((link) => (
-          <li>
-            <a
-              href={link.href}
-              aria-current={isActive(link.href) ? 'page' : undefined}
-              class:list={[
-                'link-wipe inline-block py-2 whitespace-nowrap transition-colors duration-200',
-                isActive(link.href) ? 'text-ink' : 'text-ink-muted hover:text-ink',
-              ]}
-            >
-              {link.label}
-            </a>
-          </li>
-        ))
+        Object.entries(sectionLabels).map(([key, label]) => {
+          const href = sitePath(`/${key}`);
+          const active = section ? section === key : path === href;
+          return (
+            <li>
+              <a
+                href={href}
+                aria-current={active ? 'page' : undefined}
+                class:list={[
+                  'link-wipe inline-block py-2 whitespace-nowrap transition-colors duration-200',
+                  active ? 'text-ink' : 'text-ink-muted hover:text-ink',
+                ]}
+              >
+                {label}
+              </a>
+            </li>
+          );
+        })
       }
       </ul>
       <ModeToggle />
