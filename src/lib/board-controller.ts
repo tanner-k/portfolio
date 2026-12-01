@@ -1,12 +1,12 @@
 import {
   arrangeBoardCards,
+  boardPanGeometry,
   boardPositionFromPointer,
   clampBoardPosition,
   findReadingAnchorIndex,
   readBoardPositions,
   writeBoardPositions,
 } from './board-layout.mjs';
-import { fitDeskZoom } from './desk-zoom.mjs';
 
 type Point = { x: number; y: number };
 type Card = {
@@ -65,14 +65,16 @@ export function setupBoard() {
     const move = element.querySelector<HTMLButtonElement>('[data-board-move]');
     return move ? [{ element, move, position: { x: 0, y: 0 }, width: 0, height: 0 }] : [];
   });
-  const items = [header, ...cards.map(({ element }) => element)];
+  const sectionCards = cards.filter(({ element }) => element !== header);
+  const movableIntro = sectionCards.length !== cards.length;
+  const items = [header, ...sectionCards.map(({ element }) => element)];
   const cardIds = new Set(cards.map(({ element }) => element.id));
   const storageKey = `portfolio-board-positions-v1:${viewport.dataset.boardId}`;
   const onDesk = () => document.body.dataset.desk === 'on';
   const wantsDesk = () => desktop.matches && toggle.checked;
   let saved = new Map<string, Point>();
   let zoom = initialZoom;
-  let fitWidth = 0;
+  let contentSize = { width: 0, height: 0 };
   let baseWidth = 0;
   let minimum: Point = { x: layoutInset, y: layoutInset };
   let visibleItem = header;
@@ -96,17 +98,28 @@ export function setupBoard() {
     } catch {}
   };
 
-  const updateBounds = () => {
-    const width = Math.max(baseWidth, ...cards.map(({ position, width }) => position.x + width + layoutInset));
-    const height = Math.max(minimum.y, ...cards.map(({ position, height }) => position.y + height)) + layoutInset;
-    stage.style.setProperty('--desk-width', `${width}px`);
-    stage.style.setProperty('--desk-height', `${height}px`);
+  const viewportSize = () => ({ width: viewport.clientWidth, height: viewport.clientHeight });
+
+  const renderStage = (geometry: ReturnType<typeof boardPanGeometry>) => {
+    stage.style.setProperty('--desk-width', `${contentSize.width}px`);
+    stage.style.setProperty('--desk-height', `${contentSize.height}px`);
+    stage.style.setProperty('--desk-gutter-x', `${geometry.gutter.x}px`);
+    stage.style.setProperty('--desk-gutter-y', `${geometry.gutter.y}px`);
+    stage.style.setProperty('--desk-stage-width', `${geometry.stage.width}px`);
+    stage.style.setProperty('--desk-stage-height', `${geometry.stage.height}px`);
   };
 
-  const updateWorldOrigin = () => {
-    // Keep the world anchored as a card grows the scroll area during a drag.
-    const scaledWidth = Math.max(baseWidth, fitWidth) * zoom / 100;
-    stage.style.setProperty('--desk-origin-x', `${Math.max(0, (viewport.clientWidth - scaledWidth) / 2)}px`);
+  const updateBounds = () => {
+    contentSize = {
+      width: Math.max(baseWidth, ...cards.map(({ position, width }) => position.x + width + layoutInset)),
+      height: Math.max(minimum.y, ...cards.map(({ position, height }) => position.y + height)) + layoutInset,
+    };
+    renderStage(boardPanGeometry(viewportSize(), contentSize, zoom));
+  };
+
+  const frameDesk = () => {
+    const { frame } = boardPanGeometry(viewportSize(), { ...contentSize, width: baseWidth }, zoom);
+    viewport.scrollTo({ left: frame.x, top: frame.y, behavior: 'instant' });
   };
 
   const setPosition = (card: Card, position: Point) => {
@@ -125,13 +138,15 @@ export function setupBoard() {
   const layoutCards = () => {
     if (!onDesk()) return;
     baseWidth = header.offsetWidth + layoutInset * 2;
-    minimum = { x: layoutInset, y: header.offsetTop + header.offsetHeight + layoutGap };
+    const contentTop = layoutInset + header.offsetHeight + layoutGap;
+    minimum = { x: layoutInset, y: movableIntro ? layoutInset : contentTop };
     for (const card of cards) {
       card.width = card.element.offsetWidth;
       card.height = card.element.offsetHeight;
     }
 
-    const positions = arrangeBoardCards(cards, { inset: layoutInset, gap: layoutGap, contentTop: minimum.y });
+    const positions = arrangeBoardCards(sectionCards, { inset: layoutInset, gap: layoutGap, contentTop });
+    if (movableIntro) positions.unshift({ x: layoutInset, y: layoutInset });
     cards.forEach((card, index) => {
       const preferred = saved.get(card.element.id);
       const position = gesture?.started && gesture.card === card ? card.position : preferred;
@@ -139,7 +154,6 @@ export function setupBoard() {
     });
     updateLayers();
     updateBounds();
-    updateWorldOrigin();
   };
 
   const rememberCard = (card: Card) => {
@@ -184,30 +198,30 @@ export function setupBoard() {
     card.element.dataset.lifted = 'keyboard';
   };
 
-  const applyZoom = (nextZoom: number, showAll = false) => {
+  const applyZoom = (requestedZoom: number | 'fit') => {
     finishPointer(false);
     finishKeyboard();
     const area = viewport.getBoundingClientRect();
     const centerX = area.left + viewport.clientWidth / 2;
     const centerY = area.top + viewport.clientHeight / 2;
     const before = world.getBoundingClientRect();
-    const x = showAll ? 0.5 : (centerX - before.left) / before.width;
-    const y = showAll ? 0.5 : (centerY - before.top) / before.height;
+    const x = (centerX - before.left) / before.width;
+    const y = (centerY - before.top) / before.height;
 
-    zoom = nextZoom;
-    fitWidth = showAll ? world.offsetWidth : 0;
+    const geometry = boardPanGeometry(viewportSize(), contentSize, requestedZoom);
+    zoom = geometry.zoom;
     stage.style.setProperty('--desk-scale', String(zoom / 100));
     zoomValue.textContent = `${zoom}%`;
     zoomReset.setAttribute('aria-label', `${zoom}%, reset desk zoom to 100%`);
     zoomOut.setAttribute('aria-disabled', String(zoom <= minZoom));
     zoomIn.setAttribute('aria-disabled', String(zoom >= maxZoom));
     status.textContent = `Desk zoom ${zoom}%.`;
-    updateWorldOrigin();
+    renderStage(geometry);
 
     const after = world.getBoundingClientRect();
     viewport.scrollTo({
-      left: viewport.scrollLeft + after.left + x * after.width - centerX,
-      top: viewport.scrollTop + after.top + y * after.height - centerY,
+      left: requestedZoom === 'fit' ? geometry.center.x : viewport.scrollLeft + after.left + x * after.width - centerX,
+      top: requestedZoom === 'fit' ? geometry.center.y : viewport.scrollTop + after.top + y * after.height - centerY,
       behavior: 'instant',
     });
   };
@@ -247,7 +261,7 @@ export function setupBoard() {
       layoutCards();
       if (!wasDesk) {
         window.scrollTo(0, 0);
-        viewport.scrollTo({ left: 0, top: 0, behavior: 'instant' });
+        frameDesk();
         if (visibleItem === header) showHashTarget();
         else visibleItem.scrollIntoView({ block: 'nearest', inline: 'nearest' });
       }
@@ -407,18 +421,15 @@ export function setupBoard() {
     if (onDesk() && zoom !== 100) applyZoom(100);
   });
   zoomFit.addEventListener('click', () => {
-    if (!onDesk()) return;
-    finishPointer(false);
-    applyZoom(fitDeskZoom(viewport.clientWidth, viewport.clientHeight, world.offsetWidth, world.offsetHeight), true);
+    if (onDesk()) applyZoom('fit');
   });
   resetLayout.addEventListener('click', () => {
     finishPointer(false);
     finishKeyboard();
     saved.clear();
     persistPositions();
-    fitWidth = 0;
     layoutCards();
-    viewport.scrollTo({ left: 0, top: 0, behavior: 'instant' });
+    frameDesk();
     status.textContent = 'Board layout restored.';
   });
 

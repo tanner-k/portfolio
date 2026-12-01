@@ -1,4 +1,6 @@
 ---
+import BoardMoveControl from './BoardMoveControl.astro';
+
 interface Props {
   id: string;
   title: string;
@@ -12,16 +14,7 @@ const Content = disclosure ? 'details' : 'div';
 ---
 
 <section id={id} class="study-sheet study-board-card" data-board-card aria-labelledby={headingId}>
-  <button
-    type="button"
-    class="study-board-move"
-    data-board-move
-    aria-label={`Move ${title}`}
-    aria-describedby="board-move-instructions"
-    aria-pressed="false"
-    title="Move card"
-    hidden
-  ><span aria-hidden="true">⠿</span></button>
+  <BoardMoveControl label={title} />
   {kicker && <p class="study-kicker">{kicker}</p>}
   <h2 id={headingId}>{title}</h2>
   <Content class:list={{ 'study-board-disclosure': disclosure }}>

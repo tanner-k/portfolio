@@ -20,6 +20,7 @@ SECTIONS = (
     ("about", "About"),
 )
 OVERVIEW_ROUTES = ("index.html", "design-study/index.html")
+INTRO_CARD = "desk-home"
 BOARD_ROUTES = {
     **dict.fromkeys(OVERVIEW_ROUTES),
     **{f"{section}/index.html": section for section, _ in SECTIONS},
@@ -33,7 +34,7 @@ class BoardPage(Page):
     def __init__(self, html):
         self.cards = {}
         self.card = None
-        self.section_depth = 0
+        self.container_depth = 0
         self.anchor_depth = 0
         self.in_details = False
         self.in_summary = False
@@ -44,21 +45,22 @@ class BoardPage(Page):
         _, attrs = self.tags[-1]
         if tag == "a":
             self.anchor_depth += 1
-        if tag == "section":
-            self.section_depth += 1
+        if tag in ("header", "section"):
+            self.container_depth += 1
         if "data-board-card" in attrs:
             card_id = attrs.get("id")
-            assert tag == "section" and not self.anchor_depth, f"{card_id}: card wrapped in a link"
+            expected_tag = "header" if card_id == INTRO_CARD else "section"
+            assert tag == expected_tag and not self.anchor_depth, f"{card_id}: invalid card wrapper"
             assert self.card is None and card_id and card_id not in self.cards, f"Invalid card ID: {card_id!r}"
             self.card = {"tags": [], "text": [], "details": [], "summary": []}
             self.cards[card_id] = self.card
-            self.card_depth = self.section_depth
+            self.card_depth = self.container_depth
         elif self.card is not None:
             if tag == "details":
                 self.in_details = True
             if tag == "summary":
                 self.in_summary = True
-            if tag in ("h2", "summary") or self.in_summary:
+            if tag in ("h1", "h2", "summary") or self.in_summary:
                 assert not self.anchor_depth, f"A card's {tag} is wrapped in an action link"
             self.card["tags"].append((tag, attrs))
             if self.in_details:
@@ -71,10 +73,10 @@ class BoardPage(Page):
             self.in_summary = False
         if tag == "details":
             self.in_details = False
-        if tag == "section":
-            if self.card is not None and self.section_depth == self.card_depth:
+        if tag in ("header", "section"):
+            if self.card is not None and self.container_depth == self.card_depth:
                 self.card = None
-            self.section_depth -= 1
+            self.container_depth -= 1
 
     def handle_data(self, data):
         if self.card is not None:
@@ -211,8 +213,9 @@ def check_paper_shell(dist):
             assert any(tag == "button" and "data-board-reset" in attrs for tag, attrs in page.tags), relative
             assert sum(tag == "h1" for tag, _ in page.tags) == 1, f"{relative}: expected one board title"
             for card_id, card in page.cards.items():
-                card_tags = [tag for tag, _ in card["tags"]]
-                assert card_tags.count("h2") == 1 and "h1" not in card_tags, f"{relative}#{card_id}: invalid card heading"
+                heading = "h1" if relative in OVERVIEW_ROUTES and card_id == INTRO_CARD else "h2"
+                headings = [tag for tag, _ in card["tags"] if tag in ("h1", "h2")]
+                assert headings == [heading], f"{relative}#{card_id}: invalid card heading"
                 move_controls = [attrs for tag, attrs in card["tags"] if tag == "button" and "data-board-move" in attrs]
                 assert len(move_controls) == 1, f"{relative}#{card_id}: expected one move button"
                 assert "disabled" not in move_controls[0] and move_controls[0].get("tabindex") != "-1", card_id
@@ -239,12 +242,26 @@ def check_paper_shell(dist):
 
 
 def check_overviews(dist):
+    expected_cards = {INTRO_CARD} | {section for section, _ in SECTIONS}
+    contact_links = {
+        "mailto:tanner.kunz22@gmail.com",
+        "https://github.com/tanner-k",
+        "https://www.linkedin.com/in/tanner-kunz",
+    }
     for relative in OVERVIEW_ROUTES:
         html = (dist / relative).read_text(encoding="utf-8")
         board = BoardPage(html)
         is_home = relative == "index.html"
-        assert set(board.cards) == {section for section, _ in SECTIONS}, f"{relative}: expected four section cards"
-        assert {"desk-home", "client-work", "client-work-heading", "main" if is_home else "intro-title"} <= board.ids, relative
+        assert set(board.cards) == expected_cards, (
+            f"{relative}: expected a movable introduction and four section cards"
+        )
+        assert next(iter(board.cards)) == INTRO_CARD, f"{relative}: introduction must come first"
+        intro = board.cards[INTRO_CARD]
+        intro_heading = "main" if is_home else "intro-title"
+        assert {"client-work", "client-work-heading"} <= board.ids, relative
+        assert any(tag == "h1" and attrs.get("id") == intro_heading for tag, attrs in intro["tags"]), relative
+        assert any(tag == "p" for tag, _ in intro["tags"]), f"{relative}: missing introduction summary"
+        assert contact_links <= card_links(intro), f"{relative}: introduction contact links are missing"
         for section, label in SECTIONS:
             card = board.cards[section]
             heading = f"{section}-{'heading' if is_home else 'title'}"

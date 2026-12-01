@@ -1,5 +1,6 @@
 ---
 import PaperLayout from './PaperLayout.astro';
+import BoardMoveControl from '../components/BoardMoveControl.astro';
 import type { SiteSection } from '../lib/sections';
 import { sitePath } from '../lib/site-path.mjs';
 
@@ -9,11 +10,12 @@ interface Props {
   boardId: string;
   heading: string;
   summary?: string;
+  movableIntro?: boolean;
   section?: SiteSection;
   noindex?: boolean;
 }
 
-const { title, description, boardId, heading, summary, section, noindex } = Astro.props;
+const { title, description, boardId, heading, summary, section, noindex, movableIntro } = Astro.props;
 const headingId = section ? `${section}-title` : noindex ? 'intro-title' : 'main';
 ---
 
@@ -42,7 +44,14 @@ const headingId = section ? `${section}-title` : noindex ? 'intro-title' : 'main
   <main id="desk-content" class="study-viewport study-grid" data-board-id={boardId} tabindex="-1" aria-labelledby={headingId}>
     <div class="study-stage" data-desk-stage>
       <div class="study-world" data-desk-world>
-        <header id={section ? 'main' : 'desk-home'} class="study-board-header" data-board-header>
+        <header
+          id={section ? 'main' : 'desk-home'}
+          class:list={['study-board-header', { 'study-sheet study-board-card': movableIntro }]}
+          data-board-header
+          data-board-card={movableIntro ? '' : undefined}
+          aria-labelledby={movableIntro ? headingId : undefined}
+        >
+          {movableIntro && <BoardMoveControl label="introduction" />}
           {section && <a class="study-return" href={sitePath('/')}><span aria-hidden="true">←</span> Back to overview</a>}
           <h1 id={headingId}>{heading}</h1>
           {summary && <p>{summary}</p>}

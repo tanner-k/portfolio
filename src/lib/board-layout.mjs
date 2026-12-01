@@ -1,9 +1,42 @@
+import { fitDeskZoom } from './desk-zoom.mjs';
+
 /** @typedef {{ x: number, y: number }} Point */
 /** @typedef {{ width: number, height: number }} Size */
 /** @typedef {{ left: number, right: number, top: number, bottom: number }} Bounds */
 
 // Bound restored coordinates so a bad storage value cannot create an enormous scroll area.
 const maxCoordinate = 12_000;
+
+/**
+ * @param {Size} viewport
+ * @param {Size} content
+ * @param {number | 'fit'} requestedZoom
+ */
+export function boardPanGeometry(viewport, content, requestedZoom) {
+  const zoom = requestedZoom === 'fit'
+    ? fitDeskZoom(viewport.width, viewport.height, content.width, content.height)
+    : requestedZoom;
+  const width = content.width * zoom / 100;
+  const height = content.height * zoom / 100;
+  const gutter = {
+    x: Math.max(384, Math.ceil(viewport.width * 0.75)),
+    y: Math.max(384, Math.ceil(viewport.height * 0.75)),
+  };
+  const center = {
+    x: gutter.x + (width - viewport.width) / 2,
+    y: gutter.y + (height - viewport.height) / 2,
+  };
+  return {
+    zoom,
+    gutter,
+    center,
+    frame: { x: Math.min(center.x, gutter.x), y: gutter.y },
+    stage: {
+      width: Math.ceil(2 * gutter.x + Math.max(viewport.width, width)),
+      height: Math.ceil(2 * gutter.y + Math.max(viewport.height, height)),
+    },
+  };
+}
 
 /**
  * @param {Size[]} cards

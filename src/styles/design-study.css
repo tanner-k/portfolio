@@ -392,18 +392,17 @@
     --desk-width: var(--desk-base-width);
     --desk-height: 100dvh;
     --desk-scale: 0.75;
-    --desk-origin-x: 0px;
-    --desk-scaled-width: calc(var(--desk-width) * var(--desk-scale));
-    --desk-scaled-height: calc(var(--desk-height) * var(--desk-scale));
+    --desk-gutter-x: 0px;
+    --desk-gutter-y: 0px;
     position: relative;
-    width: max(100%, var(--desk-origin-x) + var(--desk-scaled-width));
-    height: max(100%, var(--desk-scaled-height));
+    width: var(--desk-stage-width, 100%);
+    height: var(--desk-stage-height, 100%);
     overflow: clip;
   }
 
   [data-desk='on'] .study-world {
     position: absolute;
-    inset: 0 auto auto var(--desk-origin-x);
+    inset: var(--desk-gutter-y) auto auto var(--desk-gutter-x);
     display: block;
     width: var(--desk-width);
     height: var(--desk-height);
@@ -415,8 +414,11 @@
 
   [data-desk='on'] .study-board-header {
     position: absolute;
-    inset: var(--desk-inset) auto auto var(--desk-inset);
     width: calc(var(--desk-base-width) - var(--desk-inset) * 2);
+  }
+
+  [data-desk='on'] .study-board-header:not([data-board-card]) {
+    inset: var(--desk-inset) auto auto var(--desk-inset);
     cursor: auto;
   }
 
@@ -424,10 +426,13 @@
     position: absolute;
     z-index: var(--board-card-layer, 0);
     inset: var(--board-card-y, 0px) auto auto var(--board-card-x, 0px);
+  }
+
+  [data-desk='on'] .study-board-card:not(.study-board-header) {
     width: calc((var(--desk-base-width) - var(--desk-inset) * 2 - var(--desk-gap)) / 2);
   }
 
-  [data-desk='on'] .study-board-card > :is(h2, .study-kicker) {
+  [data-desk='on'] .study-board-card > :is(h1, h2, .study-kicker) {
     margin-inline-end: 2.25rem;
   }
 
