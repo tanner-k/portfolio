@@ -1,7 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
-import { checkClientAssets } from './lib/client-publication';
+import { checkClientAssets, isPublishedProject } from './lib/client-publication';
 
 const projectFiles = glob({ pattern: '**/*.md', base: './src/content/projects' });
 const projectFields = z.object({
@@ -22,8 +22,17 @@ const projects = defineCollection({
   loader: {
     ...projectFiles,
     async load(context) {
+      if (context.watcher) return projectFiles.load(context);
+
+      // An empty glob returns without replacing cached entries.
+      context.store.clear();
       await projectFiles.load(context);
-      if (!context.watcher) await checkClientAssets(context);
+
+      // Astro includes Markdown image imports from every stored entry in the build.
+      for (const { id, data } of context.store.values()) {
+        if (!isPublishedProject(data)) context.store.delete(id);
+      }
+      await checkClientAssets(context);
     },
   },
   schema: z.discriminatedUnion('kind', [

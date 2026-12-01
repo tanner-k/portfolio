@@ -1,5 +1,6 @@
 """Build isolated synthetic client entries and check the deployable output."""
 
+from base64 import b64decode
 import os
 from pathlib import Path
 import shutil
@@ -9,6 +10,7 @@ import tempfile
 
 REPO = Path(__file__).resolve().parents[1]
 FIELDS = ("title", "summary", "outcome", "body")
+PIXEL = b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP43+AAAARBAcAM0e2RAAAAAElFTkSuQmCC")
 
 
 def marker(name, field):
@@ -17,7 +19,9 @@ def marker(name, field):
 
 def write_client(root, name, permission=None):
     permission_line = f"  permission: {permission}\n" if permission else ""
-    (root / f"src/content/projects/{name}.md").write_text(f"""---
+    source = root / "src/content/projects"
+    (source / f"{name}-source.png").write_bytes(PIXEL)
+    (source / f"{name}.md").write_text(f"""---
 title: "{marker(name, "title")}"
 tagline: "Synthetic project"
 summary: "{marker(name, "summary")}"
@@ -32,6 +36,8 @@ client:
 ---
 
 {marker(name, "body")}
+
+![Synthetic image](./{name}-source.png)
 """, encoding="utf-8")
 
 
@@ -54,6 +60,7 @@ def build(root, *, error=None):
 def assert_omitted(dist, names):
     for name in names:
         assert not (dist / "work" / name).exists(), f"Unexpected public route for {name}"
+        assert not list(dist.rglob(f"{name}-source.*")), f"Unexpected public Markdown image for {name}"
     private_markers = [marker(name, field).encode() for name in names for field in FIELDS]
     for file in dist.rglob("*"):
         if file.is_file():
@@ -73,7 +80,7 @@ def client_section(home):
     return home.split('id="client-work"', 1)[1].split("</section>", 1)[0]
 
 
-def check_publication(root):
+def copy_fixture(root):
     for directory in ("src", "public"):
         shutil.copytree(REPO / directory, root / directory)
     for filename in ("astro.config.mjs", "package.json", "tsconfig.json"):
@@ -84,6 +91,9 @@ def check_publication(root):
         if not package.name.startswith("."):
             (root / "node_modules" / package.name).symlink_to(package)
 
+
+def check_publication(root):
+    copy_fixture(root)
     granted = "fixture-alpha"
     pending = "fixture-beta"
     denied = "fixture-gamma"
@@ -98,6 +108,7 @@ def check_publication(root):
     detail = (dist / f"work/{granted}/index.html").read_text(encoding="utf-8")
     for field in FIELDS:
         assert marker(granted, field) in detail, f"Granted detail is missing {field}"
+    assert list(dist.rglob(f"{granted}-source.*")), "Granted Markdown image is missing"
     assert (dist / asset.relative_to(root / "public")).read_bytes() == asset.read_bytes()
 
     home = (dist / "index.html").read_text(encoding="utf-8")
@@ -129,7 +140,27 @@ def check_publication(root):
     assert not (dist / unknown_asset.relative_to(root / "public")).exists(), "Unknown client's asset was copied"
 
 
+def check_empty_project_store(root):
+    copy_fixture(root)
+    granted = "fixture-removed"
+    write_client(root, granted, "granted")
+    asset = write_asset(root, granted)
+    build(root)
+    dist = root / "dist"
+    assert (dist / f"work/{granted}/index.html").is_file()
+
+    for project_file in (root / "src/content/projects").rglob("*.md"):
+        project_file.unlink()
+    build(root, error=f"public/images/clients/{granted}")
+    shutil.rmtree(asset.parent)
+    build(root)
+    assert_omitted(dist, [granted])
+    assert not (dist / asset.relative_to(root / "public")).exists(), "Deleted client's asset is stale"
+
+
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory(prefix="portfolio-client-publication-") as temp:
         check_publication(Path(temp))
+    with tempfile.TemporaryDirectory(prefix="portfolio-client-publication-") as temp:
+        check_empty_project_store(Path(temp))
     print("Verified client permission, routes, listing cards, and assets in isolated Astro builds")

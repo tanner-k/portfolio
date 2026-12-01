@@ -1,12 +1,16 @@
 import { readdir } from 'node:fs/promises';
 import type { LoaderContext } from 'astro/loaders';
 
-export function isGrantedClient({ kind, client }: Record<string, unknown>) {
+function isGrantedClient({ kind, client }: Record<string, unknown>) {
   return kind === 'client'
     && typeof client === 'object'
     && client !== null
     && 'permission' in client
     && client.permission === 'granted';
+}
+
+export function isPublishedProject(data: Record<string, unknown>) {
+  return data.kind !== 'client' || isGrantedClient(data);
 }
 
 export async function checkClientAssets({ config, store }: LoaderContext) {
