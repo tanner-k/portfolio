@@ -1,5 +1,6 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
+import sitemap from '@astrojs/sitemap';
 
 import tailwindcss from '@tailwindcss/vite';
 import { markdownWithBase } from './src/lib/site-markdown.mjs';
@@ -8,7 +9,7 @@ import { markdownWithBase } from './src/lib/site-markdown.mjs';
 export default defineConfig({
   site: 'https://tanner-k.github.io',
   base: '/portfolio',
-  integrations: [{
+  integrations: [sitemap(), {
     name: 'site-markdown-urls',
     hooks: {
       'astro:config:setup': ({ config, updateConfig }) => {
