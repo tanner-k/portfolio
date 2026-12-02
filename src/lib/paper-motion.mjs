@@ -1,5 +1,4 @@
 const SPRING_RATE = 9;
-export const TRAIL_LIFETIME = 430;
 
 /** @typedef {{ x: number, y: number }} Point */
 /** @typedef {Point & {
@@ -36,11 +35,71 @@ export function stepRunner(runner, target, seconds) {
 }
 
 /**
- * @param {number} drawnAt
- * @param {number} now
+ * Space alternating prints along distance travelled, independent of frame rate.
+ * @param {{ distance: number, side: number }} state
+ * @param {Point} start
+ * @param {Point} end
  */
-export function trailOpacity(drawnAt, now) {
-  const age = Math.max(0, now - drawnAt);
-  const remaining = Math.max(0, 1 - age / TRAIL_LIFETIME);
-  return 0.26 * remaining ** 2;
+export function stepFootprints(state, start, end) {
+  const dx = end.x - start.x;
+  const dy = end.y - start.y;
+  const length = Math.hypot(dx, dy);
+  /** @type {{ x: number, y: number, angle: number, side: number }[]} */
+  const prints = [];
+  if (!length) return { ...state, prints };
+
+  const angle = Math.atan2(dy, dx);
+  let side = state.side;
+  let distance = 14 - state.distance;
+  for (; distance <= length; distance += 14) {
+    prints.push({
+      x: start.x + dx * distance / length - dy / length * side * 3,
+      y: start.y + dy * distance / length + dx / length * side * 3,
+      angle,
+      side,
+    });
+    side = -side;
+  }
+  return { distance: length - (distance - 14), side, prints };
+}
+
+/**
+ * Bound each retained canvas to eight million pixels and 4096px per axis,
+ * at most 2x resolution, including long skinny document drawings.
+ * @param {number} width
+ * @param {number} height
+ * @param {number} pixelRatio
+ */
+export function paperBitmapSize(width, height, pixelRatio) {
+  const scale = Math.min(Math.max(1, pixelRatio), 2, 4096 / Math.max(1, width, height),
+    Math.sqrt(8_000_000 / (Math.max(1, width) * Math.max(1, height))));
+  return { width: Math.max(1, Math.floor(width * scale)), height: Math.max(1, Math.floor(height * scale)), scale };
+}
+
+/**
+ * @param {Point} point
+ * @param {{ left: number, top: number }} origin
+ * @param {number} scale
+ * @param {Point} minimum
+ */
+export function paperScenePoint(point, origin, scale, minimum) {
+  return { x: (point.x - origin.left) / scale + minimum.x, y: (point.y - origin.top) / scale + minimum.y };
+}
+
+/** @typedef {{ left: number, top: number, right: number, bottom: number }} InkBounds */
+/**
+ * Expand in small blocks to avoid copying the bitmap for every pointer sample.
+ * @param {InkBounds | undefined} bounds
+ * @param {Point} start
+ * @param {Point} end
+ * @returns {InkBounds}
+ */
+export function growPaperInkBounds(bounds, start, end) {
+  const left = Math.floor((Math.min(start.x, end.x) - 4) / 128) * 128;
+  const top = Math.floor((Math.min(start.y, end.y) - 4) / 128) * 128;
+  const right = Math.ceil((Math.max(start.x, end.x) + 4) / 128) * 128;
+  const bottom = Math.ceil((Math.max(start.y, end.y) + 4) / 128) * 128;
+  if (!bounds) return { left, top, right, bottom };
+  if (left >= bounds.left && top >= bounds.top && right <= bounds.right && bottom <= bounds.bottom) return bounds;
+  return { left: Math.min(bounds.left, left), top: Math.min(bounds.top, top), right: Math.max(bounds.right, right), bottom: Math.max(bounds.bottom, bottom) };
 }

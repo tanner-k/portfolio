@@ -4,6 +4,7 @@ import { fitDeskZoom } from './desk-zoom.mjs';
 /** @typedef {{ width: number, height: number }} Size */
 /** @typedef {{ left: number, right: number, top: number, bottom: number }} Bounds */
 /** @typedef {Size & { position: Point }} PlacedItem */
+/** @typedef {{ viewport: Size, origin: Point }} BoardAnchor */
 
 // Bound restored coordinates so a bad storage value cannot create an enormous scroll area.
 const maxCoordinate = 12_000;
@@ -23,8 +24,9 @@ export function boardContentBounds(items) {
  * @param {Bounds} content
  * @param {number | 'fit'} requestedZoom
  * @param {number} inset
+ * @param {Bounds} sceneBounds
  */
-export function boardPanGeometry(viewport, content, requestedZoom, inset = 0) {
+export function boardPanGeometry(viewport, content, requestedZoom, inset = 0, sceneBounds = content) {
   const contentWidth = content.right - content.left;
   const contentHeight = content.bottom - content.top;
   const zoom = requestedZoom === 'fit'
@@ -37,19 +39,27 @@ export function boardPanGeometry(viewport, content, requestedZoom, inset = 0) {
     x: Math.max(384, Math.ceil(viewport.width * 0.75)),
     y: Math.max(384, Math.ceil(viewport.height * 0.75)),
   };
-  const left = gutter.x + content.left * scale;
-  const top = gutter.y + content.top * scale;
+  const minimum = {
+    x: Math.min(0, Math.min(content.left, sceneBounds.left) - inset),
+    y: Math.min(0, Math.min(content.top, sceneBounds.top) - inset),
+  };
+  const origin = { x: gutter.x - minimum.x * scale, y: gutter.y - minimum.y * scale };
+  const left = origin.x + content.left * scale;
+  const top = origin.y + content.top * scale;
   const center = {
     x: left + (width - viewport.width) / 2,
     y: top + (height - viewport.height) / 2,
   };
   const world = {
-    width: content.right + inset,
-    height: content.bottom + inset,
+    minimum,
+    width: Math.max(0, Math.max(content.right, sceneBounds.right) + inset) - minimum.x,
+    height: Math.max(0, Math.max(content.bottom, sceneBounds.bottom) + inset) - minimum.y,
   };
   return {
     zoom,
+    viewport,
     gutter,
+    origin,
     center,
     frame: {
       x: width <= viewport.width ? center.x : left - inset * scale,
@@ -60,6 +70,14 @@ export function boardPanGeometry(viewport, content, requestedZoom, inset = 0) {
       width: Math.ceil(2 * gutter.x + Math.max(viewport.width, world.width * scale)),
       height: Math.ceil(2 * gutter.y + Math.max(viewport.height, world.height * scale)),
     },
+  };
+}
+
+/** @param {Point} scroll @param {BoardAnchor} previous @param {BoardAnchor} next */
+export function boardScrollAfterGeometryChange(scroll, previous, next) {
+  return {
+    x: scroll.x + next.origin.x - previous.origin.x + (previous.viewport.width - next.viewport.width) / 2,
+    y: scroll.y + next.origin.y - previous.origin.y,
   };
 }
 
@@ -97,11 +115,11 @@ export function boardPositionFromPointer(pointer, worldOrigin, scale, grabOffset
   };
 }
 
-/** @param {Point} position @param {Point} minimum @returns {Point} */
-export function clampBoardPosition(position, minimum) {
+/** @param {Point} position @returns {Point} */
+export function clampBoardPosition(position) {
   return {
-    x: Math.max(minimum.x, Math.min(maxCoordinate, Math.round(position.x))),
-    y: Math.max(minimum.y, Math.min(maxCoordinate, Math.round(position.y))),
+    x: Math.max(-maxCoordinate, Math.min(maxCoordinate, Math.round(position.x))),
+    y: Math.max(-maxCoordinate, Math.min(maxCoordinate, Math.round(position.y))),
   };
 }
 
@@ -137,7 +155,7 @@ export function findReadingAnchorIndex(items, viewport) {
 
 /** @param {unknown} value */
 function isCoordinate(value) {
-  return typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= maxCoordinate;
+  return typeof value === 'number' && Number.isFinite(value) && Math.abs(value) <= maxCoordinate;
 }
 
 /**

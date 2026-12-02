@@ -3,6 +3,7 @@ import '../styles/global.css';
 import '../styles/design-study.css';
 import Nav from '../components/Nav.astro';
 import SiteMetadata from '../components/SiteMetadata.astro';
+import PaperNavigation from '../components/PaperNavigation.astro';
 import type { SiteSection } from '../lib/sections';
 
 interface Props {
@@ -35,5 +36,6 @@ const { title, description, section, desk, noindex } = Astro.props;
     </Nav>
 
     <slot />
+    <PaperNavigation />
   </body>
 </html>

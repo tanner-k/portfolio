@@ -3,6 +3,7 @@ import {
   boardContentBounds,
   boardPanGeometry,
   boardPositionFromPointer,
+  boardScrollAfterGeometryChange,
   clampBoardPosition,
   findReadingAnchorIndex,
   readBoardPositions,
@@ -10,6 +11,7 @@ import {
 } from './board-layout.mjs';
 
 type Point = { x: number; y: number };
+type Bounds = ReturnType<typeof boardContentBounds>;
 type PlacedItem = {
   position: Point;
   width: number;
@@ -78,9 +80,10 @@ export function setupBoard() {
   let saved = new Map<string, Point>();
   let zoom = initialZoom;
   let contentBounds = { left: 0, top: 0, right: 0, bottom: 0 };
-  let renderedViewport: { width: number; height: number; gutter: Point } | undefined;
+  let inkBounds: Bounds | undefined;
+  let renderedGeometry: ReturnType<typeof boardPanGeometry> | undefined;
+  let boardChangePending = false;
   let fixedHeader: PlacedItem | undefined;
-  let minimum: Point = { x: layoutInset, y: layoutInset };
   let visibleItem = header;
   let modeInitialized = false;
   let gesture: PointerGesture | undefined;
@@ -105,25 +108,36 @@ export function setupBoard() {
 
   const viewportSize = () => ({ width: viewport.clientWidth, height: viewport.clientHeight });
   const geometryAt = (requestedZoom: number | 'fit') =>
-    boardPanGeometry(viewportSize(), contentBounds, requestedZoom, layoutInset);
+    boardPanGeometry(viewportSize(), contentBounds, requestedZoom, layoutInset, inkBounds);
+
+  const notifyBoardChange = () => {
+    if (boardChangePending) return;
+    boardChangePending = true;
+    queueMicrotask(() => {
+      boardChangePending = false;
+      window.dispatchEvent(new Event('paper-board-change'));
+    });
+  };
 
   const renderStage = (geometry: ReturnType<typeof boardPanGeometry>) => {
-    const { width, height } = viewportSize();
-    const previous = renderedViewport;
-    const { scrollLeft, scrollTop } = viewport;
-    renderedViewport = { width, height, gutter: geometry.gutter };
+    const previous = renderedGeometry;
+    const scroll = { x: viewport.scrollLeft, y: viewport.scrollTop };
+    renderedGeometry = geometry;
     stage.style.setProperty('--desk-width', `${geometry.world.width}px`);
     stage.style.setProperty('--desk-height', `${geometry.world.height}px`);
+    stage.style.setProperty('--desk-min-x', `${geometry.world.minimum.x}px`);
+    stage.style.setProperty('--desk-min-y', `${geometry.world.minimum.y}px`);
     stage.style.setProperty('--desk-gutter-x', `${geometry.gutter.x}px`);
     stage.style.setProperty('--desk-gutter-y', `${geometry.gutter.y}px`);
+    stage.style.setProperty('--desk-origin-x', `${geometry.origin.x}px`);
+    stage.style.setProperty('--desk-origin-y', `${geometry.origin.y}px`);
     stage.style.setProperty('--desk-stage-width', `${geometry.stage.width}px`);
     stage.style.setProperty('--desk-stage-height', `${geometry.stage.height}px`);
-    if (previous && (previous.width !== width || previous.height !== height)) {
-      viewport.scrollTo({
-        left: scrollLeft + geometry.gutter.x - previous.gutter.x + (previous.width - width) / 2,
-        top: scrollTop + geometry.gutter.y - previous.gutter.y,
-        behavior: 'instant',
-      });
+    if (previous && (previous.viewport.width !== geometry.viewport.width ||
+        previous.origin.x !== geometry.origin.x || previous.origin.y !== geometry.origin.y)) {
+      // Expanding on the left or top moves the logical origin within the stage.
+      const { x, y } = boardScrollAfterGeometryChange(scroll, previous, geometry);
+      viewport.scrollTo({ left: x, top: y, behavior: 'instant' });
     }
   };
 
@@ -153,7 +167,6 @@ export function setupBoard() {
   const layoutCards = () => {
     if (!onDesk()) return;
     const contentTop = layoutInset + header.offsetHeight + layoutGap;
-    minimum = { x: layoutInset, y: movableIntro ? layoutInset : contentTop };
     if (!movableIntro) {
       fixedHeader = {
         position: { x: layoutInset, y: layoutInset },
@@ -171,10 +184,11 @@ export function setupBoard() {
     cards.forEach((card, index) => {
       const preferred = saved.get(card.element.id);
       const position = gesture?.started && gesture.card === card ? card.position : preferred;
-      setPosition(card, position ? clampBoardPosition(position, minimum) : positions[index]);
+      setPosition(card, position ? clampBoardPosition(position) : positions[index]);
     });
     updateLayers();
     updateBounds();
+    notifyBoardChange();
   };
 
   const rememberCard = (card: Card) => {
@@ -245,6 +259,7 @@ export function setupBoard() {
       top: requestedZoom === 'fit' ? geometry.center.y : viewport.scrollTop + after.top + y * after.height - centerY,
       behavior: 'instant',
     });
+    notifyBoardChange();
   };
 
   const showHashTarget = () => {
@@ -286,10 +301,9 @@ export function setupBoard() {
         window.scrollTo(0, 0);
         frameDesk();
         if (firstLayout) showHashTarget();
-        else if (visibleItem === header && movableIntro && saved.has(header.id)) {
-          header.scrollIntoView({ block: 'nearest', inline: 'start' });
-        } else if (visibleItem !== header) {
-          visibleItem.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        else {
+          const movedIntro = visibleItem === header && movableIntro && saved.has(header.id);
+          visibleItem.scrollIntoView({ block: 'nearest', inline: movedIntro ? 'start' : 'nearest' });
         }
       }
     } else if (wasDesk) {
@@ -297,18 +311,23 @@ export function setupBoard() {
       else visibleItem.scrollIntoView({ block: 'nearest' });
     }
     trackVisibleItem();
+    notifyBoardChange();
   };
 
   const pointFromEvent = (event: PointerEvent): Point => ({ x: event.clientX, y: event.clientY });
   const worldOrigin = (): Point => {
     const { left, top } = world.getBoundingClientRect();
-    return { x: left, y: top };
+    const minimum = renderedGeometry?.world.minimum;
+    return {
+      x: left - (minimum?.x ?? 0) * zoom / 100,
+      y: top - (minimum?.y ?? 0) * zoom / 100,
+    };
   };
 
   const followPointer = (event: PointerEvent, { card, start, origin, grabOffset }: PointerGesture) => {
     if (card) {
       const position = boardPositionFromPointer(pointFromEvent(event), worldOrigin(), zoom / 100, grabOffset);
-      setPosition(card, clampBoardPosition(position, minimum));
+      setPosition(card, clampBoardPosition(position));
       updateBounds();
     } else {
       viewport.scrollTo({
@@ -408,13 +427,13 @@ export function setupBoard() {
       const position = clampBoardPosition({
         x: card.position.x + direction.x * step,
         y: card.position.y + direction.y * step,
-      }, minimum);
+      });
       if (position.x === card.position.x && position.y === card.position.y) return;
       setPosition(card, position);
       rememberCard(card);
       updateBounds();
       card.move.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-      status.textContent = `Card is ${card.position.x - minimum.x} pixels across and ${card.position.y - minimum.y} pixels down.`;
+      status.textContent = `Card is ${card.position.x} pixels across and ${card.position.y} pixels down.`;
     });
   }
 
@@ -430,6 +449,14 @@ export function setupBoard() {
     trackVisibleItem();
   });
   window.addEventListener('hashchange', () => { if (onDesk()) showHashTarget(); });
+  window.addEventListener('paper-ink-bounds', (event) => {
+    if (!(event instanceof CustomEvent)) return;
+    const bounds = event.detail as Bounds | null;
+    if (bounds !== null && (!bounds || ![bounds.left, bounds.top, bounds.right, bounds.bottom].every(Number.isFinite) ||
+        bounds.left > bounds.right || bounds.top > bounds.bottom)) return;
+    inkBounds = bounds ?? undefined;
+    if (onDesk()) renderStage(geometryAt(zoom));
+  });
   window.addEventListener('pageshow', () => {
     // Session history can restore the previous switch state after pageshow.
     requestAnimationFrame(() => {

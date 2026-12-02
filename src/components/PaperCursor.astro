@@ -1,33 +1,51 @@
 <fieldset data-paper-cursor aria-describedby="paper-cursor-status">
   <legend>Cursor effects</legend>
   <div class="choices">
-    <label><input type="radio" name="paper-cursor" value="pencil" checked /> Pencil trail</label>
+    <label><input type="radio" name="paper-cursor" value="pencil" checked /> Pencil scribbles</label>
     <label><input type="radio" name="paper-cursor" value="runner" /> Runner</label>
     <label><input type="radio" name="paper-cursor" value="off" /> Off</label>
   </div>
+  <button type="button" class="erase-scribbles" data-paper-erase disabled hidden>Erase scribbles</button>
   <p id="paper-cursor-status" role="status">Cursor effects need JavaScript.</p>
 </fieldset>
 
 <canvas class="paper-cursor-canvas" data-paper-cursor-canvas aria-hidden="true"></canvas>
+<div class="paper-ink-layer" data-paper-ink-layer aria-hidden="true">
+  <canvas class="paper-ink-canvas" data-paper-ink-canvas aria-hidden="true" hidden></canvas>
+  <canvas class="paper-ink-canvas" data-paper-footprint-canvas aria-hidden="true" hidden></canvas>
+</div>
 
 <script>
-  import { stepRunner, trailOpacity, TRAIL_LIFETIME } from '../lib/paper-motion.mjs';
+  import { stepRunner, stepFootprints, paperBitmapSize, paperScenePoint, growPaperInkBounds } from '../lib/paper-motion.mjs';
 
   type Point = { x: number; y: number };
-  type Sample = Point & { time: number };
   type Runner = ReturnType<typeof stepRunner>;
+  type InkBounds = ReturnType<typeof growPaperInkBounds>;
+  type Ink = { canvas: HTMLCanvasElement; pen: CanvasRenderingContext2D; mode: 'pencil' | 'runner'; bounds?: InkBounds };
 
   function setupPaperCursor() {
     const controls = document.querySelector<HTMLFieldSetElement>('[data-paper-cursor]');
     const status = document.querySelector<HTMLParagraphElement>('#paper-cursor-status');
+    const erase = document.querySelector<HTMLButtonElement>('[data-paper-erase]');
     const canvas = document.querySelector<HTMLCanvasElement>('[data-paper-cursor-canvas]');
     const pen = canvas?.getContext('2d');
-    if (!controls || !status || !canvas || !pen) {
+    const ink = document.querySelector<HTMLCanvasElement>('[data-paper-ink-canvas]');
+    const footprintCanvas = document.querySelector<HTMLCanvasElement>('[data-paper-footprint-canvas]');
+    const inkLayer = document.querySelector<HTMLElement>('[data-paper-ink-layer]');
+    const inkPen = ink?.getContext('2d');
+    const footprintPen = footprintCanvas?.getContext('2d');
+    if (!controls || !status || !erase || !canvas || !pen || !ink || !inkPen || !inkLayer || !footprintCanvas || !footprintPen) {
       if (status) status.textContent = 'Cursor effects are unavailable in this browser.';
       return;
     }
 
     document.body.append(canvas);
+    document.body.append(inkLayer);
+    canvas.width = canvas.height = ink.width = ink.height = footprintCanvas.width = footprintCanvas.height = 0;
+    const pencil: Ink = { canvas: ink, pen: inkPen, mode: 'pencil' };
+    const footprints: Ink = { canvas: footprintCanvas, pen: footprintPen, mode: 'runner' };
+    const layers = [pencil, footprints];
+    const world = document.querySelector<HTMLElement>('[data-desk-world]');
 
     const choiceKey = 'portfolio-paper-cursor';
     const restoreChoice = () => {
@@ -41,86 +59,196 @@
 
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
     const finePointer = matchMedia('(any-hover: hover) and (any-pointer: fine)');
-    const marks: { start: Point; end: Sample }[] = [];
     let mode: string | undefined;
-    let previous: Sample | undefined;
+    let previous: Point | undefined;
     let runner: Runner | undefined;
     let target: Point | undefined;
     let frame: number | undefined;
     let lastFrameAt: number | undefined;
     let width = 0;
     let height = 0;
+    let inkOnDesk = false;
+    let footsteps = { distance: 0, side: 1 };
+    let camera: { x: number; y: number; scale: number } | undefined;
 
     const clearCanvas = () => pen.clearRect(0, 0, width, height);
+    const enabled = () => finePointer.matches && !reducedMotion.matches && mode !== 'off';
+    const onDesk = () => !!world && document.body.dataset.desk === 'on';
+    const sceneTransform = () => {
+      if (!onDesk() || !world) return { origin: document.body.getBoundingClientRect(), scale: 1, minimum: { x: 0, y: 0 } };
+      const style = getComputedStyle(world);
+      return { origin: world.getBoundingClientRect(), scale: parseFloat(style.getPropertyValue('--desk-scale')) || 1, minimum: {
+          x: parseFloat(style.getPropertyValue('--desk-min-x')) || 0,
+          y: parseFloat(style.getPropertyValue('--desk-min-y')) || 0,
+        } };
+    };
+    const scenePoint = (point: Point) => {
+      const { origin, scale, minimum } = sceneTransform();
+      return paperScenePoint(point, origin, scale, minimum);
+    };
+    const activeInk = () => mode === 'runner' ? footprints : pencil;
+    const publishBounds = () => {
+      const bounds = layers.flatMap(layer => layer.bounds ? [layer.bounds] : []);
+      const detail = inkOnDesk && bounds.length ? {
+        left: Math.min(...bounds.map(bound => bound.left)), top: Math.min(...bounds.map(bound => bound.top)),
+        right: Math.max(...bounds.map(bound => bound.right)), bottom: Math.max(...bounds.map(bound => bound.bottom)),
+      } : null;
+      window.dispatchEvent(new CustomEvent('paper-ink-bounds', { detail }));
+    };
+    const positionInk = () => {
+      for (const { canvas: ink, pen: inkPen, bounds, mode: inkMode } of layers) {
+        ink.hidden = !enabled() || mode !== inkMode || !bounds;
+        if (!bounds) continue;
+        ink.style.left = inkOnDesk ? `calc(${bounds.left}px - var(--desk-min-x, 0px))` : `${bounds.left}px`;
+        ink.style.top = inkOnDesk ? `calc(${bounds.top}px - var(--desk-min-y, 0px))` : `${bounds.top}px`;
+        ink.style.width = `${bounds.right - bounds.left}px`;
+        ink.style.height = `${bounds.bottom - bounds.top}px`;
+        // Use the actual rounded bitmap dimensions so copies and new strokes align.
+        const scaleX = ink.width / (bounds.right - bounds.left);
+        const scaleY = ink.height / (bounds.bottom - bounds.top);
+        inkPen.setTransform(scaleX, 0, 0, scaleY, -bounds.left * scaleX, -bounds.top * scaleY);
+      }
+    };
 
-    const reset = () => {
+    const pause = () => {
       if (frame !== undefined) cancelAnimationFrame(frame);
       frame = undefined;
       lastFrameAt = undefined;
       previous = undefined;
       runner = undefined;
       target = undefined;
-      marks.length = 0;
-      clearCanvas();
+      footsteps = { distance: 0, side: 1 };
+      if (mode === 'runner') clearCanvas();
+    };
+
+    const syncCamera = () => {
+      const { origin, scale, minimum } = sceneTransform();
+      const next = { x: origin.left - minimum.x * scale, y: origin.top - minimum.y * scale, scale };
+      // Growing ink can rebase the world and compensate scroll without moving
+      // the logical camera. Only actual camera movement interrupts the chase.
+      if (!camera) camera = next;
+      else if (Math.abs(camera.x - next.x) > 0.75 || Math.abs(camera.y - next.y) > 0.75 || camera.scale !== next.scale) {
+        pause();
+        camera = next;
+      }
     };
 
     const resize = () => {
-      reset();
-      if (!finePointer.matches || reducedMotion.matches || mode === 'off') {
-        width = height = canvas.width = canvas.height = 0;
-        return;
+      pause();
+      const nextDesk = onDesk();
+      if (nextDesk !== inkOnDesk) {
+        // A layout switch retains logical marks; it does not stretch the bitmap
+        // to fit a different layout or measure a potentially hidden canvas.
+        inkOnDesk = nextDesk;
+        for (const layer of layers) (inkOnDesk && world ? world : inkLayer).append(layer.canvas);
+        publishBounds();
       }
-
+      positionInk();
       width = canvas.clientWidth;
       height = canvas.clientHeight;
-      const scale = Math.min(devicePixelRatio, 2);
-      canvas.width = width * scale;
-      canvas.height = height * scale;
-      pen.setTransform(scale, 0, 0, scale, 0, 0);
-      pen.lineCap = 'round';
-      pen.lineJoin = 'round';
+      if (enabled() && mode === 'runner') {
+        const bitmap = paperBitmapSize(width, height, devicePixelRatio);
+        canvas.height = 0;
+        canvas.width = bitmap.width;
+        canvas.height = bitmap.height;
+        pen.setTransform(bitmap.scale, 0, 0, bitmap.scale, 0, 0);
+        pen.lineCap = 'round';
+        pen.lineJoin = 'round';
+      } else {
+        canvas.width = canvas.height = 0;
+      }
+      syncCamera();
     };
 
     const syncSettings = () => {
       mode = controls.querySelector<HTMLInputElement>('input:checked')?.value;
+      erase.hidden = mode === 'off';
+      erase.disabled = mode === 'off' || !activeInk().bounds;
+      erase.textContent = mode === 'runner' ? 'Erase footsteps' : 'Erase scribbles';
       if (mode === 'off') {
         status.textContent = 'Cursor effects are off.';
       } else if (reducedMotion.matches) {
         status.textContent = 'Cursor effects are paused by your reduced-motion setting.';
       } else if (!finePointer.matches) {
         status.textContent = 'Cursor effects need a mouse or trackpad.';
+      } else if (mode === 'pencil') {
+        status.textContent = 'Scribbles stay on the paper behind the cards until you erase them or reload.';
       } else {
-        status.textContent = 'Move your pointer to try it.';
+        status.textContent = 'The runner leaves footsteps on the paper until you erase them or reload.';
       }
       resize();
     };
 
-    const drawMarks = (now: number) => {
-      while (marks[0] && now - marks[0].end.time >= TRAIL_LIFETIME) marks.shift();
-      pen.strokeStyle = '#444d55';
-      for (const { start, end } of marks) {
-        const opacity = trailOpacity(end.time, now);
-        pen.globalAlpha = opacity;
-        pen.lineWidth = 1.2;
-        pen.beginPath();
-        pen.moveTo(start.x, start.y);
-        pen.lineTo(end.x, end.y);
-        pen.stroke();
-
-        pen.globalAlpha = opacity * 0.42;
-        pen.lineWidth = 0.55;
-        pen.beginPath();
-        pen.moveTo(start.x + 0.9, start.y + 0.7);
-        pen.lineTo(end.x + 0.9, end.y + 0.7);
-        pen.stroke();
+    const drawMark = (context: CanvasRenderingContext2D, start: Point, end: Point) => {
+      context.strokeStyle = '#444d55';
+      context.lineCap = 'round';
+      context.lineJoin = 'round';
+      for (const secondary of [false, true]) {
+        const offsetX = secondary ? 0.9 : 0;
+        const offsetY = secondary ? 0.7 : 0;
+        context.globalAlpha = secondary ? 0.11 : 0.26;
+        context.lineWidth = secondary ? 0.55 : 1.2;
+        context.beginPath();
+        context.moveTo(start.x + offsetX, start.y + offsetY);
+        context.lineTo(end.x + offsetX, end.y + offsetY);
+        context.stroke();
       }
-      pen.globalAlpha = 1;
-      return marks.length > 0;
+      context.globalAlpha = 1;
+    };
+
+    const growInk = (layer: Ink, start: Point, end: Point) => {
+      const { canvas: ink, pen: inkPen, bounds } = layer;
+      if (!bounds) status.textContent = layer.mode === 'runner'
+        ? 'The runner leaves footsteps on the paper until you erase them or reload.'
+        : 'Scribbles stay on the paper behind the cards until you erase them or reload.';
+      const next = growPaperInkBounds(bounds, start, end);
+      const grew = next !== bounds;
+      if (grew) {
+        const snapshot = document.createElement('canvas');
+        snapshot.width = ink.width;
+        snapshot.height = ink.height;
+        if (bounds) snapshot.getContext('2d')?.drawImage(ink, 0, 0);
+        const bitmap = paperBitmapSize(next.right - next.left, next.bottom - next.top, devicePixelRatio);
+        const oldBounds = bounds;
+        ink.height = 0;
+        ink.width = bitmap.width;
+        ink.height = bitmap.height;
+        layer.bounds = next;
+        positionInk();
+        if (oldBounds) inkPen.drawImage(snapshot, oldBounds.left, oldBounds.top, oldBounds.right - oldBounds.left, oldBounds.bottom - oldBounds.top);
+      }
+      erase.disabled = false;
+      return grew;
+    };
+
+    const stampFootprints = (prints: ReturnType<typeof stepFootprints>['prints']) => {
+      if (!prints.length) return;
+      const grew = growInk(footprints,
+        { x: Math.min(...prints.map(print => print.x)) - 6, y: Math.min(...prints.map(print => print.y)) - 6 },
+        { x: Math.max(...prints.map(print => print.x)) + 6, y: Math.max(...prints.map(print => print.y)) + 6 });
+      for (const print of prints) {
+        footprintPen.save();
+        footprintPen.translate(print.x, print.y);
+        footprintPen.rotate(print.angle);
+        footprintPen.fillStyle = '#444d55';
+        footprintPen.globalAlpha = 0.28;
+        footprintPen.beginPath();
+        footprintPen.ellipse(1.1, 0, 2.5, 1.5, 0, 0, Math.PI * 2);
+        footprintPen.fill();
+        footprintPen.beginPath();
+        footprintPen.ellipse(-2.4, 0, 1.2, 1.1, 0, 0, Math.PI * 2);
+        footprintPen.fill();
+        footprintPen.restore();
+      }
+      if (grew) publishBounds();
     };
 
     const drawRunner = ({ x, y, facing, phase, stride }: Runner) => {
       const lean = 4 * stride;
+      const { origin, scale, minimum } = sceneTransform();
       pen.save();
+      pen.translate(origin.left - minimum.x * scale, origin.top - minimum.y * scale);
+      pen.scale(scale, scale);
       pen.translate(x, y - Math.abs(Math.sin(phase)) * stride);
       pen.scale(facing, 1);
       pen.strokeStyle = '#272c30';
@@ -162,11 +290,13 @@
       clearCanvas();
       let keepAnimating = false;
 
-      if (mode === 'pencil') {
-        keepAnimating = drawMarks(now);
-      } else if (runner && target) {
+      if (mode === 'runner' && runner && target) {
         const seconds = lastFrameAt === undefined ? 1 / 60 : (now - lastFrameAt) / 1000;
-        runner = stepRunner(runner, target, seconds);
+        const next = stepRunner(runner, target, seconds);
+        const step = stepFootprints(footsteps, runner, next);
+        footsteps = { distance: step.distance, side: step.side };
+        stampFootprints(step.prints);
+        runner = next;
         drawRunner(runner);
         keepAnimating = runner.moving;
       }
@@ -176,29 +306,31 @@
     };
 
     const movePointer = (event: PointerEvent) => {
-      if (event.pointerType === 'touch') {
-        reset();
+      syncCamera();
+      if (event.pointerType === 'touch' || event.buttons ||
+          (event.target instanceof Element && event.target.closest('[data-paper-sidebar], [data-sidebar-rail], [data-paper-cursor]'))) {
+        pause();
         return;
       }
-      if (!width || !height || document.hidden) return;
+      if (!enabled() || !width || !height || document.hidden) return;
       const { clientX: x, clientY: y } = event;
 
       if (mode === 'pencil') {
-        const sample = { x, y, time: performance.now() };
-        if (previous && sample.time - previous.time < TRAIL_LIFETIME &&
-            (previous.x !== x || previous.y !== y)) {
-          marks.push({ start: previous, end: sample });
-          if (marks.length > 90) marks.shift();
+        const point = scenePoint({ x, y });
+        if (previous && (previous.x !== point.x || previous.y !== point.y)) {
+          const grew = growInk(pencil, previous, point);
+          drawMark(inkPen, previous, point);
+          if (grew) publishBounds();
         }
-        previous = sample;
-        if (!marks.length) return;
+        previous = point;
+        return;
       } else if (mode === 'runner') {
-        target = {
+        target = scenePoint({
           x: Math.max(17, Math.min(width - 17, x - 17)),
           y: Math.max(36, Math.min(height - 4, y + 25)),
-        };
+        });
         if (!runner) {
-          const spawnX = target.x >= 49 ? target.x - 32 : target.x + 32;
+          const spawnX = x >= 49 ? target.x - 32 : target.x + 32;
           runner = { x: spawnX, y: target.y, vx: 0, vy: 0, facing: 1, phase: 0, stride: 0, moving: false };
         }
       } else {
@@ -214,16 +346,30 @@
         try { localStorage.setItem(choiceKey, mode); } catch {}
       }
     });
+    const eraseInk = () => {
+      pause();
+      const layer = activeInk();
+      layer.bounds = undefined;
+      layer.canvas.width = layer.canvas.height = 0;
+      positionInk();
+      publishBounds();
+      erase.disabled = true;
+      status.textContent = mode === 'runner' ? 'Footsteps erased.' : 'Scribbles erased.';
+    };
+    erase.addEventListener('click', eraseInk);
+    window.addEventListener('paper-ink-clear', eraseInk);
+    window.addEventListener('paper-board-change', resize);
+    window.addEventListener('scroll', syncCamera, true);
     reducedMotion.addEventListener('change', syncSettings);
     finePointer.addEventListener('change', syncSettings);
     window.addEventListener('pointermove', movePointer, { passive: true });
     window.addEventListener('pointerdown', (event) => {
-      if (event.pointerType === 'touch') reset();
+      if (event.pointerType === 'touch' || event.buttons) pause();
     }, { passive: true });
-    window.addEventListener('pointercancel', reset);
-    document.documentElement.addEventListener('pointerleave', reset);
-    document.addEventListener('visibilitychange', reset);
-    window.addEventListener('blur', reset);
+    window.addEventListener('pointercancel', pause);
+    document.documentElement.addEventListener('pointerleave', pause);
+    document.addEventListener('visibilitychange', pause);
+    window.addEventListener('blur', pause);
     window.addEventListener('resize', resize);
     window.addEventListener('pageshow', () => {
       // Session history can restore the old radio selection after pageshow.
@@ -291,12 +437,44 @@
     font-size: 0.9rem;
   }
 
+  .erase-scribbles {
+    min-block-size: 44px;
+    margin-block-start: 0.35rem;
+    padding-inline: 0.65rem;
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    color: var(--primary);
+    background: var(--surface);
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+
+  .erase-scribbles:disabled {
+    color: var(--ink-muted);
+    cursor: default;
+    opacity: 0.65;
+  }
+
   .paper-cursor-canvas {
     position: fixed;
-    z-index: 10;
+    z-index: 0;
     inset: 0;
     width: 100%;
     height: 100%;
+    pointer-events: none;
+  }
+
+  .paper-ink-canvas {
+    position: absolute;
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  .paper-ink-layer {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    overflow: clip;
     pointer-events: none;
   }
 </style>

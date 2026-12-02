@@ -5,6 +5,7 @@ import {
   boardContentBounds,
   boardPanGeometry,
   boardPositionFromPointer,
+  boardScrollAfterGeometryChange,
   clampBoardPosition,
   findReadingAnchorIndex,
   readBoardPositions,
@@ -83,14 +84,67 @@ test('frames translated content at the same fit scale and leaves its right and b
   assert.ok(fitted.stage.height - viewport.height - fitted.center.y >= 200);
 });
 
-test('keeps cards under the heading and within the recoverable coordinate range', () => {
+test('fits a group the same way after it moves into negative board coordinates', () => {
+  const viewport = { width: 717, height: 558 };
+  const initial = boardPanGeometry(viewport, { left: 32, top: 32, right: 880, bottom: 960 }, 'fit', 32);
+  const content = { left: -2968, top: -1968, right: -2120, bottom: -1040 };
+  const moved = boardPanGeometry(viewport, content, 'fit', 32);
+  const scale = moved.zoom / 100;
+  const margins = {
+    left: moved.origin.x + content.left * scale - moved.center.x,
+    top: moved.origin.y + content.top * scale - moved.center.y,
+    right: viewport.width - (moved.origin.x + content.right * scale - moved.center.x),
+    bottom: viewport.height - (moved.origin.y + content.bottom * scale - moved.center.y),
+  };
+
+  assert.equal(moved.zoom, initial.zoom);
+  assert.ok(Object.values(margins).every((margin) => margin >= 32));
+  assert.ok(moved.center.x >= 200 && moved.stage.width - viewport.width - moved.center.x >= 200);
+  assert.ok(moved.center.y >= 200 && moved.stage.height - viewport.height - moved.center.y >= 200);
+});
+
+test('keeps stationary cards in place when the stage expands to the left and top', () => {
+  const viewport = { width: 717, height: 558 };
+  const before = boardPanGeometry(viewport, { left: 32, top: 32, right: 880, bottom: 960 }, 75, 32);
+  const after = boardPanGeometry(viewport, { left: -288, top: -208, right: 880, bottom: 960 }, 75, 32);
+  const scrolled = boardScrollAfterGeometryChange(before.frame, before, after);
+  const stationary = { x: 32, y: 32 };
+
+  assert.ok(scrolled.x > before.frame.x && scrolled.y > before.frame.y);
+  assert.equal(after.origin.x + stationary.x * 0.75 - scrolled.x, before.origin.x + stationary.x * 0.75 - before.frame.x);
+  assert.equal(after.origin.y + stationary.y * 0.75 - scrolled.y, before.origin.y + stationary.y * 0.75 - before.frame.y);
+});
+
+test('extends the paper around ink without changing card framing or fit zoom', () => {
+  const viewport = { width: 717, height: 558 };
+  const cards = { left: 32, top: 32, right: 880, bottom: 960 };
+  const ink = { left: -1600, top: -1200, right: 2200, bottom: 1800 };
+  const clean = boardPanGeometry(viewport, cards, 'fit', 32);
+  const marked = boardPanGeometry(viewport, cards, 'fit', 32, ink);
+
+  assert.equal(marked.zoom, clean.zoom);
+  for (const target of ['center', 'frame']) {
+    for (const axis of ['x', 'y']) {
+      const offset = marked[target][axis] - marked.origin[axis];
+      const cleanOffset = clean[target][axis] - clean.origin[axis];
+      assert.ok(Math.abs(offset - cleanOffset) < 0.01);
+    }
+  }
+  assert.deepEqual(marked.world.minimum, { x: -1632, y: -1232 });
+  assert.ok(marked.stage.width > clean.stage.width);
+  assert.ok(marked.stage.height > clean.stage.height);
+  assert.ok(marked.stage.width - (marked.origin.x + ink.right * marked.zoom / 100) >= marked.gutter.x);
+  assert.ok(marked.stage.height - (marked.origin.y + ink.bottom * marked.zoom / 100) >= marked.gutter.y);
+});
+
+test('allows rounded negative positions and caps both directions at the recoverable range', () => {
   assert.deepEqual(
-    clampBoardPosition({ x: -50, y: 190 }, { x: 24, y: 260 }),
-    { x: 24, y: 260 },
+    clampBoardPosition({ x: -50.2, y: -190.6 }),
+    { x: -50, y: -191 },
   );
   assert.deepEqual(
-    clampBoardPosition({ x: 100_000, y: 100_000 }, { x: 24, y: 260 }),
-    { x: 12_000, y: 12_000 },
+    clampBoardPosition({ x: 100_000, y: -100_000 }),
+    { x: 12_000, y: -12_000 },
   );
 });
 
@@ -109,7 +163,7 @@ test('keeps the heading at the start of the board when it is visible', () => {
 });
 
 test('round trips known card positions in their stacking order', () => {
-  const positions = new Map([['projects', { x: 100, y: 400 }], ['about', { x: 30, y: 200 }]]);
+  const positions = new Map([['projects', { x: 100, y: 400 }], ['about', { x: -12_000, y: -200 }]]);
   assert.deepEqual([...readBoardPositions(writeBoardPositions(positions), new Set(['about', 'projects']))], [...positions]);
 });
 
@@ -118,13 +172,13 @@ test('ignores unknown cards and malformed or out-of-range coordinates', () => {
     ['valid', { x: 100, y: 200 }],
     ['unknown', { x: 100, y: 200 }],
     ['strings', { x: '100', y: 200 }],
-    ['negative', { x: -50, y: 200 }],
+    ['below', { x: -12_001, y: 200 }],
     ['far', { x: 1e6, y: 200 }],
     ['missing', { x: 100 }],
     ['empty', null],
     null,
   ]);
-  const known = new Set(['valid', 'strings', 'negative', 'far', 'missing', 'empty']);
+  const known = new Set(['valid', 'strings', 'below', 'far', 'missing', 'empty']);
   assert.deepEqual([...readBoardPositions(raw, known)], [['valid', { x: 100, y: 200 }]]);
   assert.equal(readBoardPositions('{invalid json', known).size, 0);
   assert.equal(readBoardPositions('{"valid":{"x":100,"y":200}}', known).size, 0);
