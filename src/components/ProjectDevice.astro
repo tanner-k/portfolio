@@ -1,0 +1,30 @@
+---
+import { sitePath } from '../lib/site-path.mjs';
+
+interface Props {
+  device: 'laptop' | 'phone';
+  eager?: boolean;
+}
+
+const { device, eager = false } = Astro.props;
+const shell = device === 'laptop'
+  ? { src: '/images/projects/devices/laptop-silver.png', width: 1586, height: 992 }
+  : { src: '/images/projects/devices/phone-graphite.png', width: 887, height: 1774 };
+---
+
+<div class:list={['project-device', `project-device--${device}`]}>
+  <img class="device-shell" src={sitePath(shell.src)} alt="" aria-hidden="true" width={shell.width} height={shell.height} loading={eager ? 'eager' : 'lazy'} decoding="async" />
+  <div class="device-screen"><slot /></div>
+  {device === 'phone' && <span class="device-camera" aria-hidden="true"></span>}
+</div>
+
+<style>
+  .project-device { position: relative; width: 100%; min-width: 0; isolation: isolate; }
+  .device-shell { display: block; width: 100%; height: auto; pointer-events: none; filter: drop-shadow(0 10px 12px #18201518); }
+  /* Apertures match the original PNG pixels; screen content stays independently replaceable. */
+  .device-screen { position: absolute; overflow: hidden; background: #101110; container-type: inline-size; }
+  .project-device--laptop .device-screen { left: 9.647%; top: 5.645%; width: 80.769%; height: 76.714%; }
+  .project-device--phone .device-screen { left: 6.426%; top: 2.649%; width: 87.148%; height: 94.701%; border-radius: 15.5% / 7.1%; }
+  .device-camera { position: absolute; top: 4.3%; left: 36%; width: 28%; height: 2.1%; border-radius: 999px; background: #050606; box-shadow: inset 0 0 0 1px #ffffff05; pointer-events: none; }
+  .device-camera::after { content: ''; position: absolute; right: 12%; top: 27%; height: 46%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #263542, #080c10 55%); }
+</style>

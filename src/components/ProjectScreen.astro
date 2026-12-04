@@ -1,0 +1,33 @@
+---
+import { sitePath } from '../lib/site-path.mjs';
+import ProjectDevice from './ProjectDevice.astro';
+interface Props {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+  device?: 'window' | 'laptop' | 'phone';
+  eager?: boolean;
+  fit?: 'cover' | 'contain';
+  position?: string;
+}
+const { src, alt, width, height, device = 'window', eager = false, fit = 'cover', position = 'top left' } = Astro.props;
+---
+{device === 'window' ? (
+  <div class="project-screen">
+    <div class="project-screen-bar" aria-hidden="true"><i></i><i></i><i></i><span></span></div>
+    <img src={sitePath(src)} alt={alt} width={width} height={height} loading={eager ? 'eager' : 'lazy'} decoding="async" />
+  </div>
+) : (
+  <ProjectDevice device={device} eager={eager}>
+    <img class="device-content" src={sitePath(src)} alt={alt} width={width} height={height} loading={eager ? 'eager' : 'lazy'} decoding="async" style={{ objectFit: fit, objectPosition: position }} />
+  </ProjectDevice>
+)}
+<style>
+  .project-screen { position: relative; width: 100%; min-width: 0; border: 1px solid #242b241c; border-radius: 0.65rem; background: #fff; box-shadow: 0 2px 4px #14201205, 0 16px 38px #14201213; }
+  .project-screen img { display: block; width: 100%; height: auto; border-radius: 0 0 0.6rem 0.6rem; }
+  .project-screen-bar { display: flex; align-items: center; gap: 0.28rem; height: clamp(0.8rem, 2vw, 1.65rem); padding-inline: 0.65rem; border-bottom: 1px solid #242b2410; background: #f5f5f4; border-radius: 0.6rem 0.6rem 0 0; }
+  .project-screen-bar i { width: clamp(0.18rem, 0.45vw, 0.4rem); aspect-ratio: 1; border-radius: 50%; background: #d1d3cf; }
+  .project-screen-bar span { width: 28%; height: 0.35rem; margin-inline: auto; border-radius: 1rem; background: #e8e9e6; }
+  .device-content { display: block; width: 100%; height: 100%; }
+</style>

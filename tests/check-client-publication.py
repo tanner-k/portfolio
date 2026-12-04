@@ -333,6 +333,7 @@ def check_sections(dist, granted):
         (f"work/{granted}", "professional"),
         ("work/stories-restored", "projects"),
         ("work/all-around-foods", "projects"),
+        ("work/fixture-product", "projects"),
         ("work/deere-farm-roi-copilot", "research"),
         ("work/fixture-research", "research"),
         ("writing/new-ai-businesses", "research"),
@@ -385,6 +386,12 @@ def copy_fixture(root):
 
 def check_publication(root):
     copy_fixture(root)
+    (root / "src/content/projects/fixture-product.md").write_text(
+        '---\ntitle: "Fixture product"\ntagline: "An additional product"\n'
+        'summary: "A published product without showcase-specific assets"\n'
+        'year: "2026"\nrole: "Engineering"\nstatus: "Complete"\nkind: product\n'
+        'stack: ["TypeScript"]\n---\nA published product.\n', encoding="utf-8",
+    )
     granted = "fixture-alpha"
     pending = "fixture-beta"
     denied = "fixture-gamma"
@@ -486,6 +493,13 @@ def check_empty_project_store(root):
     build(root)
     assert_omitted(dist, [granted])
     assert not (dist / asset.relative_to(root / "public")).exists(), "Deleted client's asset is stale"
+    projects_html = (dist / "projects/index.html").read_text(encoding="utf-8")
+    for removed in ("Stories Restored", "All Around Foods", "Fixture product"):
+        assert removed not in projects_html, f"Removed product remains in showcase: {removed}"
+    for preview in ("Onigiri", "Floor Coach"):
+        assert preview in projects_html, f"Approved draft preview missing: {preview}"
+    for slug in ("onigiri", "floor-coach"):
+        assert not (dist / "work" / slug).exists(), f"Draft preview has a fabricated detail route: {slug}"
 
 
 if __name__ == "__main__":
