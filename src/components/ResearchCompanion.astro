@@ -1,0 +1,169 @@
+---
+import { sitePath } from '../lib/site-path.mjs';
+const atlas = sitePath('/images/research/raccoon-poses-v3.png');
+---
+
+<aside class="research-companion" aria-label="Research companion">
+  <button
+    class="research-companion-button"
+    type="button"
+    data-research-companion
+    data-state="idle"
+    aria-label="Say hello to the raccoon"
+    title="Say hello"
+    disabled
+    style={`--raccoon-atlas: url("${atlas}")`}
+  >
+    <span class="research-companion-sprite" aria-hidden="true"></span>
+    <span class="research-companion-hint" aria-hidden="true">say hello</span>
+  </button>
+</aside>
+<span data-research-companion-home hidden></span>
+
+<script>
+  import { initResearchCompanion } from '../lib/research-companion';
+
+  const mount = () => {
+    document.querySelectorAll<HTMLButtonElement>('[data-research-companion]').forEach((button) => {
+      initResearchCompanion(button);
+      button.disabled = false;
+    });
+  };
+  mount();
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) mount();
+  });
+</script>
+
+<style>
+  .research-companion {
+    z-index: 4;
+    width: 64px;
+    margin-block: 0.5rem;
+  }
+
+  .research-companion-button {
+    --raccoon-offset: 0px;
+    position: relative;
+    display: grid;
+    justify-items: center;
+    width: 64px;
+    min-height: 80px;
+    padding: 0;
+    border: 0;
+    border-radius: 3px;
+    color: var(--pub-muted, #b9afa9);
+    background: transparent;
+    cursor: pointer;
+    touch-action: manipulation;
+    transform: translateY(var(--raccoon-offset));
+    transition: transform 180ms ease-out;
+  }
+
+  .research-companion-button:disabled { cursor: default; }
+  .research-companion-button:focus-visible { outline: 2px solid #d6936a; outline-offset: 3px; }
+
+  .research-companion-sprite {
+    display: block;
+    width: 48px;
+    aspect-ratio: 3 / 4;
+    background-image: var(--raccoon-atlas);
+    background-repeat: no-repeat;
+    background-size: 400% 100%;
+    /* Center each pose's uneven atlas padding without showing its neighbor. */
+    background-position: 63.9656% 0;
+    image-rendering: pixelated;
+    transform-origin: 50% 85%;
+  }
+
+  .research-companion-hint {
+    font: 10px / 1.4 'IBM Plex Sans', sans-serif;
+    letter-spacing: 0.04em;
+    opacity: 0.7;
+  }
+
+  .research-companion-button::after {
+    position: absolute;
+    top: 10px;
+    right: 1px;
+    color: #d6936a;
+    content: '✦';
+    opacity: 0;
+    font-size: 17px;
+  }
+
+  [data-state='down'] .research-companion-sprite { background-position: 0 0; }
+  [data-state='up'] .research-companion-sprite { background-position: 30.6937% 0; }
+  [data-state='hop'] .research-companion-sprite { background-position: 98.7109% 0; }
+  [data-state='hello']::after { opacity: 1; }
+
+  @media (min-width: 640px) {
+    .research-companion {
+      position: fixed;
+      inset-block-start: calc(50vh - 40px);
+      inset-inline-end: clamp(8px, 1.5vw, 28px);
+      margin: 0;
+    }
+  }
+
+  @media screen and (min-width: 720px) and (prefers-reduced-motion: no-preference) {
+    .research-companion[data-on-slope='true'] {
+      position: absolute;
+      inset: auto;
+      left: calc(var(--runway-width) / 2 + 48px);
+      top: 0;
+      z-index: auto;
+      margin: 0;
+      transform-origin: 50% 100%;
+      transform-style: preserve-3d;
+      pointer-events: auto;
+    }
+    [data-on-slope='true'] .research-companion-hint { display: none; }
+    [data-on-slope='true'] .research-companion-button {
+      align-content: end;
+      min-height: 104px;
+    }
+    [data-on-slope='true'] .research-companion-button::before {
+      content: '';
+      position: absolute;
+      bottom: 2px;
+      left: 25%;
+      width: 50%;
+      height: 8px;
+      border-radius: 50%;
+      background: #130e0b70;
+      box-shadow: 0 2px 5px #130e0b70;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-state='up'] .research-companion-sprite,
+    [data-state='down'] .research-companion-sprite {
+      animation: raccoon-trot 220ms steps(2, end) infinite;
+    }
+    [data-state='hop'] .research-companion-sprite {
+      animation: raccoon-hop 600ms ease-in-out both;
+    }
+    [data-state='hop']::after { animation: raccoon-spark 600ms ease-out both; }
+  }
+
+  @keyframes raccoon-trot {
+    0%, 100% { transform: translateY(1px) rotate(-3deg) scaleX(0.98); }
+    50% { transform: translateY(-3px) rotate(3deg) scaleX(1.02); }
+  }
+  @keyframes raccoon-hop {
+    0%, 100% { transform: translateY(0); }
+    22% { transform: translateY(3px) scaleY(0.94); }
+    54% { transform: translateY(-22px) rotate(-5deg); }
+    78% { transform: translateY(1px) scaleY(0.97); }
+  }
+  @keyframes raccoon-spark {
+    0%, 100% { opacity: 0; transform: translateY(0); }
+    50% { opacity: 1; transform: translateY(-10px); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .research-companion-button { transition: none; transform: none; }
+  }
+  @media print { .research-companion { display: none; } }
+</style>

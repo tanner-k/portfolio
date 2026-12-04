@@ -1,18 +1,36 @@
 ---
+import PublicationLayout from '../layouts/PublicationLayout.astro';
+import PublicationProject from '../components/PublicationProject.astro';
 import { getPublishedProjects, projectSections } from '../lib/projects';
-import BoardLayout from '../layouts/BoardLayout.astro';
-import ProjectCard from '../components/ProjectCard.astro';
 
 const products = (await getPublishedProjects()).filter(({ data }) => projectSections[data.kind] === 'projects');
+const images: Partial<Record<string, { path: string; alt: string; width: number; height: number }>> = {
+  'stories-restored': {
+    path: '/images/projects/stories-restored/homepage.jpg',
+    alt: 'Stories Restored homepage with before-and-after family photos and options for restoring loose photos and album pages.',
+    width: 1440,
+    height: 1000,
+  },
+  'all-around-foods': {
+    path: '/images/projects/all-around-foods/planner.jpg',
+    alt: 'All Around Foods weekly meal planner showing saved recipes and serving controls.',
+    width: 1664,
+    height: 835,
+  },
+};
 ---
 
-<BoardLayout
+<PublicationLayout
   title="Projects"
   description="Personal products I build and use."
-  boardId="projects"
-  heading="Projects"
-  summary="Personal products I’ve built, the decisions behind them, and what I learned shipping them."
   section="projects"
 >
-  {products.map((project) => <ProjectCard project={project} />)}
-</BoardLayout>
+  <div class="publication-section projects-magazine">
+    <header class="publication-masthead magazine-masthead">
+      <h1 id="projects-title">Projects</h1>
+      <p>Personal products I’ve built, the decisions behind them, and what I learned shipping them.</p>
+    </header>
+
+    {products.map((project) => <PublicationProject project={project} image={images[project.id]} />)}
+  </div>
+</PublicationLayout>

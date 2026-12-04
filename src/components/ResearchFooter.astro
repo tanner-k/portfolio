@@ -1,0 +1,131 @@
+---
+import { sitePath } from '../lib/site-path.mjs';
+---
+
+<footer class="publication-footer research-footer" aria-labelledby="research-footer-title">
+  <div class="research-footer-card">
+    <div class="research-footer-invitation">
+      <div>
+        <p class="research-footer-label">An open question</p>
+        <h2 id="research-footer-title">Continue the conversation.</h2>
+        <p class="research-footer-note">Questions, ideas, or a different reading of the evidence.</p>
+      </div>
+      <a class="research-footer-email" href="mailto:tanner.kunz22@gmail.com">Email me <span aria-hidden="true">↗</span></a>
+    </div>
+    <div class="research-footer-bottom">
+      <nav aria-label="Research footer">
+        <a href="https://github.com/tanner-k">GitHub</a>
+        <a href="https://www.linkedin.com/in/tanner-kunz">LinkedIn</a>
+        <a href={sitePath('/')}><span aria-hidden="true">↖</span> Back to the desk</a>
+      </nav>
+      <p class="research-footer-copyright">© {new Date().getFullYear()} Tanner Kunz</p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  :global(.publication[data-publication='research']) .research-footer.publication-footer {
+    display: block;
+    width: min(calc(100% - 2rem), 48rem);
+    margin-inline: auto;
+    padding: 0 0 clamp(2rem, 5vw, 4rem);
+    border: 0;
+    background: transparent;
+  }
+
+  .research-footer-card {
+    padding: clamp(1.25rem, 3vw, 2rem);
+    border: 1px solid #c6937147;
+    border-radius: 0.75rem;
+    background: linear-gradient(135deg, #34271fe8, #211a17f2 65%);
+    box-shadow: 0 1px 0 #efd4bd14 inset, 0 20px 55px #0005, 0 -12px 45px #d6936a09;
+    backdrop-filter: blur(16px);
+  }
+
+  .research-footer-invitation {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 1.5rem;
+    align-items: center;
+  }
+
+  .research-footer-label {
+    margin: 0 0 0.75rem;
+    color: var(--pub-accent);
+    font: 0.62rem / 1.5 ui-monospace, monospace;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .research-footer h2 {
+    margin: 0;
+    color: var(--pub-ink);
+    font: 500 clamp(1.5rem, 3vw, 2rem) / 1.15 var(--display-family);
+    letter-spacing: -0.045em;
+  }
+
+  .research-footer-note {
+    max-width: 38ch;
+    margin: 0.75rem 0 0;
+    color: var(--pub-muted);
+    font-size: 0.85rem;
+    line-height: 1.6;
+  }
+
+  .research-footer a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.75rem;
+    color: var(--pub-muted);
+    text-decoration: none;
+  }
+
+  .research-footer a:hover { color: var(--pub-ink); }
+  .research-footer a:focus-visible { outline: 2px solid var(--pub-accent); outline-offset: 5px; }
+
+  .research-footer .research-footer-email {
+    justify-content: space-between;
+    gap: 1.25rem;
+    padding: 0.65rem 0.9rem;
+    border: 1px solid #d6936a7a;
+    border-radius: 0.25rem;
+    background: #d6936a12;
+    color: var(--pub-ink);
+    font-size: 0.85rem;
+    white-space: nowrap;
+  }
+
+  .research-footer .research-footer-email:hover {
+    border-color: var(--pub-accent);
+    background: #d6936a24;
+  }
+
+  .research-footer-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.25rem 1.5rem;
+    margin-top: 1.5rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid #c693712b;
+    font-size: 0.72rem;
+  }
+
+  .research-footer nav { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; }
+  .research-footer-copyright { margin: 0; color: var(--pub-muted); }
+
+  @media screen and (min-width: 720px) and (prefers-reduced-motion: no-preference) {
+    :global(.publication:has(.research-runway[data-runway-active='true'])) .research-footer.publication-footer {
+      width: min(68vw, 48rem);
+      margin-block-start: 8rem;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .research-footer-invitation { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+    .research-footer-email { justify-self: start; }
+    .research-footer-bottom { gap: 0.5rem 1.5rem; }
+  }
+</style>

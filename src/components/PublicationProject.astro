@@ -1,0 +1,58 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { projectKindLabels } from '../lib/projects';
+import { sitePath } from '../lib/site-path.mjs';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  headingId?: string;
+  image?: {
+    path: string;
+    alt: string;
+    width: number;
+    height: number;
+  };
+}
+
+const { project, headingId = `project-${project.id}-heading`, image } = Astro.props;
+const { id, data } = project;
+const { kind, title, tagline, summary, year, status, stack, liveUrl } = data;
+---
+
+<article
+  id={`project-${id}`}
+  class:list={['publication-project', image && 'publication-project-illustrated']}
+  aria-labelledby={headingId}
+  data-publication-item={`project-${id}`}
+  data-publication-reveal
+>
+  <div class="publication-project-copy">
+    <p class="publication-eyebrow">{projectKindLabels[kind]} · {year}</p>
+    <h2 id={headingId}>{title}</h2>
+    <p class="publication-project-tagline">{tagline}</p>
+    <p>{summary}</p>
+    {data.kind === 'client' && <p><strong>Outcome.</strong> {data.client.outcome}</p>}
+    <p class="publication-status">{status}</p>
+    <p class="publication-project-stack">{stack.slice(0, 5).join(' · ')}</p>
+    <div class="publication-actions">
+      <a href={sitePath(`/work/${id}`)} class="publication-link" aria-label={`Read the full write-up about ${title}`}>
+        Read the full write-up <span aria-hidden="true">↗</span>
+      </a>
+      {liveUrl && <a href={liveUrl} class="publication-link" aria-label={`Visit the ${title} website`}>Visit website</a>}
+    </div>
+  </div>
+
+  {image && (
+    <div class="publication-project-image">
+      <img
+        src={sitePath(image.path)}
+        alt={image.alt}
+        width={image.width}
+        height={image.height}
+        loading="lazy"
+        decoding="async"
+        data-publication-parallax
+      />
+    </div>
+  )}
+</article>

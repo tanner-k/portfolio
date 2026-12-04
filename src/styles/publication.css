@@ -1,0 +1,109 @@
+.publication {
+  --bg: var(--pub-bg);
+  --surface: var(--pub-paper);
+  --surface-alt: var(--pub-wash);
+  --ink: var(--pub-ink);
+  --ink-muted: var(--pub-muted);
+  --primary: var(--pub-accent);
+  --primary-soft: var(--pub-wash);
+  --secondary: var(--pub-accent);
+  --secondary-soft: var(--pub-wash);
+  --line: var(--pub-rule);
+  margin: 0;
+  background: var(--pub-bg);
+  color: var(--pub-ink);
+}
+
+.publication :is(a, button) { -webkit-tap-highlight-color: transparent; }
+.publication [hidden] { display: none !important; }
+.publication :is(h1, h2, h3, p, a) { overflow-wrap: anywhere; }
+.publication :is(h1, h2, h3, [id]) { scroll-margin-top: 2rem; }
+.publication-skip {
+  position: fixed;
+  z-index: 20;
+  top: 0.5rem;
+  left: 0.5rem;
+  padding: 0.6rem 1rem;
+  background: var(--pub-ink);
+  color: var(--pub-paper);
+  transform: translateY(-200%);
+}
+.publication-skip:focus { transform: none; }
+.publication-header,
+.publication-main,
+.publication-footer {
+  width: min(100% - clamp(2rem, 8vw, 8rem), 83rem);
+  margin-inline: auto;
+}
+.publication-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.5rem;
+  min-height: 6rem;
+  border-bottom: 1px solid var(--pub-rule);
+  font-size: 0.9rem;
+}
+.publication-name { display: flex; align-items: center; gap: 0.7rem; color: var(--pub-ink); font-weight: 650; }
+.publication-monogram { font: italic 1.8rem var(--display-family); }
+.publication-header nav { display: flex; flex-wrap: wrap; gap: 0.3rem 1.5rem; }
+.publication-header nav a { padding: 0.5rem 0; color: var(--pub-muted); }
+.publication-header nav a:is(:hover, [aria-current='page']) { color: var(--pub-ink); box-shadow: 0 1px currentColor; }
+.publication-back { display: inline-flex; align-items: center; gap: 0.5rem; margin-block: 1.7rem 2.5rem; font-size: 0.9rem; }
+.publication-back:hover { text-decoration: underline; }
+.publication-main { min-height: 65vh; padding-bottom: clamp(4rem, 8vw, 8rem); }
+.publication-footer { display: flex; justify-content: space-between; gap: 2rem; border-top: 1px solid var(--pub-rule); padding-block: 2rem 3rem; }
+.publication-footer-title { margin-bottom: 0.25rem; font: 1.45rem var(--display-family); }
+.publication-footer a { text-decoration: underline; }
+.publication-footer-links { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.4rem 1.5rem; align-content: center; font-size: 0.9rem; }
+.publication-footer-links span { flex-basis: 100%; color: var(--pub-muted); text-align: right; }
+
+/* Detail pages keep their original content, typeset in the section's publication. */
+.publication-reading { max-width: 66rem; margin-inline: auto; }
+.publication-reading > .reader-sheet {
+  box-shadow: none;
+  border: 1px solid var(--pub-rule);
+  padding: clamp(1.25rem, 5vw, 4.5rem);
+}
+.publication-reading .reader-title { font-size: clamp(2.3rem, 5.5vw, 4.6rem); letter-spacing: -0.05em; }
+.publication-reading .reader-title::after { display: none; }
+.publication-reading .study-kicker { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.12em; font-weight: 650; color: var(--pub-accent); }
+.publication-reading .study-hand { font-family: var(--paper-hand); }
+.publication-reading .paper-prose { max-width: 70ch; margin-inline: auto; }
+.publication-reading .paper-prose img { max-width: 100%; }
+.publication-reading .paper-button:hover { background: var(--pub-ink); }
+.publication[data-publication='professional'] .publication-reading > .reader-sheet { border-top: 0.6rem solid var(--pub-accent); }
+.publication[data-publication='projects'] .publication-reading > .reader-sheet { border: 0; border-top: 0.6rem solid var(--pub-yellow); }
+.publication[data-publication='projects'] .publication-reading .reader-title { font-family: var(--body-family); font-weight: 700; }
+.publication[data-publication='research'] .publication-reading > .reader-sheet { border-inline: 0; border-top: 3px double var(--pub-ink); background: transparent; }
+.publication[data-publication='research'] .publication-reading .paper-prose { font-family: var(--display-family); font-size: 1rem; line-height: 1.9; }
+.publication[data-publication='about'] .publication-reading > .reader-sheet { border-color: var(--pub-rule); box-shadow: 0 5px 0 -2px var(--pub-bg), 0 6px 0 -2px var(--pub-rule); }
+.publication[data-publication='about'] .publication-reading .reader-title { font-family: var(--paper-hand); font-size: clamp(3rem, 7vw, 5.7rem); letter-spacing: -0.03em; }
+
+@media (max-width: 600px) {
+  .publication-header { flex-direction: column; align-items: flex-start; gap: 0.5rem; padding-block: 1rem; }
+  .publication-header nav { width: 100%; justify-content: space-between; gap: 0.6rem; font-size: 0.85rem; }
+  .publication-back { margin-block: 1.4rem 2rem; }
+  .publication-footer { flex-direction: column; }
+  .publication-footer-links { justify-content: flex-start; }
+  .publication-footer-links span { text-align: left; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  .publication main { view-transition-name: paper-page; }
+  .publication[data-paper-leaving] main { view-transition-name: none; }
+  .publication [data-paper-opening] { view-transition-name: paper-page; }
+  ::view-transition-group(paper-page) { animation-duration: 420ms; animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+  ::view-transition-old(paper-page), ::view-transition-new(paper-page) { height: 100%; mix-blend-mode: normal; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+  [data-publication-parallax] { translate: 0 var(--publication-image-shift, 0px); }
+}
+
+@media print {
+  .publication { background: #fff; color: #111; }
+  .publication-header, .publication-back, .publication-footer, .publication-skip, [data-postcard-toggle] { display: none !important; }
+  .publication-main, .publication-reading { width: 100%; max-width: none; padding: 0; }
+  .publication-reading > .reader-sheet { padding: 0; border: 0; box-shadow: none; }
+  [data-publication-parallax] { translate: none; }
+}

@@ -21,16 +21,15 @@ SECTIONS = (
 )
 OVERVIEW_ROUTES = ("index.html", "design-study/index.html")
 INTRO_CARD = "desk-home"
-BOARD_ROUTES = {
-    **dict.fromkeys(OVERVIEW_ROUTES),
-    **{f"{section}/index.html": section for section, _ in SECTIONS},
-}
+SECTION_ROUTES = {f"{section}/index.html": section for section, _ in SECTIONS}
 SITE = "https://tanner-k.github.io"
 BASE = "/portfolio"
 PIXEL = b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP43+AAAARBAcAM0e2RAAAAAElFTkSuQmCC")
 
 
 class BoardPage(Page):
+    """Read both movable overview cards and ordinary publication entries."""
+
     def __init__(self, html):
         self.cards = {}
         self.card = None
@@ -45,14 +44,15 @@ class BoardPage(Page):
         _, attrs = self.tags[-1]
         if tag == "a":
             self.anchor_depth += 1
-        if tag in ("header", "section"):
+        if tag in ("header", "section", "article"):
             self.container_depth += 1
-        if "data-board-card" in attrs:
+        is_board_card = "data-board-card" in attrs
+        if is_board_card or "data-publication-item" in attrs:
             card_id = attrs.get("id")
-            expected_tag = "header" if card_id == INTRO_CARD else "section"
-            assert tag == expected_tag and not self.anchor_depth, f"{card_id}: invalid card wrapper"
+            expected_tags = ("header",) if card_id == INTRO_CARD else (("section",) if is_board_card else ("section", "article"))
+            assert tag in expected_tags and not self.anchor_depth, f"{card_id}: invalid item wrapper"
             assert self.card is None and card_id and card_id not in self.cards, f"Invalid card ID: {card_id!r}"
-            self.card = {"tags": [], "text": [], "details": [], "summary": []}
+            self.card = {"tags": [], "text": [], "details": [], "summary": [], "board": is_board_card}
             self.cards[card_id] = self.card
             self.card_depth = self.container_depth
         elif self.card is not None:
@@ -73,7 +73,7 @@ class BoardPage(Page):
             self.in_summary = False
         if tag == "details":
             self.in_details = False
-        if tag in ("header", "section"):
+        if tag in ("header", "section", "article"):
             if self.card is not None and self.container_depth == self.card_depth:
                 self.card = None
             self.container_depth -= 1
@@ -86,7 +86,10 @@ class BoardPage(Page):
 
 
 def card_links(card, *, expanded=False):
-    return {attrs.get("href") for tag, attrs in card["details" if expanded else "tags"] if tag == "a"}
+    # Board disclosures keep their actions inside <details>; publication items
+    # expose the same actions directly in the ordinary reading flow.
+    source = "details" if expanded and card["board"] else "tags"
+    return {attrs.get("href") for tag, attrs in card[source] if tag == "a"}
 
 
 def card_with_link(board, path):
@@ -161,20 +164,24 @@ def write_asset(root, name):
 
 
 def check_nav(page, active=None):
-    sidebar = page.split("<aside ", 1)[1].split("</aside>", 1)[0]
-    sidebar_tags = Page(sidebar.split(">", 1)[1]).tags
+    is_desk = any(tag == "aside" and "data-paper-sidebar" in attrs for tag, attrs in Page(page).tags)
+    container_tag = "aside" if is_desk else "header"
+    container = page.split(f"<{container_tag} ", 1)[1].split(f"</{container_tag}>", 1)[0]
+    container_tags = Page(container.split(">", 1)[1]).tags
     assert any(tag == "a" and attrs.get("aria-label") == "Tanner Kunz — portfolio home" and attrs.get("href") == BASE + "/"
-               for tag, attrs in sidebar_tags), "Sidebar has no link to the homepage"
-    assert "Fieldnotes" not in sidebar, "Fieldnotes branding remains in the sidebar"
-    assert not any("data-sidebar-show" in attrs for _, attrs in sidebar_tags), "Reopen control is inside the hidden panel"
-    nav = sidebar.split("<nav ", 1)[1].split("</nav>", 1)[0]
+               for tag, attrs in container_tags), "Navigation has no link to the homepage"
+    if is_desk:
+        assert "Fieldnotes" not in container, "Fieldnotes branding remains in the sidebar"
+        assert not any("data-sidebar-show" in attrs for _, attrs in container_tags), "Reopen control is inside the hidden panel"
+    nav = container.split("<nav ", 1)[1].split("</nav>", 1)[0]
+    assert 'aria-label="Portfolio sections"' in nav.split(">", 1)[0], "Section navigation has no accessible label"
     links = re.findall(r"<a\b([^>]*)>(.*?)</a>", nav, flags=re.S)
     links = [(re.search(r'href="([^"]+)"', attrs)[1], label.split("<span", 1)[0].strip(), attrs)
              for attrs, label in links]
     assert [(href, label) for href, label, _ in links] == [(f"{BASE}/{section}", label) for section, label in SECTIONS]
     current = [href for href, _, attrs in links if 'aria-current="page"' in attrs]
     expected = [f"{BASE}/{active}"] if active else []
-    assert current == expected, f"Expected current sidebar links {expected!r}, got {current!r}"
+    assert current == expected, f"Expected current navigation links {expected!r}, got {current!r}"
 
 
 def check_paper_shell(dist):
@@ -190,17 +197,8 @@ def check_paper_shell(dist):
         mains = [attrs for tag, attrs in page.tags if tag == "main"]
         controls = [attrs for tag, attrs in page.tags if tag == "fieldset" and "data-paper-cursor" in attrs]
         canvases = [attrs for tag, attrs in page.tags if tag == "canvas" and "data-paper-cursor-canvas" in attrs]
-        assert len(body) == 1 and {"design-study", "study-grid"} <= set(body[0].get("class", "").split()), relative
-        assert len(sidebars) == len(mains) == 1, f"{relative}: expected one paper sidebar and main"
-        assert sidebars[0].get("id") == "portfolio-sidebar" and "hidden" not in sidebars[0], f"{relative}: sidebar unavailable without JavaScript"
-        for action, label in (("hide", "Hide sidebar"), ("show", "Show sidebar")):
-            buttons = [attrs for tag, attrs in page.tags if tag == "button" and f"data-sidebar-{action}" in attrs]
-            assert len(buttons) == 1, f"{relative}: missing or duplicate sidebar {action} control"
-            assert buttons[0].get("aria-label") == label and buttons[0].get("aria-controls") == "portfolio-sidebar", relative
-            assert buttons[0].get("aria-expanded") in ("true", "false"), relative
-            assert "hidden" in buttons[0], f"{relative}: nonfunctional sidebar control exposed without JavaScript"
-        assert len(controls) == len(canvases) == 1, f"{relative}: expected one cursor component"
-        assert canvases[0].get("aria-hidden") == "true", f"{relative}: decorative canvas is exposed"
+        assert len(body) == len(mains) == 1, f"{relative}: expected one body and main"
+        assert sum(tag == "h1" for tag, _ in page.tags) == 1, f"{relative}: expected one page title"
         canonical = SITE + BASE + "/" + relative.removesuffix("index.html")
         assert page.canonicals == [canonical], f"{relative}: expected canonical {canonical}"
         robots = [attrs.get("content") for tag, attrs in page.tags if tag == "meta" and attrs.get("name") == "robots"]
@@ -209,7 +207,18 @@ def check_paper_shell(dist):
 
         worlds = [attrs for _, attrs in page.tags if "data-desk-world" in attrs]
         switches = [attrs for tag, attrs in page.tags if tag == "input" and "data-desk-toggle" in attrs]
-        if relative in BOARD_ROUTES:
+        if relative in OVERVIEW_ROUTES:
+            assert {"design-study", "study-grid"} <= set(body[0].get("class", "").split()), relative
+            assert len(sidebars) == 1, f"{relative}: expected one paper sidebar"
+            assert sidebars[0].get("id") == "portfolio-sidebar" and "hidden" not in sidebars[0], f"{relative}: sidebar unavailable without JavaScript"
+            for action, label in (("hide", "Hide sidebar"), ("show", "Show sidebar")):
+                buttons = [attrs for tag, attrs in page.tags if tag == "button" and f"data-sidebar-{action}" in attrs]
+                assert len(buttons) == 1, f"{relative}: missing or duplicate sidebar {action} control"
+                assert buttons[0].get("aria-label") == label and buttons[0].get("aria-controls") == "portfolio-sidebar", relative
+                assert buttons[0].get("aria-expanded") in ("true", "false"), relative
+                assert "hidden" in buttons[0], f"{relative}: nonfunctional sidebar control exposed without JavaScript"
+            assert len(controls) == len(canvases) == 1, f"{relative}: expected one cursor component"
+            assert canvases[0].get("aria-hidden") == "true", f"{relative}: decorative canvas is exposed"
             assert mains[0].get("id") == "desk-content" and len(worlds) == 1, relative
             assert "data-paper-reader" not in mains[0], relative
             board_id = mains[0].get("data-board-id")
@@ -220,9 +229,9 @@ def check_paper_shell(dist):
                 assert any(tag == "button" and f"data-desk-zoom-{zoom_action}" in attrs
                            for tag, attrs in page.tags), f"{relative}: missing zoom {zoom_action} control"
             assert any(tag == "button" and "data-board-reset" in attrs for tag, attrs in page.tags), relative
-            assert sum(tag == "h1" for tag, _ in page.tags) == 1, f"{relative}: expected one board title"
             for card_id, card in page.cards.items():
-                heading = "h1" if relative in OVERVIEW_ROUTES and card_id == INTRO_CARD else "h2"
+                assert card["board"], f"{relative}#{card_id}: overview item is not movable"
+                heading = "h1" if card_id == INTRO_CARD else "h2"
                 headings = [tag for tag, _ in card["tags"] if tag in ("h1", "h2")]
                 assert headings == [heading], f"{relative}#{card_id}: invalid card heading"
                 move_controls = [attrs for tag, attrs in card["tags"] if tag == "button" and "data-board-move" in attrs]
@@ -230,19 +239,24 @@ def check_paper_shell(dist):
                 assert "disabled" not in move_controls[0] and move_controls[0].get("tabindex") != "-1", card_id
                 instructions = set(move_controls[0].get("aria-describedby", "").split())
                 assert instructions and instructions <= page.ids, f"{relative}#{card_id}: missing move instructions"
-                if relative in OVERVIEW_ROUTES:
-                    assert not card["details"], f"{relative}#{card_id}: overview card has an inline disclosure"
-                else:
-                    detail_tags = [tag for tag, _ in card["details"]]
-                    assert detail_tags[:2] == ["details", "summary"] and detail_tags.count("details") == 1, card_id
-                    assert "open" not in card["details"][0][1], f"{relative}#{card_id}: details are open by default"
-                    assert "See more" in "".join(card["summary"]).strip(), f"{relative}#{card_id}: missing See more control"
-                    assert "p" in detail_tags and card_links(card, expanded=True), f"{relative}#{card_id}: empty disclosure"
-                    assert card_links(card) == card_links(card, expanded=True), f"{relative}#{card_id}: detail link outside disclosure"
-            check_nav(html, BOARD_ROUTES[relative])
+                assert not card["details"], f"{relative}#{card_id}: overview card has an inline disclosure"
+            check_nav(html)
         else:
+            assert "publication" in body[0].get("class", "").split(), f"{relative}: publication styling is missing"
+            theme = body[0].get("data-publication")
+            assert theme in dict(SECTIONS), f"{relative}: missing publication theme"
+            if relative in SECTION_ROUTES:
+                assert theme == SECTION_ROUTES[relative], f"{relative}: wrong publication theme"
+                assert page.cards, f"{relative}: no publication items"
+            assert not sidebars and not controls and not canvases, f"{relative}: desk chrome remains on publication"
             assert mains[0].get("id") == "main" and "data-paper-reader" in mains[0], relative
-            assert not worlds and not switches and not page.cards, f"{relative}: reading page has a board"
+            assert not worlds and not switches, f"{relative}: reading page has a board"
+            assert not any("data-board-move" in attrs or "data-board-card" in attrs for _, attrs in page.tags), relative
+            for card_id, card in page.cards.items():
+                assert not card["board"] and not card["details"], f"{relative}#{card_id}: publication item uses board disclosure"
+                assert any(tag == "h2" for tag, _ in card["tags"]), f"{relative}#{card_id}: publication item has no heading"
+                assert any(tag == "p" for tag, _ in card["tags"]) and card_links(card), f"{relative}#{card_id}: empty publication item"
+            check_nav(html, theme)
 
     for file in (*dist.rglob("*.css"), *dist.rglob("*.html")):
         css = file.read_text(encoding="utf-8")
@@ -291,8 +305,8 @@ def check_sections(dist, granted):
     boards = {section: BoardPage(html) for section, html in listings.items()}
     for section, title in SECTIONS:
         main = listings[section].split("<main", 1)[1].split("</main>", 1)[0]
-        assert re.search(fr"<h1\b[^>]*>\s*{title}\s*</h1>", main), f"{section} board title is missing"
-        assert f'href="{BASE}/"' in main, f"{section} board has no link to the overview"
+        assert re.search(fr"<h1\b[^>]*>\s*{title}\s*</h1>", main), f"{section} publication title is missing"
+        assert f'href="{BASE}/"' in main, f"{section} publication has no link to the overview"
 
     fragments = {
         "professional": {"professional-title", "strider-heading", "client-work", "client-work-heading"},
@@ -484,4 +498,4 @@ if __name__ == "__main__":
         write_client(root, "fixture-existing-client", "granted")
         write_asset(root, "fixture-existing-client")
         check_empty_project_store(root)
-    print("Verified movable board hierarchy, paper readers, and client permission in isolated Astro builds")
+    print("Verified movable overview, scrolling publications, and client permission in isolated Astro builds")

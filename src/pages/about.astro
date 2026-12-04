@@ -1,34 +1,82 @@
 ---
-import BoardLayout from '../layouts/BoardLayout.astro';
-import BoardCard from '../components/BoardCard.astro';
+import PublicationLayout from '../layouts/PublicationLayout.astro';
 import { sitePath } from '../lib/site-path.mjs';
 ---
 
-<BoardLayout
+<PublicationLayout
   title="About"
   description="Background, how I work, and the role I'm looking for."
-  boardId="about"
-  heading="About"
   section="about"
 >
-  <BoardCard id="background" title="Background" kicker="Salt Lake City" disclosure>
-    <p>I came to AI engineering through data science. I studied economics at Brigham Young University.</p>
-    <a slot="actions" href={sitePath('/about/details#background')} class="study-link">
-      Read about my background <span aria-hidden="true">↗</span>
-    </a>
-  </BoardCard>
+  <div class="publication-section about-postcard">
+    <header class="publication-masthead postcard-masthead" data-postcard>
+      <div class="postcard-intro">
+        <h1 id="about-title">About</h1>
+        <p>I’m Tanner Kunz, a data scientist turned AI engineer in Salt Lake City.</p>
+      </div>
 
-  <BoardCard id="how-i-work" title="How I work" headingId="work-heading" kicker="Research and engineering" disclosure>
-    <p>I start with the customer’s decision, set the test before running it, and ship the smallest version I can learn from.</p>
-    <a slot="actions" href={sitePath('/about/details#work-heading')} class="study-link">
-      Read how I work <span aria-hidden="true">↗</span>
-    </a>
-  </BoardCard>
+      <div class="postcard-illustration">
+        <div class="postcard-face" data-postcard-front>
+          <svg viewBox="0 0 400 220" aria-hidden="true">
+            <rect width="400" height="220" fill="#f1d4c2" />
+            <circle cx="301" cy="70" r="30" fill="#bd6953" />
+            <path d="M0 166 65 115l44 22 77-92 47 47 28-21L400 159v61H0Z" fill="#915b64" />
+            <path d="m102 145 84-100 47 47-40-22-20 22-12-2-19 27Z" fill="#fff1e3" />
+            <path d="m0 183 72-38 46 17 49-20 47 19 50-29 136 53v35H0Z" fill="#d29b83" />
+            <path d="M0 205c69-30 126-29 198-12 73 17 137 21 202-5v32H0Z" fill="#754747" />
+          </svg>
+        </div>
+        <div id="about-postcard-back" class="postcard-face postcard-address" data-postcard-back hidden>
+          <div class="postcard-postmark" aria-hidden="true">
+            <svg viewBox="0 0 96 56" width="96" height="56" fill="none" stroke="currentColor">
+              <circle cx="26" cy="28" r="23" />
+              <circle cx="26" cy="28" r="18" stroke-dasharray="1 3" />
+              <path d="M46 17c12-12 23 12 35 0 4-4 8-4 13-2M48 27c12-12 23 12 35 0 4-4 8-4 13-2M46 37c12-12 23 12 35 0 4-4 8-4 13-2" />
+            </svg>
+          </div>
+          <p>Tanner Kunz<br />Salt Lake City, Utah</p>
+        </div>
+      </div>
 
-  <BoardCard id="role" title="What I’m looking for" headingId="role-heading" kicker="Forward-deployed and AI engineering" disclosure>
-    <p>I do my best work close to the person with the problem, while the question is still open.</p>
-    <a slot="actions" href={sitePath('/about/details#role-heading')} class="study-link">
-      Read about the role I’m looking for <span aria-hidden="true">↗</span>
-    </a>
-  </BoardCard>
-</BoardLayout>
+      <button
+        type="button"
+        class="publication-link postcard-toggle"
+        data-postcard-toggle
+        aria-expanded="false"
+        aria-controls="about-postcard-back"
+        hidden
+      >
+        Turn postcard <span aria-hidden="true">↻</span>
+      </button>
+    </header>
+
+    <div class="postcard-notes">
+      <section id="background" class="postcard-note" aria-labelledby="background-heading" data-publication-item="background" data-publication-reveal>
+        <h2 id="background-heading">Background</h2>
+        <p>I came to AI engineering through data science. I studied economics at Brigham Young University.</p>
+        <a href={sitePath('/about/details#background')} class="publication-link">
+          Read about my background <span aria-hidden="true">↗</span>
+        </a>
+      </section>
+
+      <section id="how-i-work" class="postcard-note" aria-labelledby="work-heading" data-publication-item="how-i-work" data-publication-reveal>
+        <h2 id="work-heading">How I work</h2>
+        <p>I start with the customer’s decision, set the test before running it, and ship the smallest version I can learn from.</p>
+        <a href={sitePath('/about/details#work-heading')} class="publication-link">
+          Read how I work <span aria-hidden="true">↗</span>
+        </a>
+      </section>
+
+      <section id="role" class="postcard-note postcard-role" aria-labelledby="role-heading" data-publication-item="role" data-publication-reveal>
+        <h2 id="role-heading">What I’m looking for</h2>
+        <p>I’m looking for a forward-deployed or AI engineering role. I do my best work close to the person with the problem, while the question is still open.</p>
+        <div class="publication-actions">
+          <a href={sitePath('/about/details#role-heading')} class="publication-link">
+            Read about the role I’m looking for <span aria-hidden="true">↗</span>
+          </a>
+          <a href="mailto:tanner.kunz22@gmail.com" class="publication-link">Get in touch</a>
+        </div>
+      </section>
+    </div>
+  </div>
+</PublicationLayout>

@@ -1,0 +1,41 @@
+---
+import '../styles/research-runway.css';
+interface Props {
+  stops: { id: string; label: string; chapter: string }[];
+}
+const { stops } = Astro.props;
+---
+
+<div class="research-runway" data-research-runway>
+  <nav class="research-runway-nav" data-runway-nav aria-label="Research contents">
+    <p class="research-runway-nav-title">Contents</p>
+    <ol>
+      {stops.map((stop, index) => (
+        <li data-runway-chapter={stop.chapter}>
+          <a data-runway-stop href={`#${stop.id}`}>
+            <span class="research-runway-stop-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+            <span>{stop.label}</span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </nav>
+  <div class="research-runway-controls">
+    <button class="research-runway-toggle" data-runway-toggle type="button" hidden>Flat view</button>
+  </div>
+  <div class="research-runway-viewport">
+    <div class="research-runway-scene">
+      <div class="research-runway-world">
+        <div class="research-runway-surface" aria-hidden="true">
+          {Array.from({ length: 48 }, () => <span class="research-runway-strip" data-runway-strip></span>)}
+        </div>
+        <slot />
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { initResearchRunway } from '../lib/research-runway';
+  document.querySelectorAll<HTMLElement>('[data-research-runway]').forEach(initResearchRunway);
+</script>
