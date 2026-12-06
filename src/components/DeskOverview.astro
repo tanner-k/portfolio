@@ -1,8 +1,7 @@
 ---
 import BoardLayout from '../layouts/BoardLayout.astro';
-import BoardCard from './BoardCard.astro';
-import { sectionLabels, type SiteSection } from '../lib/sections';
-import { sitePath } from '../lib/site-path.mjs';
+import SectionCover from './SectionCover.astro';
+import type { SiteSection } from '../lib/sections';
 
 interface Props {
   title: string;
@@ -31,14 +30,5 @@ const headingSuffix = Astro.props.noindex ? 'title' : 'heading';
   <a slot="actions" class="study-link" href="https://github.com/tanner-k">GitHub</a>
   <a slot="actions" class="study-link" href="https://www.linkedin.com/in/tanner-kunz">LinkedIn</a>
 
-  {sections.map(({ id, summary }) => (
-    <BoardCard id={id} title={sectionLabels[id]} headingId={`${id}-${headingSuffix}`}>
-      <p id={id === 'professional' ? 'client-work' : undefined}>
-        {id === 'professional' ? <span id="client-work-heading">{summary}</span> : summary}
-      </p>
-      <a slot="actions" class="study-link" href={sitePath(`/${id}`)} aria-label={`See more about ${sectionLabels[id]}`}>
-        See more <span aria-hidden="true">↗</span>
-      </a>
-    </BoardCard>
-  ))}
+  {sections.map(({ id, summary }) => <SectionCover {id} {summary} headingId={`${id}-${headingSuffix}`} />)}
 </BoardLayout>

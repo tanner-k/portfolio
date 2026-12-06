@@ -1,0 +1,349 @@
+---
+import ProjectDevice from './ProjectDevice.astro';
+
+interface Props {
+  app: 'onigiri' | 'floor-coach';
+  compact?: boolean;
+}
+
+const { app, compact = false } = Astro.props;
+const isOnigiri = app === 'onigiri';
+const description = isOnigiri
+  ? 'Onigiri illustration showing a light planning board with a sidebar and three task columns.'
+  : 'Floor Coach illustration showing a dark Today screen with a weekly schedule and a strength session.';
+
+const columns = [
+  { title: 'To do', cards: ['Outline the handoff', 'Gather reference files'] },
+  { title: 'In progress', cards: ['Draft the project brief', 'Review the first pass'] },
+  { title: 'Done', cards: ['Sketch the workflow', 'Set up the workspace'] },
+];
+const days = [
+  ['M', 'complete'], ['T', 'rest'], ['W', 'today'], ['T', 'rest'],
+  ['F', 'planned'], ['S', 'rest'], ['S', 'rest'],
+];
+---
+
+<figure class:list={['placeholder', app, { compact }]}>
+  <div class="art" role="img" aria-label={description}>
+    {isOnigiri ? (
+      <div class="board" aria-hidden="true">
+        <header class="window-bar">
+          <span class="window-dots"></span>
+          <strong>Onigiri</strong>
+        </header>
+        <div class="workspace">
+          <aside class="sidebar">
+            <strong>Workspace</strong>
+            <span class="selected">Projects</span>
+            <span>Inbox</span>
+          </aside>
+          <div class="work-area">
+            <h3>Studio planning</h3>
+            <div class="views">
+              <span>Summary</span>
+              <span>Table</span>
+              <strong>Board</strong>
+              <span>Hierarchy</span>
+              <span>Notes</span>
+            </div>
+            <div class="columns">
+              {columns.map(({ title, cards }) => (
+                <div class="column">
+                  <strong>{title}</strong>
+                  {cards.map((card) => <span class="card">{card}</span>)}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    ) : (
+      <ProjectDevice device="phone" eager={compact}>
+        <div class="phone" aria-hidden="true">
+          <div class="phone-status"><span>9:41</span><span class="phone-signal">▮▮▮ <i></i></span></div>
+          <span class="phone-name">Floor Coach</span>
+          <h3>Today</h3>
+          <div class="week">
+            {days.map(([day, status]) => (
+              <span class={status}>{day}<i></i></span>
+            ))}
+          </div>
+          <div class="session">
+            <span>Scheduled session</span>
+            <strong>Full-body<br />strength</strong>
+            <span class="session-time">45 min <small>sample</small></span>
+          </div>
+          <div class="phone-nav">
+            <strong>Today</strong>
+            <span>Week</span>
+            <span>Progress</span>
+            <span>Food</span>
+            <span>More</span>
+          </div>
+        </div>
+      </ProjectDevice>
+    )}
+  </div>
+  <figcaption>Interface placeholder</figcaption>
+</figure>
+
+<style>
+  .placeholder {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    font-family: inherit;
+  }
+
+  .art {
+    container-type: inline-size;
+  }
+
+  figcaption {
+    margin-top: 0.55rem;
+    color: #55524d;
+    font-size: 0.75rem;
+    line-height: 1.4;
+    text-align: center;
+  }
+
+  .board {
+    display: flex;
+    flex-direction: column;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border: 1px solid #e1d9ce;
+    border-radius: clamp(6px, 1.8cqw, 15px);
+    background: #fbf8f2;
+    color: #372e28;
+    box-shadow: 0 8px 22px #40322119;
+    font-size: clamp(7px, 2.3cqw, 14px);
+    line-height: 1.3;
+  }
+
+  .window-bar {
+    display: flex;
+    align-items: center;
+    gap: 2.6cqw;
+    padding: 2.1cqw 3cqw;
+    border-bottom: 1px solid #e9e0d5;
+    background: #fffdf9;
+  }
+
+  .window-dots {
+    width: 1.05cqw;
+    height: 1.05cqw;
+    margin-right: 3.5cqw;
+    border-radius: 50%;
+    background: #d5bca9;
+    box-shadow: 1.65cqw 0 #e7d6c7, 3.3cqw 0 #e7d6c7;
+  }
+
+  .workspace {
+    display: grid;
+    flex: 1;
+    grid-template-columns: 23% minmax(0, 1fr);
+  }
+
+  .sidebar,
+  .work-area {
+    padding: 3cqw;
+  }
+
+  .sidebar {
+    display: grid;
+    align-content: start;
+    gap: 0.65em;
+    border-right: 1px solid #e9e0d5;
+    background: #f3ece3;
+    color: #6a5546;
+  }
+
+  .sidebar .selected {
+    padding: 0.3em 0.5em;
+    border-radius: 0.35em;
+    background: #f7dac3;
+    color: #823616;
+  }
+
+  h3 {
+    margin: 0;
+    color: inherit;
+    font-size: 1.75em;
+    font-weight: 700;
+    line-height: 1.05;
+  }
+
+  .views {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3em 1.1em;
+    margin-block: 1.2em;
+    border-bottom: 1px solid #e9e0d5;
+    color: #6a5546;
+    font-size: 0.85em;
+  }
+
+  .views > * {
+    padding-bottom: 0.45em;
+  }
+
+  .views strong {
+    border-bottom: 2px solid #bb592b;
+    color: #823616;
+  }
+
+  .columns {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25cqw;
+  }
+
+  .column {
+    display: grid;
+    align-content: start;
+    gap: 0.5em;
+    min-width: 0;
+    min-height: 24cqw;
+    padding: 0.6em;
+    border-radius: 0.5em;
+    background: #f2ece3;
+    font-size: 0.88em;
+  }
+
+  .column > strong::before {
+    display: inline-block;
+    width: 0.55em;
+    height: 0.55em;
+    margin-right: 0.35em;
+    border-radius: 50%;
+    background: #927a66;
+    content: '';
+  }
+
+  .column:nth-child(2) > strong::before { background: #bb592b; }
+  .column:nth-child(3) > strong::before { background: #6c8662; }
+
+  .card {
+    padding: 0.6em;
+    border: 1px solid #e9e0d5;
+    border-radius: 0.4em;
+    background: #fffdf9;
+  }
+
+  .phone {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.8em;
+    height: 100%;
+    overflow: hidden;
+    padding: 5cqw 6cqw 9cqw;
+    background: #171a17;
+    color: #f1f5ed;
+    font-size: clamp(7px, 5cqw, 16px);
+    line-height: 1.2;
+  }
+
+  .phone-status { display: flex; align-items: center; justify-content: space-between; margin: 0 2cqw 4cqw; font-size: 3.8cqw; font-weight: 600; line-height: 1; }
+  .phone-signal { display: flex; align-items: center; gap: 1.5cqw; font-size: 3cqw; }
+  .phone-signal i { width: 6cqw; height: 3cqw; border: 1px solid #b5beb2; border-radius: 0.7cqw; background: #b5beb2; }
+  .phone::after { content: ''; position: absolute; bottom: 3cqw; left: 33%; width: 34%; height: 1.25cqw; border-radius: 1cqw; background: #e2e7de; }
+
+  .phone-name {
+    color: #a7b0a4;
+    font-size: 0.8em;
+    font-weight: 600;
+  }
+
+  .week {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 1cqw;
+    padding: 0.6em 0.35em;
+    border: 1px solid #363e34;
+    border-radius: 0.6em;
+    background: #20251f;
+    text-align: center;
+  }
+
+  .week span {
+    display: grid;
+    justify-items: center;
+    gap: 0.42em;
+    color: #b5beb2;
+    font-size: 0.72em;
+  }
+
+  .week i {
+    width: 0.5em;
+    height: 0.5em;
+    border-radius: 50%;
+    background: #687467;
+  }
+
+  .week .complete i { background: #8fa17e; }
+  .week .today { color: #d0fa87; }
+  .week .today i { background: #d0fa87; }
+  .week .planned i { background: transparent; border: 1px solid #b0c496; }
+
+  .session {
+    display: grid;
+    align-content: center;
+    gap: 0.7em;
+    min-height: 42cqw;
+    padding: 0.8em;
+    border: 1px solid #3d4e35;
+    border-radius: 0.75em;
+    background: linear-gradient(145deg, #354929, #202b20 85%);
+    color: #cae2bc;
+    font-size: 0.8em;
+  }
+
+  .session strong {
+    color: #edf8e5;
+    font-size: 1.78em;
+    line-height: 1.05;
+  }
+
+  .session-time { color: #d0fa87; }
+  .session-time small { margin-left: 0.2em; }
+
+  .phone-nav {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.3em;
+    margin-top: auto;
+    padding-top: 0.65em;
+    border-top: 1px solid #363e34;
+    color: #b5beb2;
+    font-size: 0.63em;
+  }
+
+  .phone-nav strong { color: #d0fa87; }
+
+  .compact .column .card + .card,
+  .compact .session-time {
+    display: none;
+  }
+
+  @container (max-width: 260px) {
+    .card {
+      overflow-wrap: anywhere;
+    }
+
+    .column .card + .card {
+      display: none;
+    }
+  }
+
+  @container (max-width: 120px) {
+    .phone {
+      gap: 0.55em;
+    }
+
+    .session-time {
+      display: none;
+    }
+  }
+</style>

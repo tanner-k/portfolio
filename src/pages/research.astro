@@ -1,8 +1,11 @@
 ---
 import { getCollection } from 'astro:content';
-import BoardLayout from '../layouts/BoardLayout.astro';
-import BoardCard from '../components/BoardCard.astro';
-import ProjectCard from '../components/ProjectCard.astro';
+import PublicationLayout from '../layouts/PublicationLayout.astro';
+import PublicationProject from '../components/PublicationProject.astro';
+import ResearchCompanion from '../components/ResearchCompanion.astro';
+import ResearchRunway from '../components/ResearchRunway.astro';
+import ResearchFooter from '../components/ResearchFooter.astro';
+import ResearchSpace from '../components/ResearchSpace.astro';
 import { getPublishedProjects, projectSections } from '../lib/projects';
 import { sitePath } from '../lib/site-path.mjs';
 
@@ -11,40 +14,194 @@ const [projects, posts] = await Promise.all([
   getCollection('posts', ({ data }) => !data.draft),
 ]);
 const studies = projects.filter(({ data }) => projectSections[data.kind] === 'research');
+const deere = studies.find(({ id }) => id === 'deere-farm-roi-copilot');
+const otherStudies = studies.filter(({ id }) => id !== deere?.id);
 const paper = posts.find(({ id }) => id === 'new-ai-businesses');
+const paperFigure = sitePath('/papers/new-ai-businesses/main_sensitivity.png');
+const filingsFigure = sitePath('/papers/new-ai-businesses/ai_reason_share.png');
+const deereFigure = sitePath('/images/projects/deere-farm-roi-copilot/landscape-quadrants.png');
 const otherPosts = posts.filter(({ id }) => id !== paper?.id)
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 const formatDate = (date: Date, day?: 'numeric') =>
   date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day, timeZone: 'UTC' });
+const stops = [
+  { id: 'research-title', label: 'Overview', chapter: 'overview' },
+  ...(paper ? [
+    { id: 'layoffs-study', label: 'AI & new businesses', chapter: 'layoffs' },
+    { id: 'model-sensitivity', label: 'The evidence', chapter: 'layoffs' },
+    { id: 'ai-filings', label: 'AI in company filings', chapter: 'layoffs' },
+  ] : []),
+  ...(deere ? [{ id: 'deere-study-title', label: 'Deere study', chapter: 'deere' }] : []),
+  ...otherStudies.map(({ id, data }) => ({ id: `study-${id}`, label: data.title, chapter: id })),
+  ...(otherPosts.length ? [{ id: 'writing-heading', label: 'Writing', chapter: 'writing' }] : []),
+];
 ---
 
-<BoardLayout
+<PublicationLayout
   title="Research"
   description="Research, independent case studies, and writing on AI, work, and business formation."
-  boardId="research"
-  heading="Research"
-  summary="Questions I’m exploring about how AI changes work, who gets to build, and what helps people turn an idea into a business."
   section="research"
 >
-  {paper && (
-    <BoardCard id={`writing-${paper.id}`} title={paper.data.title} headingId="layoffs-study" kicker={`Working paper · ${formatDate(paper.data.date)}`} disclosure>
-      <p>Do laid-off workers start more businesses when AI makes building cheaper? Across 34 states, layoffs were followed by no detectable increase in business applications after January 2026, and the estimates were too imprecise to rule out a modest effect.</p>
-      <a slot="actions" href={sitePath(`/writing/${paper.id}`)} class="study-link">Read the paper <span aria-hidden="true">↗</span></a>
-      <a slot="actions" href={sitePath('/papers/new-ai-businesses/new-ai-businesses.pdf')} class="study-link">PDF</a>
-      <a slot="actions" href="https://github.com/tanner-k/new-ai-businesses-research" class="study-link">Code and data</a>
-    </BoardCard>
-  )}
+  <ResearchSpace slot="background" />
+  <ResearchRunway stops={stops}>
+  <div class="publication-section research-dashboard">
+    <header class="publication-masthead research-masthead" data-runway-panel data-runway-chapter="overview">
+      <div class="research-masthead-copy">
+        <p class="research-kicker"><span class="research-pixel" aria-hidden="true"></span> Field notes / models / evidence</p>
+        <h1 id="research-title">Research</h1>
+        <p class="research-intro">How AI changes work. Who gets to build.<br />What the evidence actually says.</p>
+      </div>
+      <nav class="research-index" aria-label="Research index">
+        <span class="research-label">On this page</span>
+        {paper && <a href={`#writing-${paper.id}`}><span>01</span> AI &amp; new businesses <span aria-hidden="true">↘</span></a>}
+        {studies.length > 0 && <a href="#studies-heading"><span>02</span> Independent studies <span aria-hidden="true">↘</span></a>}
+        {otherPosts.length > 0 && <a href="#writing-heading"><span>03</span> Writing <span aria-hidden="true">↘</span></a>}
+      </nav>
+    </header>
 
-  {studies.map((project, index) => (
-    <ProjectCard project={project} headingId={index === 0 ? 'studies-heading' : undefined} />
-  ))}
+    {paper && (
+      <article
+        id={`writing-${paper.id}`}
+        class="research-investigation"
+        aria-labelledby="layoffs-study"
+        data-publication-item={`writing-${paper.id}`}
+        data-runway-chapter="layoffs"
+      >
+        <div class="research-section-bar" data-runway-panel>
+          <span class="research-label"><span class="research-number">01</span> Featured investigation</span>
+          <span class="research-label">Working paper / <time datetime={paper.data.date.toISOString()}>{formatDate(paper.data.date)}</time></span>
+        </div>
 
-  {otherPosts.map(({ id, data }, index) => (
-    <BoardCard id={`writing-${id}`} title={data.title} headingId={index === 0 ? 'writing-heading' : undefined} kicker={`Writing · ${formatDate(data.date, 'numeric')}`} disclosure>
-      <p>{data.description}</p>
-      <a slot="actions" href={sitePath(`/writing/${id}`)} class="study-link" aria-label={`Read ${data.title}`}>
-        Read article <span aria-hidden="true">↗</span>
-      </a>
-    </BoardCard>
-  ))}
-</BoardLayout>
+        <div class="research-study-intro" data-runway-panel>
+          <div>
+            <h2 id="layoffs-study">{paper.data.title}</h2>
+            <p class="research-finding">No detectable increase in business applications after layoffs.</p>
+            <p class="research-qualification">After accounting for each state’s overall shift, the estimates are near zero—and still allow a modest positive effect.</p>
+          </div>
+          <dl class="research-metrics" aria-label="Main study sample">
+            <div><dt>States with consistent WARN coverage</dt><dd>34<span>states</span></dd></div>
+            <div><dt>January 2023–September 2026</dt><dd>1,506<span>state-months</span></dd></div>
+          </dl>
+        </div>
+
+        <figure id="model-sensitivity" class="research-figure research-main-figure" data-runway-panel>
+          <span class="research-frame-depth" aria-hidden="true" data-publication-parallax></span>
+          <div class="research-figure-bar"><span>FIG. 04 / Model sensitivity</span><span>95% confidence intervals</span></div>
+          <a class="research-plot" href={paperFigure} aria-label="Open Figure 4 at full size">
+            <img
+              src={paperFigure}
+              alt="Estimated AI-era change in the layoff–applications link. Blue pre-registered estimates are negative; orange estimates with state-by-era effects are near zero. Bands show 95% confidence intervals."
+              width="1386"
+              height="659"
+              decoding="async"
+            />
+          </a>
+          <figcaption>The result changes with the comparison. Blue: pre-registered model. Orange: state-by-era effects, added post hoc. <a href={paperFigure}>View full-size figure ↗</a></figcaption>
+        </figure>
+
+        <div class="research-method-note" data-runway-panel>
+          <span class="research-label">Reading the result</span>
+          <p>The pre-registered model finds a negative relationship. Giving each state its own AI-era average removes it. Neither comparison shows layoffs turning into new applications at a higher rate; state totals cannot follow individual workers.</p>
+        </div>
+
+        <div class="publication-actions research-paper-actions" data-runway-panel>
+          <a href={sitePath(`/writing/${paper.id}`)} class="publication-link research-primary-link">Read the paper <span aria-hidden="true">↗</span></a>
+          <a href={sitePath('/papers/new-ai-businesses/new-ai-businesses.pdf')} class="publication-link">Download PDF <span aria-hidden="true">↓</span></a>
+          <a href="https://github.com/tanner-k/new-ai-businesses-research" class="publication-link">Code &amp; data <span aria-hidden="true">↗</span></a>
+        </div>
+
+        <div id="ai-filings" class="research-context" data-runway-panel>
+          <div class="research-context-copy">
+            <p class="research-label">A separate descriptive finding</p>
+            <h3>More companies cite AI when they cut.</h3>
+            <p class="research-context-value">17.0<span>%</span></p>
+            <p><strong>26 of 153</strong> SEC restructuring filings cited AI in January–September 2026, using audited labels.</p>
+            <p class="research-small">These are company-stated reasons, not a causal estimate of jobs replaced by AI.</p>
+          </div>
+        </div>
+        <figure id="ai-filings-chart" class="research-figure research-context-figure" data-runway-panel>
+          <div class="research-figure-bar"><span>FIG. 03 / Reasons for restructuring</span></div>
+          <a class="research-plot" href={filingsFigure} aria-label="Open Figure 3 at full size">
+            <img src={filingsFigure} alt="Annual share of SEC restructuring filings citing AI, rising from under 1% in 2019–2023 to 17.0% in January–September 2026; labels show AI-cited and total filing counts." width="926" height="582" loading="lazy" decoding="async" />
+          </a>
+          <figcaption>SEC Item 2.05 filings. Labels show AI-cited / all filings. <a href={filingsFigure}>View full-size figure ↗</a></figcaption>
+        </figure>
+      </article>
+    )}
+
+    {studies.length > 0 && (
+      <section class="research-studies" aria-labelledby="studies-heading" data-runway-chapter="deere">
+        <div class="research-section-bar" data-runway-panel>
+          <h2 id="studies-heading" class="research-label"><span class="research-number">02</span> Independent studies</h2>
+          <span class="research-label">Applied questions / public data</span>
+        </div>
+        {deere && (
+          <article
+            id={`project-${deere.id}`}
+            class="research-case-study"
+            aria-labelledby="deere-study-title"
+            data-publication-item={`project-${deere.id}`}
+            data-runway-chapter="deere"
+          >
+            <div class="research-case-intro" data-runway-panel>
+              <div>
+                <p class="publication-eyebrow">Independent case study · {deere.data.year}</p>
+                <h2 id="deere-study-title">Who should own the machine?</h2>
+                <p class="research-case-name">{deere.data.title}</p>
+                <p>For a typical 2,400-acre Iowa farm, the sprayer model’s answer was: hire it. That reframed the question around the farm and the custom operator.</p>
+              </div>
+              <dl class="research-comparison" aria-label="Sprayer ownership comparison">
+                <div><dt>Example farm’s annual sprayed acres</dt><dd>4,800</dd></div>
+                <div><dt>Modeled ownership break-even, acres/year</dt><dd>~9,073</dd></div>
+              </dl>
+            </div>
+            <figure class="research-figure research-deere-figure" data-runway-panel>
+              <span class="research-frame-depth" aria-hidden="true" data-publication-parallax></span>
+              <div class="research-figure-bar"><span>EXHIBIT / The equipment landscape</span><span>500 · 2,400 · 10,000 acres</span></div>
+              <a class="research-plot" href={deereFigure} aria-label="View the machine landscape exhibit at full size">
+                <img src={deereFigure} alt="Ten field operations at three Iowa farm sizes, compared by annual machine hours and agronomic window. The self-propelled sprayer stays in the low-use, narrow-window corner." width="2400" height="880" loading="lazy" decoding="async" />
+              </a>
+              <figcaption>Annual machine use versus the time available to do the job. Bubble size shows Iowa providers reporting a custom rate. <a href={deereFigure}>View full-size figure ↗</a></figcaption>
+            </figure>
+            <div class="research-case-conclusion" data-runway-panel>
+              <p><strong>The sprayer case holds; the broader rule is not proven.</strong> The comparison is modeled under the study’s Iowa corn/soy assumptions. Independent work, not affiliated with or endorsed by Deere &amp; Company.</p>
+              <div>
+                <p class="publication-status">{deere.data.status}</p>
+                <a href={sitePath(`/work/${deere.id}`)} class="publication-link" aria-label={`Read the full write-up about ${deere.data.title}`}>Read the case study <span aria-hidden="true">↗</span></a>
+              </div>
+            </div>
+          </article>
+        )}
+        {otherStudies.map((project) => <div id={`study-${project.id}`} data-runway-panel data-runway-chapter={project.id}><PublicationProject project={project} /></div>)}
+      </section>
+    )}
+
+    {otherPosts.length > 0 && (
+      <section class="research-writing" aria-labelledby="writing-heading" data-runway-chapter="writing">
+        <div class="research-section-bar" data-runway-panel>
+          <h2 id="writing-heading" class="research-label"><span class="research-number">03</span> Writing</h2>
+          <span class="research-label">Notes from the work</span>
+        </div>
+        {otherPosts.map(({ id, data }) => (
+          <article
+            id={`writing-${id}`}
+            class="research-note"
+            aria-labelledby={`writing-${id}-heading`}
+            data-publication-item={`writing-${id}`}
+            data-runway-panel
+          >
+            <time class="research-label" datetime={data.date.toISOString()}>{formatDate(data.date, 'numeric')}</time>
+            <div>
+              <h2 id={`writing-${id}-heading`}>{data.title}</h2>
+              <p>{data.description}</p>
+              <a href={sitePath(`/writing/${id}`)} class="publication-link" aria-label={`Read ${data.title}`}>Read article <span aria-hidden="true">↗</span></a>
+            </div>
+          </article>
+        ))}
+      </section>
+    )}
+  </div>
+  </ResearchRunway>
+  <ResearchCompanion />
+  <ResearchFooter slot="footer" />
+</PublicationLayout>

@@ -1,26 +1,75 @@
 ---
-import BoardLayout from '../layouts/BoardLayout.astro';
-import BoardCard from '../components/BoardCard.astro';
-import ClientWork from '../components/ClientWork.astro';
+import PublicationLayout from '../layouts/PublicationLayout.astro';
+import PublicationProject from '../components/PublicationProject.astro';
 import { getPublishedProjects } from '../lib/projects';
 import { sitePath } from '../lib/site-path.mjs';
 
-const projects = await getPublishedProjects();
+const clients = (await getPublishedProjects()).filter(({ data }) => data.kind === 'client');
 ---
 
-<BoardLayout
+<PublicationLayout
   title="Professional"
   description="My data science and AI engineering work at Strider Technologies and with clients."
-  boardId="professional"
-  heading="Professional"
   section="professional"
 >
-  <BoardCard id="strider" title="Strider Technologies" headingId="strider-heading" kicker="2022–2026" disclosure>
-    <p>My record-matching work raised recall from 71% to 83%. A model I built to match people to technical expertise reached 97.5% recall in the top 20.</p>
-    <a slot="actions" href={sitePath('/professional/strider')} class="study-link">
-      Read about my Strider work <span aria-hidden="true">↗</span>
-    </a>
-  </BoardCard>
+  <div class="publication-section professional-folio">
+    <header class="publication-masthead folio-masthead">
+      <h1 id="professional-title">Professional</h1>
+      <p>Data science and AI engineering at Strider Technologies and with clients.</p>
+    </header>
 
-  <ClientWork projects={projects} />
-</BoardLayout>
+    <article
+      id="strider"
+      class="folio-experience"
+      aria-labelledby="strider-heading"
+      data-publication-item="strider"
+      data-publication-reveal
+    >
+      <div class="folio-experience-copy">
+        <p class="publication-eyebrow">2022–2026</p>
+        <h2 id="strider-heading">Strider Technologies</h2>
+        <p>
+          From 2022 to early 2026, I worked as a data scientist and AI engineer at Strider Technologies.
+          I built pipelines that matched hundreds of millions of company records across business
+          registries, trade data and multilingual sources. Sending uncertain matches to a language
+          model for review improved both recall and precision.
+        </p>
+        <p>I also built the bias tests an AI resume-screening model had to pass before wider use.</p>
+        <a href={sitePath('/professional/strider')} class="publication-link">
+          Read about my Strider work <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+
+      <dl class="folio-metrics">
+        <div>
+          <dt>Record-matching recall</dt>
+          <dd>71% <span>→</span> 83%</dd>
+        </div>
+        <div>
+          <dt>Record-matching precision</dt>
+          <dd>86% <span>→</span> 90%</dd>
+        </div>
+        <div>
+          <dt>Technical expertise retrieval recall in the top 20 results</dt>
+          <dd>97.5%</dd>
+        </div>
+      </dl>
+    </article>
+
+    <section
+      id="client-work"
+      class="folio-client-intro"
+      aria-labelledby="client-work-heading"
+      data-publication-item="client-work"
+      data-publication-reveal
+    >
+      <h2 id="client-work-heading">Client work</h2>
+      <div>
+        <p>I help teams turn data and AI ideas into useful systems, from clarifying the problem to evaluating the result.</p>
+        <a href="mailto:tanner.kunz22@gmail.com" class="publication-link">Tell me about your workflow</a>
+      </div>
+    </section>
+
+    {clients.map((project) => <PublicationProject project={project} />)}
+  </div>
+</PublicationLayout>

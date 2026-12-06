@@ -5,12 +5,14 @@
   const nativeTransitions = 'onpageswap' in window && 'onpagereveal' in window && 'CSSViewTransitionRule' in window;
   const storageKey = 'portfolio-paper-entry';
   let openingCard: HTMLElement | undefined;
+  let openingDestination: string | undefined;
   let exitAnimation: Animation | undefined;
   let resetTimer: ReturnType<typeof setTimeout> | undefined;
 
   const reset = () => {
     openingCard?.removeAttribute('data-paper-opening');
     openingCard = undefined;
+    openingDestination = undefined;
     delete document.body.dataset.paperLeaving;
     exitAnimation?.cancel();
     exitAnimation = undefined;
@@ -23,8 +25,16 @@
   });
   if (!nativeTransitions) window.addEventListener('pagehide', reset);
   window.addEventListener('pageswap', (event) => {
-    const transition = (event as Event & { viewTransition?: ViewTransition }).viewTransition;
-    if (transition) void transition.finished.then(reset, reset);
+    const { viewTransition, activation } = event as PageSwapEvent;
+    if (!viewTransition) return;
+    const destination = activation?.entry.url;
+    if (!openingDestination || (destination && !isSamePaperDestination(openingDestination, destination))) {
+      // Only a card opening has a source snapshot meant to replace the destination page.
+      viewTransition.skipTransition();
+      reset();
+      return;
+    }
+    void viewTransition.finished.then(reset, reset);
   });
 
   document.addEventListener('click', (event) => {
@@ -39,6 +49,7 @@
       // No click interception, fetching, DOM swapping or history management.
       document.body.dataset.paperLeaving = '';
       card.dataset.paperOpening = '';
+      openingDestination = link.href;
       resetTimer = setTimeout(reset, 5000);
       return;
     }
@@ -72,7 +83,9 @@
     if (!nativeTransitions && !reducedMotion.matches && main?.animate && navigation?.type === 'navigate' &&
         entry?.href && isSamePaperDestination(entry.href, location.href) && Date.now() - entry.at < 5000) {
       main.animate(
-        [{ transform: 'scale(0.96)', opacity: 0.4 }, { transform: 'scale(1)', opacity: 1 }],
+        document.querySelector('[data-runway-panel]')
+          ? [{ opacity: 0.4 }, { opacity: 1 }]
+          : [{ transform: 'scale(0.96)', opacity: 0.4 }, { transform: 'scale(1)', opacity: 1 }],
         { duration: 260, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' },
       );
     }

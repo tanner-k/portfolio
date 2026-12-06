@@ -1,0 +1,44 @@
+:is([data-publication], [data-cover]) {
+  --pub-paper: #fffefb;
+}
+
+:is([data-publication='professional'], [data-cover='professional']) {
+  --pub-bg: #eef1ed;
+  --pub-ink: #14352b;
+  --pub-muted: #53675e;
+  --pub-accent: #225d47;
+  --pub-wash: #dde7dc;
+  --pub-rule: #aebfb2;
+}
+
+:is([data-publication='projects'], [data-cover='projects']) {
+  --pub-bg: #eee8f5;
+  --pub-ink: #282036;
+  --pub-muted: #655a71;
+  --pub-accent: #694493;
+  --pub-wash: #e3d8ee;
+  --pub-rule: #c5b4d6;
+  --pub-yellow: #efd47e;
+}
+
+:is([data-publication='research'], [data-cover='research']) {
+  --pub-bg: #18120f;
+  --pub-paper: #201a17;
+  --pub-ink: #f8ece5;
+  --pub-muted: #b9afa9;
+  --pub-accent: #d6936a;
+  --pub-copper: #c06e35;
+  --pub-wash: #2d211b;
+  --pub-rule: #6b6563;
+  --display-family: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --body-family: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+}
+
+:is([data-publication='about'], [data-cover='about']) {
+  --pub-bg: #f4e5dc;
+  --pub-ink: #593d39;
+  --pub-muted: #7e6159;
+  --pub-accent: #985343;
+  --pub-wash: #edd4c6;
+  --pub-rule: #cfad9f;
+}

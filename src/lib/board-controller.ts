@@ -65,7 +65,8 @@ export function setupBoard() {
   if (!viewport || !stage || !world || !header || !setting || !toggle || !hint || !zoomControls ||
       !zoomOut || !zoomIn || !zoomReset || !zoomValue || !zoomFit || !resetLayout || !status) return;
 
-  const desktop = matchMedia('(min-width: 55rem) and (hover: hover) and (pointer: fine)');
+  // Narrow desktop previews still need the desk controls; touch layouts keep normal scrolling.
+  const desktop = matchMedia('(min-width: 35rem) and (hover: hover) and (pointer: fine)');
   const cards = [...world.querySelectorAll<HTMLElement>(':scope > [data-board-card]')].flatMap((element): Card[] => {
     const move = element.querySelector<HTMLButtonElement>('[data-board-move]');
     return move ? [{ element, move, position: { x: 0, y: 0 }, width: 0, height: 0 }] : [];

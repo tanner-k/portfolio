@@ -1,18 +1,112 @@
 ---
+import PublicationLayout from '../layouts/PublicationLayout.astro';
+import PublicationProject from '../components/PublicationProject.astro';
+import ProjectIcon from '../components/ProjectIcon.astro';
+import ProjectPlaceholder from '../components/ProjectPlaceholder.astro';
+import ProjectScreen from '../components/ProjectScreen.astro';
 import { getPublishedProjects, projectSections } from '../lib/projects';
-import BoardLayout from '../layouts/BoardLayout.astro';
-import ProjectCard from '../components/ProjectCard.astro';
+import { sitePath } from '../lib/site-path.mjs';
+import '../styles/projects-showcase.css';
 
 const products = (await getPublishedProjects()).filter(({ data }) => projectSections[data.kind] === 'projects');
+const stories = products.find(({ id }) => id === 'stories-restored');
+const foods = products.find(({ id }) => id === 'all-around-foods');
+const others = products.filter(({ id }) => !['stories-restored', 'all-around-foods'].includes(id));
+const apps = [
+  ...(stories ? [{ id: stories.id, title: stories.data.title, category: 'Photo restoration' }] : []),
+  ...(foods ? [{ id: foods.id, title: foods.data.title, category: 'Cooking & planning' }] : []),
+  { id: 'onigiri', title: 'Onigiri', category: 'Work & ideas' },
+  { id: 'floor-coach', title: 'Floor Coach', category: 'Movement & routines' },
+];
 ---
 
-<BoardLayout
-  title="Projects"
-  description="Personal products I build and use."
-  boardId="projects"
-  heading="Projects"
-  summary="Personal products I’ve built, the decisions behind them, and what I learned shipping them."
-  section="projects"
->
-  {products.map((project) => <ProjectCard project={project} />)}
-</BoardLayout>
+<PublicationLayout title="Projects" description="Personal apps for restoring memories, cooking dinner, organizing work, and making time to move." section="projects" variant="projects-showcase">
+  <div class="showcase">
+    <header class="showcase-intro">
+      <p class="showcase-eyebrow">Designed, built, and used by me.</p>
+      <h1 id="projects-title">Projects</h1>
+      <p class="showcase-lede">A collection of apps for work, life,<br class="showcase-desktop-break" /> and the things in between.</p>
+    </header>
+
+    <div class="showcase-stage" data-publication-parallax aria-label="A first look at the apps">
+      {stories && <div class="showcase-glimpse glimpse-stories">
+        <span class="glimpse-icon"><ProjectIcon app="stories-restored" /></span>
+        <ProjectScreen src="/images/projects/stories-restored/homepage.jpg" alt="Stories Restored photo restoration website." width={1440} height={1000} eager />
+      </div>}
+      <div class="showcase-glimpse glimpse-onigiri"><span class="glimpse-icon"><ProjectIcon app="onigiri" /></span><ProjectPlaceholder app="onigiri" compact /></div>
+      {stories && <div class="showcase-glimpse glimpse-album">
+        <ProjectScreen src="/images/projects/stories-restored/album-pages.jpg" alt="An album page and its individually restored photographs in Stories Restored." width={1440} height={1000} eager />
+      </div>}
+      {foods && <div class="showcase-glimpse glimpse-foods">
+        <span class="glimpse-icon"><ProjectIcon app="all-around-foods" /></span>
+        <ProjectScreen src="/images/projects/all-around-foods/planner.jpg" alt="The All Around Foods weekly meal planner." width={1664} height={835} device="laptop" eager />
+      </div>}
+      <div class="showcase-glimpse glimpse-coach"><span class="glimpse-icon"><ProjectIcon app="floor-coach" /></span><ProjectPlaceholder app="floor-coach" compact /></div>
+    </div>
+    <p class="showcase-preview-caption">Real app screens, with interface placeholders for Onigiri and Floor Coach.</p>
+
+    <nav class="showcase-apps" aria-label="Explore the projects">
+      {apps.map(({ id, title, category }) => <a href={`#project-${id}`}>
+        <ProjectIcon app={id} />
+        <span><strong>{title}</strong><small>{category}</small></span>
+      </a>)}
+    </nav>
+
+    {stories && <section class="showcase-project stories-project" id="project-stories-restored" aria-labelledby="project-stories-restored-heading" data-publication-item>
+      <header class="showcase-project-heading" data-publication-reveal>
+        <div class="showcase-product-name"><ProjectIcon app="stories-restored" /><div><p class="showcase-eyebrow">Product · {stories.data.year}</p><h2 id="project-stories-restored-heading">{stories.data.title}</h2></div></div>
+        <p class="showcase-project-pitch">Old photographs.<br /><span>A new lease on life.</span></p>
+        <p class="showcase-project-description">{stories.data.tagline}</p>
+        <div class="showcase-actions">
+          <a class="showcase-button" href={sitePath(`/work/${stories.id}`)}>The story behind it</a>
+          {stories.data.liveUrl && <a href={stories.data.liveUrl}>Visit Stories Restored</a>}
+        </div>
+      </header>
+      <div class="showcase-product-stage stories-stage" data-publication-reveal>
+        <a class="showcase-image-link" href={sitePath('/images/projects/stories-restored/homepage.jpg')} aria-label="View the Stories Restored website screenshot at full size">
+          <ProjectScreen src="/images/projects/stories-restored/homepage.jpg" alt="Stories Restored homepage with restoration examples and paths for loose photos and album pages." width={1440} height={1000} device="laptop" />
+        </a>
+        <span class="showcase-stage-label">A little care for the photos you keep.</span>
+      </div>
+      <div class="showcase-feature" data-publication-reveal>
+        <div class="showcase-feature-copy"><p class="showcase-eyebrow">From the album to your inbox</p><h3>One page in.<br />Every memory out.</h3><p>A whole album scan becomes separate, restored photographs. Choose a restoration level, upload your photos, and receive the results by email.</p></div>
+        <figure><a class="showcase-image-link" href={sitePath('/images/projects/stories-restored/album-pages.jpg')} aria-label="View the album restoration example at full size"><ProjectScreen src="/images/projects/stories-restored/album-pages.jpg" alt="Six original black-and-white snapshots on an album page beside the six separate restored color photographs." width={1440} height={1000} /></a><figcaption>Real screen · Album-page restoration</figcaption></figure>
+      </div>
+      <div class="showcase-project-notes"><span>{stories.data.status}</span><p>{stories.data.stack.slice(0, 5).join(' · ')}</p></div>
+    </section>}
+
+    {foods && <section class="showcase-project foods-project" id="project-all-around-foods" aria-labelledby="project-all-around-foods-heading" data-publication-item>
+      <header class="showcase-project-heading" data-publication-reveal>
+        <div class="showcase-product-name"><ProjectIcon app="all-around-foods" /><div><p class="showcase-eyebrow">Product · {foods.data.year}</p><h2 id="project-all-around-foods-heading">{foods.data.title}</h2></div></div>
+        <p class="showcase-project-pitch">Saved it.<br /><span>Now actually cook it.</span></p>
+        <p class="showcase-project-description">{foods.data.tagline}</p>
+        <div class="showcase-actions"><a class="showcase-button" href={sitePath(`/work/${foods.id}`)}>The story behind it</a>{foods.data.repoUrl && <a href={foods.data.repoUrl}>View on GitHub</a>}</div>
+      </header>
+      <div class="showcase-product-stage foods-stage" data-publication-reveal>
+        <a class="showcase-image-link" href={sitePath('/images/projects/all-around-foods/planner.jpg')} aria-label="View the All Around Foods planner at full size"><ProjectScreen src="/images/projects/all-around-foods/planner.jpg" alt="A weekly meal plan in All Around Foods, with saved dishes and serving controls." width={1664} height={835} device="laptop" /></a>
+        <span class="showcase-stage-label">A home for your recipes. A plan for your week.</span>
+      </div>
+      <div class="showcase-feature-pair">
+        <figure class="showcase-feature-tile" data-publication-reveal><div><p class="showcase-eyebrow">Collect</p><h3>Good recipes.<br />All in one place.</h3><p>Bring in a link, a Reel, or a screenshot. Review the recipe and save it to your cookbook.</p></div><a class="showcase-image-link" href={sitePath('/images/projects/all-around-foods/import.jpg')} aria-label="View the recipe import screen at full size"><ProjectScreen src="/images/projects/all-around-foods/import.jpg" alt="Recipe import options for screenshots, links, Instagram, TikTok, and pasted text." width={1664} height={916} /></a><figcaption>Real screen · Recipe import</figcaption></figure>
+        <figure class="showcase-feature-tile" data-publication-reveal><div><p class="showcase-eyebrow">Cook</p><h3>Less replaying.<br />More cooking.</h3><p>Follow one clear step at a time, with ingredients nearby and your screen kept awake.</p></div><a class="showcase-image-link" href={sitePath('/images/projects/all-around-foods/cook-mode.jpg')} aria-label="View the cooking screen at full size"><ProjectScreen src="/images/projects/all-around-foods/cook-mode.jpg" alt="Cook mode with a highlighted preparation step, ingredients, and large navigation controls." width={1664} height={916} /></a><figcaption>Real screen · Cook mode</figcaption></figure>
+      </div>
+      <div class="showcase-project-notes"><span>{foods.data.status}</span><p>{foods.data.stack.slice(0, 5).join(' · ')}</p></div>
+    </section>}
+
+    <section class="showcase-project onigiri-project" id="project-onigiri" aria-labelledby="project-onigiri-heading">
+      <div class="showcase-draft-layout" data-publication-reveal>
+        <div class="showcase-draft-copy"><div class="showcase-product-name"><ProjectIcon app="onigiri" /><div><p class="showcase-eyebrow">Planning & collaboration</p><h2 id="project-onigiri-heading">Onigiri</h2></div></div><h3>A shared place<br />to move work forward.</h3><p>Tasks, decisions, and results in one local planning tool—for people and the AI assistants working alongside them.</p><p class="showcase-preview-note">A first look. Real app screens and the full story are coming next.</p></div>
+        <div class="onigiri-preview"><ProjectPlaceholder app="onigiri" /></div>
+      </div>
+    </section>
+
+    <section class="showcase-project coach-project" id="project-floor-coach" aria-labelledby="project-floor-coach-heading">
+      <div class="showcase-draft-layout coach-layout" data-publication-reveal>
+        <div class="coach-preview"><ProjectPlaceholder app="floor-coach" /></div>
+        <div class="showcase-draft-copy"><div class="showcase-product-name"><ProjectIcon app="floor-coach" /><div><p class="showcase-eyebrow">Exercise & routines</p><h2 id="project-floor-coach-heading">Floor Coach</h2></div></div><h3>A plan for the week.<br />A coach for right now.</h3><p>A phone workout app that brings your weekly plan and timed sessions together, with room to track progress and food check-ins.</p><p class="showcase-preview-note">A first look. Real app screens and the full story are coming next.</p></div>
+      </div>
+    </section>
+
+    {others.map(project => <PublicationProject project={project} />)}
+  </div>
+</PublicationLayout>

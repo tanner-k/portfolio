@@ -1,0 +1,48 @@
+---
+import BoardMoveControl from './BoardMoveControl.astro';
+import { sectionLabels, type SiteSection } from '../lib/sections';
+import { sitePath } from '../lib/site-path.mjs';
+import '../styles/publication-theme.css';
+import '../styles/section-covers.css';
+
+interface Props {
+  id: SiteSection;
+  headingId: string;
+  summary: string;
+}
+
+const { id, headingId, summary } = Astro.props;
+const title = sectionLabels[id];
+---
+
+<section id={id} class="study-sheet study-board-card section-cover" data-board-card data-paper-card data-cover={id} aria-labelledby={headingId}>
+  <BoardMoveControl label={title} />
+  <h2 id={headingId}>{title}</h2>
+  {id === 'research' && (
+    <div class="section-cover-research-preview" aria-hidden="true">
+      <span>01 / Evidence &amp; investigation</span>
+      <img src={sitePath('/papers/new-ai-businesses/main_sensitivity.png')} width="1386" height="659" alt="" loading="lazy" decoding="async" draggable="false" />
+    </div>
+  )}
+  {id === 'projects' && (
+    <div class="section-cover-images" aria-hidden="true">
+      <img
+        src={sitePath('/images/projects/stories-restored/homepage.jpg')}
+        width="1440" height="1000" alt="" loading="lazy" decoding="async" draggable="false"
+      />
+      <img
+        src={sitePath('/images/projects/all-around-foods/planner.jpg')}
+        width="1664" height="835" alt="" loading="lazy" decoding="async" draggable="false"
+      />
+    </div>
+  )}
+  {id === 'about' && <span class="section-cover-stamp" aria-hidden="true"></span>}
+  <p class="section-cover-summary" id={id === 'professional' ? 'client-work' : undefined}>
+    {id === 'professional' ? <span id="client-work-heading">{summary}</span> : summary}
+  </p>
+  <div class="section-cover-actions">
+    <a class="study-link" href={sitePath(`/${id}`)} aria-label={`See more about ${title}`}>
+      See more <span aria-hidden="true">↗</span>
+    </a>
+  </div>
+</section>
