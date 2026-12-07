@@ -19,7 +19,7 @@ const art = { professional: 'folder', about: 'postcard' }[id as string];
 ---
 
 <section id={id} class="study-sheet study-board-card section-cover" data-board-card data-paper-card data-cover={id} aria-labelledby={headingId}>
-  {art && <img class="section-cover-art" src={sitePath(`/images/desk/${art}.webp`)} alt="" loading="lazy" decoding="async" />}
+  {art && <img class="section-cover-art" src={sitePath(`/images/desk/${art}.webp`)} alt="" />}
   <BoardMoveControl label={title} />
   {id === 'professional' && <span class="folder-label" aria-hidden="true">T. Kunz</span>}
   {id === 'projects' && (
