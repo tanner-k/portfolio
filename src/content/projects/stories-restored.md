@@ -61,13 +61,6 @@ The form keeps email delivery, restoration choices, upload requirements, and the
 
 **A multi-step pipeline, not one call.** Restoration is staged rather than handed to a single prompt, so a failure at one stage does not cost the whole job.
 
-**Realtime social proof.** A live counter of total photos restored, backed by Supabase Realtime. It is a trust signal, and trust is the whole conversion problem for a site asking strangers to upload family photographs.
-
-**Accessibility as a requirement, not a pass.** WCAG 2.1 AA, large tap targets, semantic HTML. The median user here is older than the median user of most web apps and may be on a phone they do not love.
+**Accessibility as a requirement, not a pass.** Large tap targets and semantic HTML. The median user here is older than the median user of most web apps and may be on a phone they do not love.
 
 **Observability from the start.** Sentry across client, server, and edge. A silent failure on someone's only photo of their grandmother is not an acceptable failure mode.
-
-<!-- TODO: add a "What I would do differently" section. Your call.
-     Two or three sentences, honest.
-     Hiring managers and clients both read this section first, because it is
-     the only one that is hard to fake. -->

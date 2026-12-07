@@ -94,9 +94,17 @@
   .publication main { view-transition-name: paper-page; }
   .publication[data-paper-leaving] main { view-transition-name: none; }
   .publication [data-paper-opening] { view-transition-name: paper-page; }
-  ::view-transition-group(paper-page) { animation-duration: 420ms; animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
-  ::view-transition-old(paper-page), ::view-transition-new(paper-page) { height: 100%; mix-blend-mode: normal; }
-  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+  /* "See more": the card grows into the page on a slow ease-in-out. Both snapshots keep their
+     proportions, so the card's face zooms and fades while the page's top fades in inside it,
+     and the desk drifts forward and away, uncovering the new page beneath it. */
+  ::view-transition-group(paper-page) { animation-duration: 720ms; animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); overflow: clip; }
+  ::view-transition-old(paper-page) { animation: 360ms ease-out both paper-fade-out; }
+  ::view-transition-new(paper-page) { animation: 520ms 160ms ease-out both paper-fade-in; }
+  ::view-transition-old(root) { z-index: 1; animation: 640ms cubic-bezier(0.65, 0, 0.35, 1) both paper-desk-out; }
+  ::view-transition-new(root) { animation: none; }
+  @keyframes paper-fade-out { to { opacity: 0; } }
+  @keyframes paper-fade-in { from { opacity: 0; } }
+  @keyframes paper-desk-out { to { opacity: 0; transform: scale(1.04); } }
   [data-publication-parallax] { translate: 0 var(--publication-image-shift, 0px); }
 }
 

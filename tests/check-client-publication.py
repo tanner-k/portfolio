@@ -219,6 +219,11 @@ def check_paper_shell(dist):
                 assert "hidden" in buttons[0], f"{relative}: nonfunctional sidebar control exposed without JavaScript"
             assert len(controls) == len(canvases) == 1, f"{relative}: expected one cursor component"
             assert canvases[0].get("aria-hidden") == "true", f"{relative}: decorative canvas is exposed"
+            settings = [attrs for tag, attrs in page.tags if tag == "details" and "data-sidebar-settings" in attrs]
+            assert len(settings) == 1 and "open" not in settings[0], f"{relative}: expected one closed Settings menu"
+            start = html.index("data-sidebar-settings")
+            menu = html[start:html.index("</details>", start)]
+            assert "data-desk-toggle" in menu and "data-paper-cursor" in menu, f"{relative}: desk or cursor controls sit outside Settings"
             assert mains[0].get("id") == "desk-content" and len(worlds) == 1, relative
             assert "data-paper-reader" not in mains[0], relative
             board_id = mains[0].get("data-board-id")
@@ -497,7 +502,7 @@ def check_empty_project_store(root):
     for removed in ("Stories Restored", "All Around Foods", "Fixture product"):
         assert removed not in projects_html, f"Removed product remains in showcase: {removed}"
     for preview in ("Onigiri", "Floor Coach"):
-        assert preview in projects_html, f"Approved draft preview missing: {preview}"
+        assert preview not in projects_html, f"Placeholder preview is public before it has real screens (PORT-67): {preview}"
     for slug in ("onigiri", "floor-coach"):
         assert not (dist / "work" / slug).exists(), f"Draft preview has a fabricated detail route: {slug}"
 

@@ -57,12 +57,15 @@ const { section, preview } = Astro.props;
     </nav>
   </div>
 
-  <div class="study-sidebar-tools">
-    <slot />
-    <div class="study-cursor-setting">
-      <PaperCursor />
+  <details class="study-settings" data-sidebar-settings>
+    <summary>Settings</summary>
+    <div class="study-sidebar-tools">
+      <slot />
+      <div class="study-cursor-setting">
+        <PaperCursor />
+      </div>
     </div>
-  </div>
+  </details>
 </aside>
 
 <script>

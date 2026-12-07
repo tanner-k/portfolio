@@ -167,9 +167,48 @@
   color: var(--primary);
 }
 
+.study-settings summary {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--ink);
+  font-size: 0.95rem;
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+
+.study-settings summary::-webkit-details-marker {
+  display: none;
+}
+
+.study-settings summary::after {
+  color: var(--primary);
+  content: '›';
+  transition: transform 160ms ease;
+}
+
+.study-settings[open] summary::after {
+  transform: rotate(90deg);
+}
+
+.study-settings summary:hover,
+.study-settings summary:focus-visible {
+  color: var(--primary);
+}
+
+/* Same test as finePointer in PaperCursor: touch-only screens get no settings they cannot use. */
+@media not all and (any-hover: hover) and (any-pointer: fine) {
+  .study-settings {
+    display: none;
+  }
+}
+
 .study-sidebar-tools {
   display: grid;
   gap: 0.9rem;
+  padding-block-end: 0.6rem;
 }
 
 .study-desk-setting,
@@ -450,9 +489,8 @@
     border-bottom: 1px solid var(--line);
   }
 
-  .study-sidebar-tools {
+  .study-settings {
     border-top: 1px solid var(--line);
-    padding-block-start: 0.6rem;
   }
 }
 
