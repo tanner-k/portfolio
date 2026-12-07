@@ -1,0 +1,264 @@
+---
+// A dark room at the top of the page. On a first visit a spotlight flickers on, the filing
+// cabinet falls into it, and the camera pushes in. Screen readers get all of the text at once.
+import { sitePath } from '../lib/site-path.mjs';
+
+const art = (name: string) => sitePath(`/images/professional/archive/${name}`);
+---
+
+<section class="archive" data-archive>
+  <picture>
+    <source media="(max-width: 48rem)" srcset={art('room-mobile.webp')} />
+    <img class="archive-plate" data-archive-plate data-archive-image src={art('room-desktop.webp')} alt="" fetchpriority="high" />
+  </picture>
+  <div class="archive-ambient" data-archive-ambient aria-hidden="true"></div>
+  <div class="archive-world" data-archive-world>
+    <slot />
+  </div>
+  <button type="button" class="archive-skip" data-archive-skip hidden>Skip intro</button>
+</section>
+<script is:inline>
+  // Decide before first paint, so the finished scene never flashes before the intro.
+  (() => {
+    const room = document.currentScript.previousElementSibling;
+    try {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches || location.hash || scrollY > 0 ||
+          sessionStorage.getItem('portfolio-archive-intro') === 'seen') return;
+    } catch { return; }
+    room.dataset.archivePending = '';
+    document.body.dataset.archiveIntro = '';
+  })();
+</script>
+
+<style>
+  .archive {
+    position: relative;
+    margin-inline: calc(50% - 50vw);
+    padding: 10.5rem calc(50vw - 50%) clamp(3.5rem, 7vw, 6rem);
+    min-height: 100svh;
+    overflow: clip;
+    color: #e6ece7;
+    background: #050706;
+  }
+
+  .archive-plate {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 62%;
+    pointer-events: none;
+  }
+
+  .archive-ambient {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 70% 60% at 28% 58%, transparent 40%, #050706a6 100%),
+      linear-gradient(#050706 0, #05070600 9rem),
+      linear-gradient(#05070600 75%, #050706);
+    pointer-events: none;
+  }
+
+  .archive-world {
+    position: relative;
+    display: grid;
+    gap: clamp(2rem, 4vw, 3rem);
+  }
+
+  /* Pitch black until the intro starts; shown anyway after 6 s if the script never runs. */
+  .archive[data-archive-pending] :is(.archive-world, .archive-plate, .archive-ambient) {
+    visibility: hidden;
+    animation: archive-failsafe 0s 6s forwards;
+  }
+
+  @keyframes archive-failsafe {
+    to { visibility: visible; }
+  }
+
+  .archive-skip {
+    position: fixed;
+    z-index: 30;
+    inset-block-start: 1.25rem;
+    inset-inline-end: 1.25rem;
+    min-height: 2.75rem;
+    padding: 0 1.1rem;
+    border: 1px solid #ffffff40;
+    border-radius: 99px;
+    color: #e6ece7;
+    background: #ffffff14;
+    font: 600 0.85rem / 1 var(--body-family);
+    cursor: pointer;
+  }
+
+  .archive-skip:focus-visible {
+    outline: 2px solid #e8c77d;
+    outline-offset: 2px;
+  }
+</style>
+
+<style is:global>
+  /* The room starts at the very top: the header and back link sit on it in light type. */
+  body:has([data-archive]) {
+    overflow-x: clip;
+  }
+
+  body:has([data-archive]) .publication-header {
+    position: absolute;
+    z-index: 5;
+    inset-inline: 0;
+    border-color: #ffffff1f;
+  }
+
+  body:has([data-archive]) .publication-main {
+    position: relative;
+  }
+
+  body:has([data-archive]) .publication-back {
+    position: absolute;
+    z-index: 5;
+    inset-block-start: 6rem;
+    inset-inline-start: 0;
+    color: #e6ece7b3;
+  }
+
+  body:has([data-archive]) :is(.publication-name, .publication-header nav a) {
+    color: #e6ece7b3;
+  }
+
+  body:has([data-archive]) .publication-header nav a:is(:hover, [aria-current='page']) {
+    color: #fff;
+  }
+
+  body:has([data-archive]) :is(.publication-header, .publication-back) {
+    transition: opacity 700ms ease;
+  }
+
+  /* While the intro plays, the room is pitch black (with the same 6 s failsafe). */
+  body[data-archive-intro] :is(.publication-header, .publication-back) {
+    opacity: 0;
+    animation: archive-chrome-failsafe 0.7s 6s forwards;
+  }
+
+  @keyframes archive-chrome-failsafe {
+    to { opacity: 1; }
+  }
+</style>
+
+<script>
+  const storageKey = 'portfolio-archive-intro';
+  const room = document.querySelector<HTMLElement>('[data-archive]');
+  const find = <T extends Element>(selector: string) => room?.querySelector<T>(selector) ?? null;
+  const findAll = (selector: string) => [...(room?.querySelectorAll<HTMLElement>(selector) ?? [])];
+
+  const showScene = () => {
+    if (room) delete room.dataset.archivePending;
+    delete document.body.dataset.archiveIntro;
+  };
+
+  // The intro needs the room and cabinet photos; give them 1.2 s, then show the scene without it.
+  const imagesReady = () => Promise.race([
+    Promise.all(findAll('[data-archive-image]').map((image) => (image as HTMLImageElement).decode())).then(() => true, () => false),
+    new Promise<boolean>((resolve) => setTimeout(() => resolve(false), 1200)),
+  ]);
+
+  async function playIntro() {
+    const world = find<HTMLElement>('[data-archive-world]');
+    const plate = find<HTMLElement>('[data-archive-plate]');
+    const spot = find<HTMLElement>('[data-cabinet-spot]');
+    const fall = find<HTMLElement>('[data-cabinet-fall]');
+    const shadow = find<HTMLElement>('[data-cabinet-shadow]');
+    const ambient = find<HTMLElement>('[data-archive-ambient]');
+    const skip = find<HTMLButtonElement>('[data-archive-skip]');
+    if (!room || !('archivePending' in room.dataset)) return;
+    if (!world || !plate || !spot || !fall || !shadow || !ambient || !skip || !room.animate || !(await imagesReady())) {
+      showScene();
+      return;
+    }
+    try { sessionStorage.setItem(storageKey, 'seen'); } catch {}
+
+    const zoomFrom = 0.8;
+    const box = spot.getBoundingClientRect();
+    const worldBox = world.getBoundingClientRect();
+    const center = { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+    // Zoom around the cabinet's resting place, starting with it centered in the screen.
+    world.style.transformOrigin = `${center.x - worldBox.left}px ${center.y - worldBox.top}px`;
+    const shift = { x: (innerWidth / 2 - center.x) / zoomFrom, y: (innerHeight / 2 - center.y) / zoomFrom };
+    const drop = (innerHeight / 2 + box.height) / zoomFrom + 80;
+    const at = { light: 250, fall: 1050, land: 1600, zoom: 2250, reveal: 2800 };
+    const pushTime = 950;
+
+    const animations: Animation[] = [];
+    const run = (element: Element, frames: Keyframe[], options: KeyframeAnimationOptions) => {
+      animations.push(element.animate(frames, { fill: 'backwards', ...options }));
+    };
+
+    for (const light of findAll('[data-archive-light]')) {
+      run(light, [
+        { opacity: 0 }, { opacity: 0.75, offset: 0.12 }, { opacity: 0.08, offset: 0.2 }, { opacity: 0.9, offset: 0.34 },
+        { opacity: 0.25, offset: 0.42 }, { opacity: 1, offset: 0.6 }, { opacity: 1 },
+      ], { delay: at.light, duration: 900 });
+    }
+    // The room is barely there in the spill of the spotlight, then comes up as the camera pushes in.
+    const roomTime = at.zoom + pushTime - at.light;
+    run(plate, [
+      { opacity: 0 }, { opacity: 0.3, offset: 0.4 }, { opacity: 0.3, offset: (at.zoom - at.light) / roomTime }, { opacity: 1 },
+    ], { delay: at.light, duration: roomTime });
+
+    // Gravity, impact, a squash, and a small rebound.
+    const fallTime = at.land - at.fall;
+    const total = fallTime + 560;
+    const landed = fallTime / total;
+    run(fall, [
+      { translate: `0 ${-drop}px`, scale: '1 1', easing: 'cubic-bezier(0.55, 0, 1, 0.45)' },
+      { translate: '0 0', scale: '1 1', offset: landed, easing: 'ease-out' },
+      { translate: '0 0', scale: '1.06 0.9', offset: landed + 0.09, easing: 'ease-in-out' },
+      { translate: '0 0', scale: '0.98 1.03', offset: landed + 0.22 },
+      { translate: '0 0', scale: '1.01 0.99', offset: landed + 0.34 },
+      { translate: '0 0', scale: '1 1' },
+    ], { delay: at.fall, duration: total });
+    run(shadow, [{ opacity: 0, scale: 0.3 }, { opacity: 1, scale: 1 }], {
+      delay: at.fall, duration: fallTime, easing: 'cubic-bezier(0.55, 0, 1, 0.45)',
+    });
+    run(world, [
+      { translate: '0 0' }, { translate: '-8px 5px' }, { translate: '7px -5px' },
+      { translate: '-4px 3px' }, { translate: '2px -1px' }, { translate: '0 0' },
+    ], { delay: at.land, duration: 380, fill: 'none' });
+    findAll('[data-archive-dust]').forEach((cloud, i) => {
+      run(cloud, [
+        { opacity: 0, scale: 0.5, translate: '-50% 0.6rem' },
+        { opacity: 0.95, scale: 0.9, offset: 0.18 },
+        { opacity: 0, scale: 1.3, translate: `calc(-50% + ${cloud.dataset.x}rem) ${cloud.dataset.y}rem` },
+      ], { delay: at.land + i * 40, duration: 1300, easing: 'cubic-bezier(0.2, 0.7, 0.3, 1)', fill: 'none' });
+    });
+
+    // The camera pushes in while the cabinet slides to where it rests.
+    const push = { delay: at.zoom, duration: pushTime, easing: 'cubic-bezier(0.65, 0, 0.35, 1)' };
+    run(world, [{ scale: String(zoomFrom) }, { scale: '1' }], push);
+    run(plate, [{ scale: '1.08' }, { scale: '1' }], push);
+    run(spot, [{ translate: `${shift.x}px ${shift.y}px` }, { translate: '0 0' }], push);
+    run(ambient, [{ opacity: 0 }, { opacity: 1 }], push);
+    findAll('[data-archive-reveal]').forEach((element, i) => {
+      run(element, [{ opacity: 0, translate: '0 1.2rem' }, { opacity: 1, translate: '0 0' }], {
+        delay: at.reveal + i * 180, duration: 700, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+      });
+    });
+
+    // Everything is in its starting pose now, so lift the curtain.
+    delete room.dataset.archivePending;
+    skip.hidden = false;
+
+    const skipKeys = ['keydown', 'pointerdown', 'wheel', 'touchmove'] as const;
+    const skipAll = () => animations.forEach((animation) => animation.finish());
+    const end = () => {
+      skipKeys.forEach((type) => removeEventListener(type, skipAll));
+      showScene();
+      skip.hidden = true;
+    };
+    skipKeys.forEach((type) => addEventListener(type, skipAll, { passive: true }));
+    void Promise.all(animations.map((animation) => animation.finished)).then(end, end);
+  }
+
+  void playIntro();
+</script>

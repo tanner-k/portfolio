@@ -1,0 +1,239 @@
+---
+import { sitePath } from '../lib/site-path.mjs';
+
+interface Stop {
+  place: string;
+  title: string;
+  text: string;
+  stamp: string;
+  postmark: string;
+  tone: 'clay' | 'pine' | 'plum';
+}
+
+interface Props {
+  stops: Stop[];
+}
+
+const { stops } = Astro.props;
+---
+
+<section id="route" class="route" aria-labelledby="route-heading" data-publication-item="route" data-publication-reveal>
+  <div class="route-copy">
+    <h2 id="route-heading">How I got here</h2>
+    <p>Three postcards from the road so far.</p>
+    <a href={sitePath('/projects')} class="publication-link">
+      See what I’m building now <span aria-hidden="true">↗</span>
+    </a>
+  </div>
+
+  <div class="route-deck" data-route>
+    <ol class="route-stack">
+      {stops.map(({ place, title, text, stamp, postmark, tone }, index) => (
+        <li class={`route-card route-card--${tone}`} style={`--depth: ${index}`}>
+          <div class="route-message">
+            <p class="route-place">{place}</p>
+            <h3>{title}</h3>
+            <p>{text}</p>
+          </div>
+          <div class="route-postage" aria-hidden="true">
+            <span class="route-stamp">{stamp}</span>
+            <span class="route-postmark">{postmark}</span>
+          </div>
+        </li>
+      ))}
+    </ol>
+    <div class="route-controls" hidden>
+      <button type="button" class="publication-link" data-route-next>
+        Next postcard <span aria-hidden="true">↻</span>
+      </button>
+      <p class="route-count" data-route-count aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .route {
+    display: grid;
+    gap: clamp(1.5rem, 4vw, 3rem);
+    align-items: center;
+  }
+
+  .route-copy > * + * {
+    margin-block-start: 0.85rem;
+  }
+
+  .route-stack {
+    display: grid;
+    gap: 1.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .route-card {
+    --tone: #985343;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 1rem;
+    min-height: 15rem;
+    padding: clamp(1rem, 3vw, 1.6rem);
+    border: 1px solid var(--pub-rule);
+    background:
+      linear-gradient(var(--pub-rule), var(--pub-rule)) calc(100% - 7.6rem) 1.2rem / 1px calc(100% - 2.4rem) no-repeat,
+      var(--pub-paper);
+    box-shadow: 0 1rem 2rem -1.5rem #593d3980;
+  }
+
+  .route-card--pine { --tone: #3f6b57; }
+  .route-card--plum { --tone: #7d5e78; }
+
+  .route-message > * + * {
+    margin-block-start: 0.5rem;
+  }
+
+  .route-place {
+    color: var(--tone);
+    font: 500 1.5rem / 1.1 var(--paper-hand);
+  }
+
+  h3 {
+    color: var(--pub-ink);
+    font: 500 clamp(1.3rem, 2.6vw, 1.65rem) / 1.15 var(--display-family);
+    letter-spacing: -0.03em;
+  }
+
+  .route-message p:last-child {
+    max-width: 34ch;
+    color: var(--pub-muted);
+    font-size: 0.98rem;
+  }
+
+  .route-postage {
+    position: relative;
+    width: 6.4rem;
+  }
+
+  .route-stamp {
+    display: grid;
+    place-items: center;
+    width: 4.6rem;
+    height: 5.6rem;
+    margin-inline-start: auto;
+    outline: 2px dashed #fffefbcc;
+    outline-offset: -0.4rem;
+    color: #fffefb;
+    background: var(--tone);
+    box-shadow: 0 0 0 0.3rem var(--pub-paper), 0 0.3rem 0.9rem -0.3rem #593d3999;
+    font: italic 500 1.05rem / 1 var(--display-family);
+    text-transform: uppercase;
+    rotate: 3deg;
+  }
+
+  .route-postmark {
+    position: absolute;
+    inset-block-start: 3.6rem;
+    inset-inline-start: -0.6rem;
+    display: grid;
+    place-items: center;
+    width: 4.4rem;
+    aspect-ratio: 1;
+    border: 2px solid #593d3999;
+    border-radius: 50%;
+    color: #593d39cc;
+    font: 700 0.7rem / 1 ui-monospace, 'SF Mono', Menlo, monospace;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    rotate: -14deg;
+  }
+
+  .route-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    margin-block-start: 1.6rem;
+  }
+
+  .route-controls button {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .route-count {
+    color: var(--pub-muted);
+    font-size: 0.9rem;
+  }
+
+  /* With JavaScript, the postcards become one deck you flip through. */
+  [data-route='stack'] .route-stack {
+    gap: 0;
+    padding-block-end: 1.6rem;
+  }
+
+  [data-route='stack'] .route-card {
+    z-index: calc(10 - var(--depth));
+    grid-area: 1 / 1;
+    translate: calc(var(--depth) * 0.85rem) calc(var(--depth) * 0.75rem);
+    rotate: calc(var(--depth) * 2.6deg - 1.2deg);
+    transition: translate 420ms cubic-bezier(0.2, 0.8, 0.2, 1), rotate 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  [data-route='stack'] .route-stack {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  @media (min-width: 48rem) {
+    .route {
+      grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-route='stack'] .route-card { transition: none; }
+  }
+</style>
+
+<script>
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+  // Without JavaScript the postcards stay laid out one after another.
+  document.querySelectorAll<HTMLElement>('[data-route]').forEach((deck) => {
+    const cards = [...deck.querySelectorAll<HTMLElement>('.route-card')];
+    const controls = deck.querySelector<HTMLElement>('.route-controls');
+    const next = deck.querySelector<HTMLButtonElement>('[data-route-next]');
+    const count = deck.querySelector<HTMLElement>('[data-route-count]');
+    if (cards.length < 2 || !controls || !next || !count) return;
+
+    let front = 0;
+    let busy = false;
+    const place = () => {
+      cards.forEach((card, index) => card.style.setProperty('--depth', String((index - front + cards.length) % cards.length)));
+      const title = cards[front]?.querySelector('h3')?.textContent ?? '';
+      count.textContent = `Postcard ${front + 1} of ${cards.length}: ${title}`;
+    };
+
+    next.addEventListener('click', async () => {
+      if (busy) return;
+      const card = cards[front]!;
+      const away = { translate: '70% -10%', rotate: '9deg' };
+      front = (front + 1) % cards.length;
+      if (reducedMotion.matches || !card.animate) { place(); return; }
+
+      // The front card slides off to the right, then tucks in at the back of the deck.
+      busy = true;
+      const out = card.animate([away], { duration: 300, easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'forwards' });
+      await out.finished.catch(() => {});
+      place();
+      out.cancel();
+      await card.animate([{ ...away, offset: 0 }], { duration: 420, easing: 'cubic-bezier(0, 0, 0.2, 1)' }).finished.catch(() => {});
+      busy = false;
+    });
+
+    deck.dataset.route = 'stack';
+    controls.hidden = false;
+    place();
+  });
+</script>

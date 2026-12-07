@@ -61,21 +61,74 @@
   font-size: clamp(1.82rem, 4vw, 2.42rem);
 }
 
+/* Projects: a phone on the desk, its home screen holding the apps. */
 .section-cover[data-cover='projects'] {
-  border-color: #68527b;
-  background: linear-gradient(var(--pub-ink) 5.7rem, var(--pub-bg) 5.7rem);
+  --phone-glass: #ffffff24;
+  gap: 0.2rem;
+  max-inline-size: 17rem;
+  min-block-size: 31rem;
+  margin-inline: auto;
+  padding: 0.7rem 1rem 1.6rem;
+  border: 0.55rem solid #17121f;
+  border-radius: 2.6rem;
+  color: #fff;
+  background:
+    radial-gradient(circle at 18% 12%, #9b78c9 0, transparent 52%),
+    radial-gradient(circle at 92% 78%, #efd47e66 0, transparent 46%),
+    linear-gradient(165deg, #3d2d57, #1d1629 78%);
+  box-shadow: 0 0 0 1px #4a3d5c, 0 1.4rem 2.6rem -1.2rem #1d1629aa;
 }
 
-.section-cover[data-cover='projects'] h2 {
+/* The home indicator. */
+.section-cover[data-cover='projects']::after {
+  position: absolute;
+  inset: auto 34% 0.55rem;
+  height: 0.28rem;
+  border-radius: 1rem;
+  background: #ffffffc0;
+  content: '';
+}
+
+[data-desk='on'] .study-board-card.section-cover[data-cover='projects'] {
+  width: 15.5rem;
+  margin: 0;
+}
+
+.phone-status {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  margin-inline: 0.4rem 2.6rem;
+  font: 650 0.78rem / 1 var(--body-family);
+  font-variant-numeric: tabular-nums;
+}
+
+.phone-island {
+  width: 4.4rem;
+  height: 1.25rem;
+  border-radius: 1rem;
+  background: #17121f;
+}
+
+.study-board-card.section-cover[data-cover='projects'] h2 {
+  margin: 1.4rem 0 0;
   color: var(--pub-yellow);
   font-family: var(--body-family);
-  font-size: clamp(2.25rem, 5vw, 3.05rem);
+  font-size: 2.6rem;
   font-weight: 700;
   line-height: 1;
+  letter-spacing: -0.05em;
+  text-align: center;
 }
 
 .section-cover[data-cover='projects'] .study-board-move {
+  inset-block-start: 0.35rem;
+  inset-inline-end: 0.45rem;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 1rem;
   color: var(--pub-yellow);
+  font-size: 1.2rem;
 }
 
 .section-cover[data-cover='projects'] .study-board-move:is(:hover, :focus-visible, [aria-pressed='true']) {
@@ -84,27 +137,71 @@
   outline-color: var(--pub-yellow);
 }
 
-.section-cover-images {
+.phone-apps {
   display: grid;
-  grid-template: minmax(0, 1fr) / repeat(2, minmax(0, 1fr));
-  gap: 0.26rem;
-  block-size: 3.55rem;
-  margin-block-start: 0.65rem;
-  padding: 0.22rem;
-  overflow: hidden;
-  border: 1px solid #9986a8;
-  background: var(--pub-bg);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.9rem 0.5rem;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
 }
 
-.section-cover-images img {
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-  object-fit: cover;
+.phone-apps li {
+  display: grid;
+  justify-items: center;
+  gap: 0.35rem;
+  font: 600 0.72rem / 1.1 var(--body-family);
+  text-align: center;
 }
 
-.section-cover-images img:first-child {
-  object-position: 75% 47%;
+.phone-apps .project-icon {
+  --project-icon-size: 3.2rem;
+}
+
+.phone-app-soon {
+  display: grid;
+  place-items: center;
+  width: 3.2rem;
+  aspect-ratio: 1;
+  border: 2px dashed #ffffff73;
+  border-radius: 24%;
+  color: #ffffffb3;
+  font: 300 1.6rem / 1 var(--body-family);
+}
+
+.section-cover[data-cover='projects'] .section-cover-summary {
+  margin-block: 1.3rem 0.9rem;
+  padding: 0.8rem 0.9rem;
+  border: 1px solid #ffffff2e;
+  border-radius: 1.1rem;
+  background: var(--phone-glass);
+  backdrop-filter: blur(10px);
+  font-size: 0.92rem;
+}
+
+/* The dock holds the one action. */
+.section-cover[data-cover='projects'] .section-cover-actions {
+  display: grid;
+  padding: 0.35rem;
+  border-radius: 1.4rem;
+  background: var(--phone-glass);
+  backdrop-filter: blur(10px);
+}
+
+.section-cover[data-cover='projects'] .section-cover-actions .study-link {
+  justify-content: center;
+  min-height: 2.75rem;
+  border-radius: 1.1rem;
+  color: #1d1629;
+  background: var(--pub-yellow);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.section-cover[data-cover='projects'] .section-cover-actions .study-link:hover,
+.section-cover[data-cover='projects'] .section-cover-actions .study-link:focus-visible {
+  color: #1d1629;
+  background: #f7e3a3;
 }
 
 .section-cover[data-cover='research'] {
@@ -120,34 +217,89 @@
   letter-spacing: -0.055em;
 }
 
-.section-cover-research-preview {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
-  align-items: center;
-  gap: 0.7rem;
-  margin-block-start: 0.6rem;
-  padding: 0.45rem 0.55rem;
+/* Research: the card is a figure plate, like the page's own figures. */
+.plate {
+  margin: 0.7rem 0 0;
   border: 1px solid var(--pub-rule);
   background: var(--pub-paper);
 }
 
-.section-cover-research-preview span {
+.plate-bar {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.35rem 0.6rem;
+  border-block-end: 1px solid var(--pub-rule);
   color: var(--pub-accent);
-  font: 500 0.65rem / 1.4 ui-monospace, monospace;
-  letter-spacing: 0.04em;
+  font: 500 0.64rem / 1.3 ui-monospace, 'SF Mono', Menlo, monospace;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
-.section-cover-research-preview img {
+.plate-chart {
+  display: block;
   width: 100%;
-  height: 3.4rem;
-  object-fit: contain;
-  background: #fff;
+  height: auto;
+  padding: 0.3rem 0.4rem;
+  overflow: visible;
 }
 
+.plate-grid {
+  stroke: #ffffff14;
+}
+
+.plate-zero {
+  stroke: #ffffff59;
+  stroke-dasharray: 3 4;
+}
+
+.plate-mark {
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.plate-mark path {
+  fill: none;
+  stroke: currentColor;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.plate-mark circle {
+  fill: currentColor;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.plate-mark--blue { color: #8fb3e6; }
+.plate-mark--copper { color: var(--pub-accent); }
+
+/* Hovering or focusing the card redraws the error bars, one estimate after another. */
+@media (prefers-reduced-motion: no-preference) {
+  .section-cover[data-cover='research']:is(:hover, :focus-within) .plate-mark path {
+    animation: plate-draw 640ms cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--i) * 70ms) both;
+  }
+
+  .section-cover[data-cover='research']:is(:hover, :focus-within) .plate-mark circle {
+    animation: plate-point 360ms cubic-bezier(0.3, 1.4, 0.5, 1) calc(var(--i) * 70ms + 300ms) both;
+  }
+}
+
+@keyframes plate-draw {
+  from { scale: 1 0; }
+}
+
+@keyframes plate-point {
+  from { opacity: 0; scale: 0.2; }
+}
+
+/* The summary reads as the figure's caption. */
 .section-cover[data-cover='research'] .section-cover-summary {
+  margin-block-start: 0.55rem;
+  padding-inline-start: 0.65rem;
+  border-inline-start: 2px solid var(--pub-copper);
   color: var(--pub-muted);
-  font-size: 0.98rem;
+  font-size: 0.95rem;
 }
 
 .section-cover[data-cover='research'] .study-board-move:is(:hover, :focus-visible, [aria-pressed='true']) {

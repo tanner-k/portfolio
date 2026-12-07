@@ -1,6 +1,34 @@
 ---
 import PublicationLayout from '../layouts/PublicationLayout.astro';
+import PostcardRoute from '../components/PostcardRoute.astro';
 import { sitePath } from '../lib/site-path.mjs';
+
+const stops = [
+  {
+    place: 'Provo, Utah',
+    title: 'Brigham Young University',
+    text: 'I studied economics. It is still how I start: what decision is being made, who is making it, and what would change their mind.',
+    stamp: 'Econ',
+    postmark: 'Provo',
+    tone: 'clay',
+  },
+  {
+    place: '2022 – 2026',
+    title: 'Strider Technologies',
+    text: 'As a data scientist and AI engineer, I matched hundreds of millions of company records and helped security teams find people with sensitive expertise.',
+    stamp: 'Data',
+    postmark: '2022',
+    tone: 'pine',
+  },
+  {
+    place: 'Salt Lake City, now',
+    title: 'On my own',
+    text: 'I build my own products and research, and I’m looking for a forward-deployed or AI engineering role.',
+    stamp: 'AI',
+    postmark: '2026',
+    tone: 'plum',
+  },
+] satisfies Parameters<typeof PostcardRoute>[0]['stops'];
 ---
 
 <PublicationLayout
@@ -13,6 +41,11 @@ import { sitePath } from '../lib/site-path.mjs';
       <div class="postcard-intro">
         <h1 id="about-title">About</h1>
         <p>I’m Tanner Kunz, a data scientist turned AI engineer in Salt Lake City.</p>
+        {/* ponytail: mockup placeholder until Tanner picks a photo; the caption is the only fact on it. */}
+        <figure class="polaroid">
+          <div class="polaroid-photo" role="img" aria-label="Placeholder for a photo of Tanner"><span>your photo here</span></div>
+          <figcaption>Tanner · Salt Lake City</figcaption>
+        </figure>
       </div>
 
       <div class="postcard-illustration">
@@ -49,6 +82,8 @@ import { sitePath } from '../lib/site-path.mjs';
         Turn postcard <span aria-hidden="true">↻</span>
       </button>
     </header>
+
+    <PostcardRoute stops={stops} />
 
     <div class="postcard-notes">
       <section id="background" class="postcard-note" aria-labelledby="background-heading" data-publication-item="background" data-publication-reveal>

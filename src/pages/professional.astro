@@ -1,10 +1,114 @@
 ---
 import PublicationLayout from '../layouts/PublicationLayout.astro';
 import PublicationProject from '../components/PublicationProject.astro';
+import ArchiveRoom from '../components/ArchiveRoom.astro';
+import FilingCabinet from '../components/FilingCabinet.astro';
 import { getPublishedProjects } from '../lib/projects';
 import { sitePath } from '../lib/site-path.mjs';
 
 const clients = (await getPublishedProjects()).filter(({ data }) => data.kind === 'client');
+
+// ponytail: mockup copy from the verified Strider facts; Tanner confirms the naming and the look-alike file before launch.
+const striderFiles = [
+  {
+    id: 'file-expertise',
+    tab: 'Expertise',
+    sector: 'Security teams at large banks and chipmakers',
+    title: 'Matching people to sensitive technologies',
+    rows: [
+      { label: 'Problem', text: 'Security teams needed to know who holds expertise in technologies that state-backed actors try to acquire.' },
+      { label: 'Built', text: 'A retrieval model over experience, publications and patents. A second model rates each match high, medium or low, and the results feed the client dashboard. I owned the method.' },
+      { label: 'Measured', text: 'Recall in the top 20 results.' },
+      { label: 'Result', figure: '97.5%', text: 'I presented it to customers’ security teams. They found it actionable, with new information on people already on their radar.' },
+    ],
+  },
+  {
+    id: 'file-records',
+    tab: 'Records',
+    sector: 'Strider’s core data',
+    title: 'Matching company records at scale',
+    rows: [
+      { label: 'Problem', text: 'Hundreds of millions of company records from business registries, trade data and data vendors, in many languages, with no shared ID.' },
+      { label: 'Built', text: 'A matching pipeline, built in a team of two. Uncertain matches go to a language model for review.' },
+      { label: 'Measured', text: 'Recall and precision on hand-labeled train and test sets.' },
+      { label: 'Result', figure: '71% → 83%', text: 'Recall rose 12 points, and precision rose from 86% to 90%.' },
+    ],
+    merge: true,
+  },
+  {
+    id: 'file-fairness',
+    tab: 'Bias tests',
+    sector: 'Internal model review',
+    title: 'Bias tests for a résumé screening model',
+    rows: [
+      { label: 'Problem', text: 'An AI model flagged résumés for possible fraud. Its inputs were already marked suspicious, so its flag rates must not lean toward any group.' },
+      { label: 'Built', text: 'A test framework for flag rates across groups, plus consistency and accuracy checks.' },
+      { label: 'Result', text: 'The model had to pass these tests before wider use.' },
+    ],
+  },
+  {
+    id: 'file-lookalike',
+    tab: 'Look-alike',
+    sector: 'A publicly traded defense contractor',
+    title: 'A look-alike candidate model',
+    rows: [
+      { label: 'Problem', text: 'Find look-alike candidates for a company of more than a thousand people.' },
+      { label: 'Built', text: 'A custom model that combines fixed attributes with embedded free text, built with the client’s head of HR.' },
+    ],
+  },
+];
+
+// Each drawer holds folders; the first is Strider, the rest come from confirmed facts only.
+const drawers = [
+  {
+    id: 'drawer-strider', tab: 'Strider', heading: 'Strider Technologies', headingId: 'strider-heading', years: '2022–2026',
+    intro: 'Data scientist and AI engineer at Strider, which identifies economic-security risks such as state-backed theft of intellectual property.',
+    files: striderFiles,
+  },
+  {
+    id: 'drawer-byu', tab: 'BYU', heading: 'Brigham Young University', headingId: 'byu-heading',
+    intro: 'Where I learned to start from the decision.',
+    files: [{
+      id: 'file-economics', tab: 'Economics', sector: 'Education', title: 'Economics, with a business management minor',
+      rows: [
+        { label: 'Degree', text: 'Economics.' },
+        { label: 'Minor', text: 'Business management.' },
+        { label: 'Kept', text: 'It is still how I approach a problem: what decision is being made, who is making it, and what would change their mind.' },
+      ],
+    }],
+  },
+  {
+    id: 'drawer-clients', tab: 'Clients', heading: 'Client files', headingId: 'clients-heading',
+    intro: 'Files go here once a client agrees to be shown.',
+    files: [{
+      id: 'file-clients', tab: 'Opening soon', sector: 'Consulting', title: 'Your workflow could be the first file',
+      rows: [
+        { label: 'Offer', text: 'I help teams turn data and AI ideas into useful systems, from clarifying the problem to evaluating the result.' },
+      ],
+      link: { href: 'mailto:tanner.kunz22@gmail.com', text: 'Tell me about your workflow' },
+    }],
+  },
+  {
+    id: 'drawer-skills', tab: 'Skills', heading: 'Skills', headingId: 'skills-heading',
+    intro: 'Tools I have used in real work, and how I help others use AI.',
+    files: [
+      {
+        id: 'file-tools', tab: 'Tools', sector: 'Data and ML', title: 'What I build with',
+        rows: [
+          { label: 'Data', text: 'Python, SQL, Polars, Databricks, Elasticsearch.' },
+          { label: 'Models', text: 'scikit-learn, PyTorch, embeddings and cross-encoders, language-model review steps.' },
+        ],
+      },
+      {
+        id: 'file-training', tab: 'AI training', sector: 'Strider analyst team', title: 'Teaching experts to use AI',
+        rows: [
+          { label: 'Ran', text: 'AI trainings for Strider’s analysts, who are language, country and subject experts.' },
+          { label: 'Role', text: 'Their go-to person for AI during an executive-led push to adopt it.' },
+        ],
+      },
+    ],
+  },
+] satisfies Parameters<typeof FilingCabinet>[0]['drawers'];
 ---
 
 <PublicationLayout
@@ -13,48 +117,19 @@ const clients = (await getPublishedProjects()).filter(({ data }) => data.kind ==
   section="professional"
 >
   <div class="publication-section professional-folio">
-    <header class="publication-masthead folio-masthead">
-      <h1 id="professional-title">Professional</h1>
-      <p>Data science and AI engineering at Strider Technologies and with clients.</p>
-    </header>
-
-    <article
-      id="strider"
-      class="folio-experience"
-      aria-labelledby="strider-heading"
-      data-publication-item="strider"
-      data-publication-reveal
-    >
-      <div class="folio-experience-copy">
-        <p class="publication-eyebrow">2022–2026</p>
-        <h2 id="strider-heading">Strider Technologies</h2>
-        <p>
-          From 2022 to early 2026, I worked as a data scientist and AI engineer at Strider Technologies.
-          I built pipelines that matched hundreds of millions of company records across business
-          registries, trade data and multilingual sources. Sending uncertain matches to a language
-          model for review improved both recall and precision.
-        </p>
-        <p>I also built the bias tests an AI resume-screening model had to pass before wider use.</p>
-        <a href={sitePath('/professional/strider')} class="publication-link">
-          Read about my Strider work <span aria-hidden="true">↗</span>
-        </a>
-      </div>
-
-      <dl class="folio-metrics">
-        <div>
-          <dt>Record-matching recall</dt>
-          <dd>71% <span>→</span> 83%</dd>
-        </div>
-        <div>
-          <dt>Record-matching precision</dt>
-          <dd>86% <span>→</span> 90%</dd>
-        </div>
-        <div>
-          <dt>Technical expertise retrieval recall in the top 20 results</dt>
-          <dd>97.5%</dd>
-        </div>
-      </dl>
-    </article>
+    <ArchiveRoom>
+      <article id="strider" class="archive-strider" aria-labelledby="strider-heading" data-publication-item="strider">
+        <FilingCabinet label="Filing cabinet drawers" drawers={drawers}>
+          <header slot="lead" class="archive-copy">
+            <h1 id="professional-title">Professional</h1>
+            <p>I turn messy records into answers security teams act on.</p>
+          </header>
+          <a href={sitePath('/professional/strider')} class="publication-link archive-link">
+            Read about my Strider work <span aria-hidden="true">↗</span>
+          </a>
+        </FilingCabinet>
+      </article>
+    </ArchiveRoom>
 
     <section
       id="client-work"

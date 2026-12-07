@@ -1,0 +1,33 @@
+{
+  "generator": "built-in image_gen",
+  "use_case": "product-mockup",
+  "requested_pixel_size": {
+    "width": 1200,
+    "height": 2000
+  },
+  "note": "The built-in image tool returned 897 x 1752 pixels for both final variants despite requesting 1200 x 2000 and attempting a canvas-sizing correction. Saved native PNGs without programmatic resampling. Actual transparency is present; no white-background fallback was used.",
+  "assets": [
+    {
+      "file": "cabinet-a.png",
+      "prompt": "Use case: product-mockup. Asset: high-quality photorealistic isolated steel filing cabinet cutout for a website scene, variant A. A single tall vertical filing cabinet, four identical evenly spaced fully closed drawers. Centered, perfectly symmetric straight-on front view, camera about five degrees above the cabinet looking slightly down, absolutely no yaw or roll, both sides symmetric. Deep forest-olive green powder-coated steel approximately #3d4b43, lightly worn edges and very fine realistic scratches, subtle photographic film grain. Each of the FOUR drawers has one centered brushed brass rectangular label holder containing a completely BLANK cream card, and one satin metal pull handle centered below the label holder. Small dark feet. Lighting: ONE hard warm overhead spotlight approximately 3200 K from above and slightly in front, bright top edge and drawer lips with realistic falloff toward the darker base. Photorealistic product photography with convincing steel, brass and satin metal materials. Actual transparent alpha PNG background: no room, no background color, no floor, no pedestal, no props, no visible spotlight or beam, no cast shadow extending beyond a very close contact shadow. Tall portrait composition, output 1200 x 2000 pixels. Frame full cabinet with all edges and feet intact, centered and about 3 percent transparent padding around the silhouette; never crop the cabinet. Absolutely NO text, letters, numbers, logos, watermarks or symbols anywhere, especially the cream label cards which must remain wholly blank. Generate one cabinet only.",
+      "edit_prompt": "Use case: product-mockup. Correct ONLY the output canvas dimensions and framing of this cabinet image. Deliver a PNG whose actual pixel canvas is exactly 1200 pixels wide by 2000 pixels high, with a genuine transparent alpha background. Preserve the cabinet design, four identical drawers, blank cream labels, materials, deep olive green color, brass label holders, satin metal handles, fine scratches, warm hard overhead spotlight and symmetric frontal view. Keep the entire object including its feet and all edges. Center and scale the complete cabinet proportionally to fit within the canvas with at least 3% transparent padding on each side (minimum 36 pixels left/right and 60 pixels top/bottom). Do not crop the transparent output canvas to the silhouette. The final PNG itself MUST remain 1200 x 2000 pixels. No added background, floor, text, labels, letters, numerals or logos. This is a canvas-sizing correction, all visual design details remain unchanged.",
+      "pixel_size": {
+        "width": 897,
+        "height": 1752
+      },
+      "has_alpha_channel": true,
+      "description": "Forest-olive cabinet with silver satin pulls, restrained wear and warm overhead highlights."
+    },
+    {
+      "file": "cabinet-b.png",
+      "prompt": "Use case: product-mockup\nAsset type: photorealistic transparent PNG website asset, variant B.\nPrimary request: One freestanding four-drawer vertical steel filing cabinet, full object alone, with exactly FOUR identical evenly spaced closed drawers.\nScene/backdrop: Genuine alpha transparency, no background and no floor. No cast shadow beyond tiny close contact immediately under the small dark feet. If actual transparency is impossible, use pure white instead; never draw checkerboard squares.\nComposition/framing: Tall portrait canvas 1200 x 2000 pixels. Straight-on, centered, perfectly symmetric product photograph. Camera approximately eye level with a very slight 5 degree downward view, no yaw and no roll, no oblique or three-quarter angle. Fully intact silhouette, no cropping, approximately 3 percent transparent padding. Consistent straight cabinet sides and horizontal drawer gaps.\nMaterials and color: Deep forest olive powder-coated steel, target base paint #3d4b43. Lightly worn edges with fine scratches and authentic subtle surface texture; variant B has a little extra fine edge wear while remaining well-kept, not distressed or rusty. Each drawer has one centered brushed brass rectangular label holder containing a completely BLANK cream card. One matching satin metal pull centered immediately below each label holder. Four consistent holder/pull pairs. Small dark feet.\nLighting: A single hard warm 3200K overhead spotlight positioned slightly in front, producing a bright top edge and bright drawer lips, warm metal highlights and clear light falloff toward the darker base. Realistic photographic materials and subtle film grain.\nConstraints: No text, no letters, no numbers, no logos, no watermark, no writing or marks on the cream label cards. No scene, props, wall, floor, floating decorative elements or extended cast shadow. Preserve exact four-drawer count and symmetry.",
+      "edit_prompt": "Use case: product-mockup. Correct only the framing and cutout of this cabinet variant B. Keep its exact design, four identical drawers, blank cream label cards, brushed brass holders, satin metal handles, deep forest-olive green steel, fine wear, photographic texture, perfectly symmetric frontal view and warm hard overhead spotlight. Output actual transparent PNG with a canvas exactly 1200 pixels wide and 2000 pixels high. Scale the entire cabinet proportionally and center it with at least 3% truly transparent padding on every side, including at least 60 pixels above its top and below its intact feet. Preserve all object edges. Remove all detached colored fringe artifacts in the transparent area, especially above the cabinet top: outside the cabinet silhouette must be clean alpha zero. Do not crop the PNG canvas tightly to the cabinet. Keep all four cream cards completely blank, no text, letters, numerals or logos. No floor or background. This is a framing/cutout correction; preserve the cabinet itself.",
+      "pixel_size": {
+        "width": 897,
+        "height": 1752
+      },
+      "has_alpha_channel": true,
+      "description": "Forest-olive cabinet with warmer metal reflections and slightly stronger edge wear."
+    }
+  ]
+}

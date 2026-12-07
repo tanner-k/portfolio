@@ -1,0 +1,854 @@
+---
+import RecordMerge from './RecordMerge.astro';
+import { cabinetFrame, drawerBoxes, drawerPercent, labelCard } from '../lib/archive-geometry.mjs';
+import { sitePath } from '../lib/site-path.mjs';
+
+interface Row {
+  label: string;
+  text: string;
+  figure?: string;
+}
+
+interface CaseFile {
+  id: string;
+  /** Written on the folder's tab. */
+  tab: string;
+  sector: string;
+  title: string;
+  rows: Row[];
+  merge?: boolean;
+  link?: { href: string; text: string };
+}
+
+interface Drawer {
+  id: string;
+  /** Short enough to hand-write on the drawer's label card. */
+  tab: string;
+  heading: string;
+  headingId: string;
+  years?: string;
+  intro: string;
+  files: CaseFile[];
+}
+
+interface Props {
+  label: string;
+  drawers: Drawer[];
+}
+
+const { label, drawers } = Astro.props;
+const number = (index: number) => String(index + 1).padStart(2, '0');
+const art = (name: string) => sitePath(`/images/professional/archive/${name}`);
+const sceneVars = [
+  `--tex-manila: url('${art('manila.webp')}')`,
+  `--tex-paper: url('${art('paper.webp')}')`,
+  `--tex-stamp: url('${art('stamp-grunge.webp')}')`,
+  `--tex-open-folder: url('${art('open-folder.webp')}')`,
+  `--card-left: ${labelCard.left * 100}%`,
+  `--card-top: ${labelCard.top * 100}%`,
+  `--card-width: ${labelCard.width * 100}%`,
+  `--card-height: ${labelCard.height * 100}%`,
+].join('; ');
+const dust = [{ x: -2.5, y: -0.6 }, { x: 0, y: -1.1 }, { x: 2.5, y: -0.5 }];
+---
+
+<div class="cabinet-layout" data-cabinet style={sceneVars}>
+  <div class="cabinet-spot" data-cabinet-spot>
+    <img class="cabinet-beam" data-archive-light src={art('beam.webp')} alt="" decoding="async" />
+    <div class="cabinet-pool" data-archive-light aria-hidden="true"></div>
+    <div class="cabinet-shadow" data-cabinet-shadow aria-hidden="true"></div>
+    {dust.map(({ x, y }, index) => (
+      <img class="cabinet-dust" data-archive-dust data-x={x} data-y={y} src={art(`dust-${index + 1}.webp`)} alt="" decoding="async" />
+    ))}
+
+    <div class="cabinet-fall" data-cabinet-fall>
+      <div class="cabinet" style={`aspect-ratio: ${cabinetFrame.width} / ${cabinetFrame.height}`}>
+        <img class="cabinet-photo" data-archive-image src={art('cabinet.webp')} alt="" width={cabinetFrame.width} height={cabinetFrame.height} fetchpriority="high" />
+        <div class="cabinet-drawers" data-drawers aria-label={label}>
+          {drawers.map((drawer, index) => {
+            const box = drawerPercent(drawerBoxes[index]!);
+            return (
+              <a
+                class="drawer"
+                href={`#${drawer.id}`}
+                id={`${drawer.id}-tab`}
+                data-drawer
+                style={`left: ${box.left}; top: ${box.top}; width: ${box.width}; height: ${box.height}`}
+              >
+                <span class="drawer-front">
+                  <img class="drawer-face" src={art(`drawer-${index + 1}.webp`)} alt="" decoding="async" />
+                  <span class="drawer-label">{drawer.tab}</span>
+                </span>
+              </a>
+            );
+          })}
+        </div>
+        {/* The open drawer: a photo of the drawer pulled toward you, with hanging folders between its
+            back and its front. The front is the same photo again, clipped, so folders sit inside. */}
+        {drawers.map((drawer, index) => {
+          // The pulled-out front sits 12% (of cabinet height) lower than its slot, as it is nearer to you.
+          // Anything above the slot's top edge is still inside the cabinet, so it is clipped away.
+          const box = drawerBoxes[index]!;
+          const slotTop = (box.top / cabinetFrame.height) * 100;
+          const slotBottom = ((box.top + box.height) / cabinetFrame.height) * 100;
+          const height = 112 * (2 / 3) * (cabinetFrame.width / cabinetFrame.height);
+          const top = slotBottom + 12 - 0.935 * height;
+          const clip = ((slotTop - top) / height) * 100;
+          return (
+            <div class="open-drawer" data-tray={drawer.id} style={`top: ${top.toFixed(3)}%; --clip: ${clip.toFixed(3)}%`} hidden>
+              <img class="open-drawer-photo" src={art('open-drawer.webp')} alt="" decoding="async" />
+              <ul class="open-drawer-files" aria-label={`Folders in the ${drawer.tab} drawer`}>
+                {drawer.files.map((file, i) => (
+                  <li style={`--i: ${i}; --n: ${drawer.files.length}`} class:list={{ flip: i % 2 === 1 }}>
+                    <a class="hanging-folder" href={`#${file.id}`} data-folder tabindex="-1" aria-hidden="true">
+                      <img src={art('hanging-folder.webp')} alt="" decoding="async" />
+                    </a>
+                    {/* Tabs sit above every folder's papers, so none is hidden by the folder in front. */}
+                    <a class="hanging-tab" href={`#${file.id}`} data-folder style={`background-image: url('${art('hanging-folder.webp')}')`}>{file.tab}</a>
+                  </li>
+                ))}
+              </ul>
+              <img class="open-drawer-photo open-drawer-front" data-drawer-shut src={art('open-drawer.webp')} alt="" decoding="async" />
+              <span class="open-drawer-label" aria-hidden="true">{drawer.tab}</span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  </div>
+
+  <div class="cabinet-files" data-archive-reveal>
+    <slot name="lead" />
+    {drawers.map((drawer) => (
+      <section class="drawer-panel" id={drawer.id} aria-labelledby={drawer.headingId} data-drawer-panel>
+        <div class="cabinet-heading">
+          <h2 id={drawer.headingId}>{drawer.heading}</h2>
+          {drawer.years && <span>{drawer.years}</span>}
+        </div>
+        <p class="drawer-intro">{drawer.intro}</p>
+
+        <p class="drawer-hint" data-drawer-hint hidden>Pick a folder in the open drawer.</p>
+
+        {drawer.files.map((file, index) => (
+          <article class="folder" id={file.id} aria-labelledby={`${file.id}-title`} data-file>
+            <button type="button" class="folder-close" data-folder-close hidden>
+              <span aria-hidden="true">←</span> Back to the drawer
+            </button>
+            <div class="folder-sheet">
+              <div class="file-page file-page--left">
+                <p class="folder-meta"><span>File {number(index)} · {file.tab}</span><span>{file.sector}</span></p>
+                <h3 id={`${file.id}-title`}>{file.title}</h3>
+                {file.merge && <div class="folder-figure"><RecordMerge /></div>}
+              </div>
+              <div class="file-page file-page--right">
+              <dl>
+                {file.rows.map(({ label, text, figure }) => (
+                  <div class:list={['folder-row', { 'folder-row--result': label === 'Result' }]}>
+                    <dt><span class="folder-stamp">{label}</span></dt>
+                    <dd>{figure && <strong>{figure}</strong>}{text}</dd>
+                  </div>
+                ))}
+              </dl>
+              {file.link && <a class="folder-link" href={file.link.href}>{file.link.text}</a>}
+              </div>
+            </div>
+          </article>
+        ))}
+      </section>
+    ))}
+    <slot />
+  </div>
+  <div class="file-backdrop" data-file-backdrop hidden></div>
+</div>
+
+<style>
+  .cabinet-layout {
+    --manila: #eadcb8;
+    --brass: #e8c77d;
+    display: grid;
+    gap: clamp(2.5rem, 5vw, 4.5rem);
+    align-items: start;
+  }
+
+  /* The cabinet, its light and its shadow move as one spot on the floor. */
+  .cabinet-spot {
+    position: relative;
+    justify-self: center;
+    width: min(17.5rem, 58vw);
+    /* Room above and beside it for the open drawer, which is drawn larger than the cabinet. */
+    margin-block-start: 6rem;
+    margin-inline: 3rem;
+  }
+
+  .cabinet-beam,
+  .cabinet-pool,
+  .cabinet-shadow,
+  .cabinet-dust {
+    position: absolute;
+    max-width: none;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  /* beam.webp is 2:3 and its pool's center sits 10% up from the bottom: 10% of 57rem. */
+  .cabinet-beam {
+    inset-inline-start: 50%;
+    inset-block-end: -5.7rem;
+    width: 38rem;
+    height: auto;
+    translate: -50% 0;
+  }
+
+  .cabinet-pool {
+    inset-inline-start: 50%;
+    inset-block-end: -2.4rem;
+    width: 30rem;
+    height: 6rem;
+    translate: -50% 0;
+    background: radial-gradient(closest-side, #fff4d026, transparent);
+  }
+
+  .cabinet-shadow {
+    inset-inline: 2% 2%;
+    inset-block-end: -0.7rem;
+    height: 1.8rem;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, #000000e6, #00000080 60%, transparent);
+  }
+
+  .cabinet-dust {
+    z-index: 2;
+    inset-inline-start: 50%;
+    inset-block-end: -2.6rem;
+    width: 34rem;
+    height: auto;
+    translate: -50% 0;
+    opacity: 0;
+    transform-origin: 50% 100%;
+  }
+
+  .cabinet-fall {
+    position: relative;
+    transform-origin: 50% 100%;
+  }
+
+  .cabinet {
+    position: relative;
+    width: 100%;
+  }
+
+  .cabinet-photo {
+    display: block;
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 1.4rem 1.6rem #000c);
+  }
+
+  .drawer {
+    position: absolute;
+    container-type: inline-size;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .drawer-front {
+    position: absolute;
+    inset: 0;
+    transition: scale 320ms cubic-bezier(0.2, 0.8, 0.2, 1), translate 320ms cubic-bezier(0.2, 0.8, 0.2, 1), filter 320ms ease;
+  }
+
+  /* The drawer's own photo, shown only when it moves, so it lines up with the cabinet underneath. */
+  .drawer-face {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 120ms ease;
+  }
+
+  .drawer-label {
+    position: absolute;
+    left: var(--card-left);
+    top: var(--card-top);
+    width: var(--card-width);
+    height: var(--card-height);
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    color: #2b2418;
+    font: 500 6.4cqi / 1 var(--paper-hand);
+    white-space: nowrap;
+    rotate: -1.5deg;
+  }
+
+  .drawer:hover .drawer-front {
+    filter: brightness(1.12);
+  }
+
+  .drawer:focus-visible {
+    outline: 2px solid var(--brass);
+    outline-offset: 3px;
+  }
+
+  .drawer[aria-selected='true'] {
+    z-index: 1;
+  }
+
+  /* An open drawer leaves a dark opening in the cabinet. */
+  .drawer[aria-selected='true']::before {
+    position: absolute;
+    inset: 0;
+    background: #040504;
+    box-shadow: inset 0 0.6rem 1.2rem #000, inset 0 -0.2rem 0.4rem #ffffff0d;
+    content: '';
+  }
+
+  .drawer[aria-selected='true'] .drawer-front {
+    opacity: 0;
+  }
+
+  .drawer:hover .drawer-face {
+    opacity: 1;
+  }
+
+  /* Right column */
+  .cabinet-files {
+    display: grid;
+    gap: 1.25rem;
+    min-width: 0;
+  }
+
+  .drawer-panel {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .cabinet-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.3rem 1rem;
+    padding-block-start: 1rem;
+    border-block-start: 1px solid #ffffff1f;
+  }
+
+  .cabinet-heading h2 {
+    margin: 0;
+    color: #f2f5f1;
+    font: 500 clamp(1.4rem, 2.6vw, 1.9rem) / 1.1 var(--display-family);
+    letter-spacing: -0.03em;
+  }
+
+  .cabinet-heading span {
+    color: var(--brass);
+    font: 700 0.75rem / 1 ui-monospace, 'SF Mono', Menlo, monospace;
+    letter-spacing: 0.1em;
+  }
+
+  .drawer-intro {
+    color: #b9c5bd;
+  }
+
+  .drawer-hint {
+    color: var(--brass);
+    font: 500 1.25rem / 1.2 var(--paper-hand);
+  }
+
+  /* open-drawer.webp is 3:2; its front's bottom edge sits at 93.5% of its height, its front's top at 38.6%.
+     The pulled-out drawer is drawn larger than the cabinet, as it is closer to you. */
+  .open-drawer {
+    position: absolute;
+    z-index: 3;
+    left: -6%;
+    width: 112%;
+    aspect-ratio: 3 / 2;
+    clip-path: inset(var(--clip) -20% -20% -20%);
+    pointer-events: none;
+  }
+
+  [data-cabinet='tabs'] .open-drawer:not([hidden]) {
+    animation: drawer-slide 460ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  @keyframes drawer-slide {
+    from { scale: 0.93; translate: 0 -9%; filter: brightness(0.5); }
+  }
+
+  .open-drawer-photo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 1.4rem 1.2rem #000d);
+  }
+
+  /* The label card on the open drawer's front: x 38.4%-61.6%, y 49.5%-65.6%. */
+  .open-drawer-label {
+    position: absolute;
+    left: 38.4%;
+    top: 49.5%;
+    width: 23.2%;
+    height: 16.1%;
+    display: grid;
+    place-items: center;
+    color: #2b2418;
+    font: 500 clamp(0.9rem, 1.5vw, 1.2rem) / 1 var(--paper-hand);
+    rotate: -1.5deg;
+  }
+
+  .open-drawer-front {
+    clip-path: inset(38.6% 0 0 0);
+    filter: none;
+    pointer-events: auto;
+    cursor: pointer;
+  }
+
+  /* Folders hang between the rails, back to front; each lower one is nearer to you. */
+  .open-drawer-files {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    /* Folders end at the drawer front's top edge (38.6% down); below that they're inside the drawer. */
+    clip-path: inset(-50% -10% 61.4% -10%);
+  }
+
+  .open-drawer-files li {
+    position: absolute;
+    left: 12%;
+    width: 76%;
+    aspect-ratio: 3 / 2;
+    /* Back folders stand taller than the drawer; each tab clears the folder in front of it. */
+    top: calc(4% + var(--i) * (21% / max(var(--n) - 1, 1)) + (4 - var(--n)) * 5%);
+    margin-left: calc((var(--i) - (var(--n) - 1) / 2) * 2.3%);
+  }
+
+  .hanging-folder {
+    position: absolute;
+    inset: 0;
+    display: block;
+    color: #3b3018;
+    text-decoration: none;
+    pointer-events: auto;
+    transition: translate 260ms cubic-bezier(0.2, 0.8, 0.2, 1), filter 260ms ease;
+    filter: brightness(calc(0.7 + var(--i) * 0.3 / max(var(--n) - 1, 1)));
+  }
+
+  .hanging-folder img {
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 -0.3rem 0.5rem #0008);
+  }
+
+  .flip .hanging-folder img {
+    scale: -1 1;
+  }
+
+  /* The blank tab in the render: x 9.8%-30.3%, y 6.6%-15.6% (mirrored on flipped folders). */
+  .hanging-tab {
+    position: absolute;
+    z-index: 10;
+    left: 10%;
+    top: 7.4%;
+    width: 20%;
+    height: 7.6%;
+    /* The tab cut from the folder photo: 500% x 1316% of the tab, shifted to x 10%, y 7.4% of the folder. */
+    background-size: 500% 1316%;
+    background-position: 12.5% 8%;
+    background-repeat: no-repeat;
+    color: #2b2418;
+    text-decoration: none;
+    pointer-events: auto;
+    transition: translate 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    font: 500 clamp(0.72rem, 1.1vw, 0.9rem) / 1 var(--paper-hand);
+    color: #2b2418;
+    white-space: nowrap;
+  }
+
+  .flip .hanging-tab {
+    left: 70%;
+  }
+
+  /* Hovering a folder or its tab lifts both. */
+  .open-drawer-files li:has(:hover, :focus-visible) .hanging-folder {
+    translate: 0 -9%;
+    filter: brightness(1.1);
+  }
+
+  .open-drawer-files li:has(:hover, :focus-visible) .hanging-tab {
+    translate: 0 -118%;
+  }
+
+  .hanging-tab:focus-visible {
+    outline: 2px solid var(--brass);
+    outline-offset: 1px;
+  }
+
+  /* An opened file floats in front of the room. */
+  .file-backdrop {
+    position: fixed;
+    z-index: 40;
+    inset: 0;
+    background: #000000b3;
+    backdrop-filter: blur(3px);
+  }
+
+  @media (min-width: 48rem) {
+    /* open-folder.webp is 3:2; its left paper is x 7.7%-46.4%, y 9.3%-88.4%; the right x 53%-93.8%, y 10.7%-89.8%. */
+    [data-cabinet='tabs'] .folder[data-open] {
+      width: min(66rem, 94vw) !important;
+      aspect-ratio: 3 / 2;
+      max-height: none !important;
+      padding: 0 !important;
+      border: 0 !important;
+      overflow: visible !important;
+      background: var(--tex-open-folder) center / contain no-repeat !important;
+      box-shadow: none !important;
+    }
+
+    [data-cabinet='tabs'] .folder[data-open]::before { content: none; }
+
+    [data-cabinet='tabs'] .folder[data-open] .folder-sheet {
+      position: absolute;
+      inset: 0;
+      padding: 0;
+      border: 0;
+      background: none;
+      box-shadow: none;
+      rotate: 0deg;
+    }
+
+    [data-cabinet='tabs'] .folder[data-open] .file-page {
+      position: absolute;
+      overflow: auto;
+      padding: 2.2% 2.6%;
+      font-size: 0.92rem;
+      scrollbar-width: thin;
+    }
+
+    [data-cabinet='tabs'] .folder[data-open] .file-page--left { left: 7.7%; top: 9.3%; width: 38.7%; height: 79.1%; }
+    [data-cabinet='tabs'] .folder[data-open] .file-page--right { left: 53%; top: 10.7%; width: 40.8%; height: 79.1%; rotate: -1.2deg; }
+    [data-cabinet='tabs'] .folder[data-open] .folder-row { grid-template-columns: 1fr; padding-block: 0.6rem; }
+    [data-cabinet='tabs'] .folder[data-open] h3 { font-size: clamp(1.3rem, 2.2vw, 1.8rem); }
+    [data-cabinet='tabs'] .folder[data-open] .folder-close { position: absolute; top: -3.4rem; left: 0; }
+  }
+
+  [data-cabinet='tabs'] .folder[data-open] {
+    position: fixed;
+    z-index: 41;
+    inset: 50% auto auto 50%;
+    width: min(46rem, calc(100vw - 2rem));
+    max-height: calc(100svh - 3rem);
+    margin: 0;
+    overflow: auto;
+    translate: -50% -50%;
+  }
+
+  /* An opened file */
+  .folder {
+    position: relative;
+    margin-block-start: 1.1rem;
+    padding: clamp(0.6rem, 2vw, 1.1rem);
+    border: 1px solid #c9b78a;
+    border-radius: 0 0.5rem 0.5rem 0.5rem;
+    background: var(--tex-manila) 0 0 / 22rem, var(--manila);
+    box-shadow: 0 1.6rem 2.8rem -1.6rem #000;
+  }
+
+  .folder::before {
+    position: absolute;
+    inset-block-end: 100%;
+    inset-inline-start: -1px;
+    width: 9rem;
+    height: 1.1rem;
+    border: 1px solid #c9b78a;
+    border-block-end: 0;
+    border-radius: 0.5rem 0.5rem 0 0;
+    background: inherit;
+    content: '';
+  }
+
+  .folder:focus-visible {
+    outline: 2px solid var(--brass);
+    outline-offset: 3px;
+  }
+
+  .folder-close {
+    display: inline-flex;
+    gap: 0.4rem;
+    align-items: center;
+    min-height: 2.75rem;
+    margin-block-end: 0.5rem;
+    padding: 0 0.9rem;
+    border: 1px solid #b9a675;
+    border-radius: 99px;
+    color: #3b3018;
+    background: #f6edd3;
+    font: 600 0.85rem / 1 var(--body-family);
+    cursor: pointer;
+  }
+
+  .folder-close:focus-visible {
+    outline: 2px solid var(--brass);
+    outline-offset: 2px;
+  }
+
+  .folder-sheet {
+    padding: clamp(1.1rem, 3.2vw, 2.2rem);
+    border: 1px solid #d9d2bf;
+    color: var(--pub-ink);
+    background: var(--tex-paper) 0 0 / 20rem, var(--pub-paper);
+    box-shadow: 0 0.35rem 0.9rem -0.6rem #3b301599;
+    rotate: -0.35deg;
+  }
+
+  .folder-meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.3rem 1rem;
+    color: var(--pub-muted);
+    font: 700 0.72rem / 1.4 ui-monospace, 'SF Mono', Menlo, monospace;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  h3 {
+    margin-block: 0.5rem 1.1rem;
+    color: var(--pub-ink);
+    font: 500 clamp(1.45rem, 3vw, 2.05rem) / 1.12 var(--display-family);
+    letter-spacing: -0.03em;
+  }
+
+  dl {
+    margin: 0;
+  }
+
+  .folder-row {
+    display: grid;
+    gap: 0.4rem 1.5rem;
+    padding-block: 0.85rem;
+    border-block-start: 1px solid #14352b1f;
+  }
+
+  dt {
+    margin: 0;
+  }
+
+  .folder-stamp {
+    display: inline-block;
+    padding: 0.22rem 0.55rem;
+    border: 2px solid currentColor;
+    border-radius: 3px;
+    color: var(--pub-accent);
+    font: 800 0.68rem / 1.2 ui-monospace, 'SF Mono', Menlo, monospace;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    opacity: 0.9;
+    rotate: -3deg;
+    mask: var(--tex-stamp) luminance 0 0 / 9rem;
+  }
+
+  .folder-row:nth-child(even) .folder-stamp {
+    rotate: 2deg;
+    mask-position: 3rem 1rem;
+  }
+
+  .folder-row--result .folder-stamp {
+    color: #b4532f;
+  }
+
+  dd {
+    margin: 0;
+    color: var(--pub-muted);
+  }
+
+  dd strong {
+    display: block;
+    margin-block-end: 0.3rem;
+    color: var(--pub-ink);
+    font: 500 clamp(1.9rem, 5vw, 2.8rem) / 1 var(--display-family);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.03em;
+  }
+
+  .folder-link {
+    display: inline-block;
+    margin-block-start: 1rem;
+    color: var(--pub-accent);
+    font-weight: 700;
+    text-decoration: underline;
+  }
+
+  .folder-figure {
+    max-width: 24rem;
+    margin-block-start: 1.2rem;
+  }
+
+  @media (min-width: 40rem) {
+    .folder-row {
+      grid-template-columns: 8.5rem minmax(0, 1fr);
+      align-items: baseline;
+    }
+  }
+
+  @media (min-width: 56rem) {
+    .cabinet-layout {
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+
+  }
+
+  /* The file rises out of the drawer, then opens: a same-page view transition morphs folder into sheet. */
+  ::view-transition-group(archive-file) {
+    animation-duration: 560ms;
+    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .drawer-front,
+    .drawer-face,
+    .hanging-folder { transition: none; }
+  }
+</style>
+
+<style is:global>
+  /* While a file is open, the site header steps out of the way. */
+  body[data-file-open] :is(.publication-header, .publication-back) {
+    visibility: hidden;
+  }
+</style>
+
+<script>
+  // Without JavaScript the trays stay hidden and every file is shown in order beside the cabinet.
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  type TransitionDocument = Document & { startViewTransition?: (update: () => void) => { finished: Promise<void> } };
+
+  // Morph one element into another; a plain swap when view transitions or motion aren't available.
+  async function morph(from: HTMLElement, to: HTMLElement, swap: () => void, lift = false) {
+    const doc = document as TransitionDocument;
+    if (!doc.startViewTransition || reducedMotion.matches) { swap(); return; }
+    if (lift) {
+      // The folder rises out of the drawer before it opens.
+      await from.animate([{ translate: '0 0' }, { translate: '0 -3.2rem', scale: '1.04' }], { duration: 260, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)', fill: 'forwards' }).finished;
+    }
+    from.style.viewTransitionName = 'archive-file';
+    const transition = doc.startViewTransition(() => {
+      from.style.viewTransitionName = '';
+      from.getAnimations().forEach((animation) => animation.cancel());
+      swap();
+      to.style.viewTransitionName = 'archive-file';
+    });
+    await transition.finished.catch(() => {});
+    to.style.viewTransitionName = '';
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-cabinet]').forEach((root) => {
+    const list = root.querySelector<HTMLElement>('[data-drawers]');
+    const backdrop = root.querySelector<HTMLElement>('[data-file-backdrop]');
+    const drawers = [...root.querySelectorAll<HTMLAnchorElement>('[data-drawer]')];
+    const panels = drawers.map((drawer) => root.querySelector<HTMLElement>(drawer.hash));
+    const trays = drawers.map((drawer) => root.querySelector<HTMLElement>(`[data-tray="${drawer.hash.slice(1)}"]`));
+    if (!list || !backdrop || !drawers.length || panels.some((panel) => !panel) || trays.some((tray) => !tray)) return;
+    let openFile: { file: HTMLElement; folder: HTMLElement } | undefined;
+
+    const closeFile = async () => {
+      if (!openFile) return;
+      const { file, folder } = openFile;
+      openFile = undefined;
+      await morph(file, folder, () => {
+        file.hidden = true;
+        delete file.dataset.open;
+        backdrop.hidden = true;
+        delete document.body.dataset.fileOpen;
+      });
+      folder.focus({ preventScroll: true });
+    };
+
+    const selectDrawer = (index: number, { focus = false } = {}) => {
+      if (openFile) { openFile.file.hidden = true; delete openFile.file.dataset.open; backdrop.hidden = true; delete document.body.dataset.fileOpen; openFile = undefined; }
+      panels[index]!.querySelector<HTMLElement>('[data-drawer-hint]')!.textContent = 'Pick a folder in the open drawer.';
+      drawers.forEach((drawer, i) => {
+        drawer.setAttribute('aria-selected', String(i === index));
+        drawer.tabIndex = i === index ? 0 : -1;
+        panels[i]!.hidden = i !== index;
+        trays[i]!.hidden = i !== index;
+      });
+      if (focus) drawers[index]!.focus();
+    };
+
+    // Slide the open drawer back in; the last panel stays, with a hint to pull another.
+    const shutDrawer = async () => {
+      const index = drawers.findIndex((drawer) => drawer.getAttribute('aria-selected') === 'true');
+      if (index < 0) return;
+      const tray = trays[index]!;
+      if (!reducedMotion.matches && tray.animate) {
+        await tray.animate([{}, { scale: '0.93', translate: '0 -9%', filter: 'brightness(0.5)', opacity: 0 }], { duration: 280, easing: 'cubic-bezier(0.4, 0, 1, 1)' }).finished.catch(() => {});
+      }
+      tray.hidden = true;
+      drawers[index]!.setAttribute('aria-selected', 'false');
+      const hint = panels[index]!.querySelector<HTMLElement>('[data-drawer-hint]');
+      if (hint) hint.textContent = 'Pull a drawer to open it.';
+    };
+
+    list.setAttribute('role', 'tablist');
+    list.setAttribute('aria-orientation', 'vertical');
+    drawers.forEach((drawer, i) => {
+      drawer.setAttribute('role', 'tab');
+      drawer.setAttribute('aria-controls', panels[i]!.id);
+      panels[i]!.setAttribute('role', 'tabpanel');
+      panels[i]!.setAttribute('aria-labelledby', drawer.id);
+      panels[i]!.querySelector<HTMLElement>('[data-drawer-hint]')!.hidden = false;
+      drawer.addEventListener('click', (event) => {
+        event.preventDefault();
+        void (drawer.getAttribute('aria-selected') === 'true' ? shutDrawer() : selectDrawer(i));
+      });
+      trays[i]!.querySelector('[data-drawer-shut]')?.addEventListener('click', () => void shutDrawer());
+    });
+    list.addEventListener('keydown', (event) => {
+      const current = drawers.indexOf(document.activeElement as HTMLAnchorElement);
+      const steps: Record<string, number> = {
+        ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1, Home: -current, End: drawers.length - 1 - current,
+      };
+      if (current < 0 || !(event.key in steps)) return;
+      event.preventDefault();
+      selectDrawer((current + steps[event.key]! + drawers.length) % drawers.length, { focus: true });
+    });
+
+    // A folder in the tray lifts out and opens into its file, floating over the room.
+    root.querySelectorAll<HTMLAnchorElement>('[data-folder]').forEach((folder) => {
+      const file = root.querySelector<HTMLElement>(folder.hash);
+      if (!file) return;
+      file.hidden = true;
+      file.tabIndex = -1;
+      file.setAttribute('role', 'dialog');
+      file.setAttribute('aria-modal', 'true');
+      const close = file.querySelector<HTMLButtonElement>('[data-folder-close]')!;
+      close.hidden = false;
+      close.addEventListener('click', () => void closeFile());
+      folder.addEventListener('click', async (event) => {
+        event.preventDefault();
+        if (openFile) return;
+        const body = folder.closest('li')?.querySelector<HTMLElement>('.hanging-folder') ?? folder;
+        openFile = { file, folder: body };
+        await morph(body, file, () => {
+          backdrop.hidden = false;
+          document.body.dataset.fileOpen = '';
+          file.dataset.open = '';
+          file.hidden = false;
+        }, true);
+        close.focus({ preventScroll: true });
+      });
+    });
+    backdrop.addEventListener('click', () => void closeFile());
+    addEventListener('keydown', (event) => { if (event.key === 'Escape') void closeFile(); });
+
+    root.dataset.cabinet = 'tabs';
+    selectDrawer(0);
+  });
+</script>

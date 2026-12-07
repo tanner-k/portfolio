@@ -66,7 +66,6 @@
 }
 
 .publication-project-copy,
-.folio-experience-copy,
 .journal-feature-copy,
 .journal-note,
 .postcard-note {
@@ -74,7 +73,6 @@
 }
 
 .publication-project-copy > * + *,
-.folio-experience-copy > * + *,
 .journal-feature-copy > * + *,
 .journal-note > * + *,
 .postcard-note > * + * {
@@ -105,63 +103,44 @@
 
 /* Professional folio */
 
-.folio-masthead {
-  padding-block: clamp(1.3rem, 4vw, 2.75rem);
-  border-block: 1px solid var(--pub-rule);
+/* Professional: the dark archive room at the top (see ArchiveRoom and FilingCabinet). */
+.archive-copy h1 {
+  color: #e8c77d;
+  font: 700 0.85rem / 1.2 var(--body-family);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
 }
 
-.folio-experience {
-  display: grid;
-  gap: clamp(1.5rem, 4vw, 3.5rem);
-  padding: clamp(1.15rem, 4vw, 3.5rem);
-  border: 1px solid var(--pub-rule);
-  border-inline-start: 0.35rem solid var(--pub-accent);
-  background: var(--pub-paper);
-  box-shadow: 0 1rem 2.6rem -1.8rem #14352b55;
+.archive-copy p {
+  max-width: 22ch;
+  margin-block-start: 0.6rem;
+  color: #f2f5f1;
+  font: 500 clamp(2.1rem, 4.6vw, 3.6rem) / 1.04 var(--display-family);
+  letter-spacing: -0.04em;
+  text-wrap: balance;
 }
 
-.folio-experience-copy > p:not(.publication-eyebrow),
+.archive-strider p.archive-intro,
+.archive-strider p.archive-note {
+  color: #b9c5bd;
+}
+
+.archive-strider .publication-link.archive-link {
+  color: #e8c77d;
+  text-decoration-color: #e8c77d80;
+}
+
 .folio-client-intro p {
   color: var(--pub-muted);
 }
 
-.folio-metrics {
-  align-self: start;
-  min-width: 0;
-  padding: 0.2rem clamp(0.95rem, 3vw, 1.65rem);
-  color: #f7faf5;
-  background: var(--pub-ink);
-}
-
-.folio-metrics > div {
-  display: grid;
-  gap: 0.35rem;
-  padding-block: clamp(0.85rem, 2.5vw, 1.4rem);
-}
-
-.folio-metrics > div + div {
-  border-block-start: 1px solid #ffffff4d;
-}
-
-.folio-metrics dt {
-  font-size: 0.85rem;
-  line-height: 1.35;
-}
-
-.folio-metrics dd {
-  font: 500 clamp(1.48rem, 4vw, 2.25rem) / 1.1 var(--display-family);
-  font-variant-numeric: tabular-nums;
-}
-
-.folio-metrics dd span {
-  color: #a9cfbc;
-}
-
+/* An empty folder, waiting for the first client who agrees to be shown. */
 .folio-client-intro {
   display: grid;
   gap: 0.8rem 2rem;
-  padding-block: clamp(1rem, 3vw, 1.75rem);
-  border-block: 1px solid var(--pub-rule);
+  padding: clamp(1.1rem, 3vw, 2rem);
+  border: 2px dashed var(--pub-rule);
+  border-radius: 0 0.5rem 0.5rem 0.5rem;
 }
 
 .folio-client-intro a {
@@ -328,6 +307,62 @@
   letter-spacing: -0.035em;
 }
 
+.postcard-intro .polaroid {
+  position: relative;
+  width: min(13rem, 70%);
+  margin: 1.8rem 0 0.4rem 0.6rem;
+  padding: 0.6rem 0.6rem 0;
+  background: #fff;
+  box-shadow: 0 0.9rem 1.6rem -0.9rem #593d3999, 0 0 0 1px #593d3914;
+  rotate: -4deg;
+  transition: rotate 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.postcard-intro .polaroid:hover {
+  rotate: -1.5deg;
+}
+
+/* A strip of translucent tape holding the photo to the postcard. */
+.postcard-intro .polaroid::before {
+  position: absolute;
+  inset-block-start: -0.8rem;
+  inset-inline-start: 50%;
+  width: 5.5rem;
+  height: 1.6rem;
+  translate: -50% 0;
+  rotate: 5deg;
+  background: #f3e6cfc4;
+  box-shadow: 0 1px 2px #593d3926;
+  content: '';
+}
+
+.polaroid-photo {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  background:
+    radial-gradient(circle at 50% 38%, #fffefb55 0 18%, transparent 18.5%),
+    radial-gradient(ellipse at 50% 100%, #fffefb55 0 38%, transparent 38.5%),
+    linear-gradient(160deg, var(--pub-wash), var(--pub-rule));
+}
+
+.polaroid-photo span {
+  color: var(--pub-muted);
+  font: 500 1.2rem / 1 var(--paper-hand);
+  translate: 0 3.4rem;
+}
+
+.postcard-intro .polaroid figcaption {
+  padding-block: 0.55rem 0.7rem;
+  color: var(--pub-ink);
+  font: 500 1.35rem / 1.1 var(--paper-hand);
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .postcard-intro .polaroid { transition: none; }
+}
+
 .postcard-illustration {
   grid-area: face;
   min-width: 0;
@@ -391,7 +426,6 @@
 }
 
 @media (min-width: 48rem) {
-  .folio-experience { grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.8fr); }
   .folio-client-intro { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
   .magazine-masthead { grid-template-columns: minmax(0, 2fr) minmax(0, 0.9fr); }
   .projects-magazine .publication-project-illustrated { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.25fr); }

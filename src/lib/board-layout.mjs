@@ -88,17 +88,16 @@ export function boardScrollAfterGeometryChange(scroll, previous, next) {
  */
 export function arrangeBoardCards(cards, { inset, gap, contentTop }) {
   const leftWidth = Math.max(0, ...cards.filter((_, index) => index % 2 === 0).map(({ width }) => width));
-  const positions = [];
-  let y = contentTop;
+  const columnX = [inset, inset + leftWidth + gap];
+  const columnY = [contentTop, contentTop];
 
-  for (let index = 0; index < cards.length; index += 2) {
-    const left = cards[index];
-    const right = cards[index + 1];
-    positions.push({ x: inset, y });
-    if (right) positions.push({ x: inset + leftWidth + gap, y });
-    y += Math.max(left.height, right?.height ?? 0) + gap;
-  }
-  return positions;
+  // Even cards go left, odd cards right; each column stacks on its own.
+  return cards.map(({ height }, index) => {
+    const column = index % 2;
+    const position = { x: columnX[column], y: columnY[column] };
+    columnY[column] += height + gap;
+    return position;
+  });
 }
 
 /**

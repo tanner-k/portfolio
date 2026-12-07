@@ -12,17 +12,19 @@ import {
   writeBoardPositions,
 } from '../src/lib/board-layout.mjs';
 
-test('places differently sized cards in two columns below the header', () => {
+test('stacks differently sized cards in two independent columns below the header', () => {
+  // A tall card on the right (the Projects phone) must not push the next left card down.
   assert.deepEqual(
     arrangeBoardCards(
       [
         { width: 225, height: 120 },
-        { width: 190, height: 160 },
+        { width: 190, height: 400 },
         { width: 240, height: 110 },
+        { width: 200, height: 90 },
       ],
       { inset: 25, gap: 20, contentTop: 115 },
     ),
-    [{ x: 25, y: 115 }, { x: 285, y: 115 }, { x: 25, y: 295 }],
+    [{ x: 25, y: 115 }, { x: 285, y: 115 }, { x: 25, y: 255 }, { x: 285, y: 535 }],
   );
 });
 
