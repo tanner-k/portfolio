@@ -20,8 +20,10 @@ def check_metadata(dist, site, base):
     canonical_urls = set()
     redirects = set()
     for file in dist.rglob('*.html'):
-        page = Page(file.read_text(encoding='utf-8'))
+        html = file.read_text(encoding='utf-8')
+        page = Page(html)
         relative = file.relative_to(dist).as_posix()
+        assert '<!-- TODO' not in html, f'{file}: a TODO comment ships in the page source'
         if relative in REDIRECTS:
             errors = redirect_errors(dist, relative, page, origin, base)
             assert not errors, '\n'.join(errors)
@@ -49,6 +51,8 @@ def check_metadata(dist, site, base):
         assert meta.get('twitter:image') == expected_image, f'{file}: missing Twitter image'
         for key in ('og:title', 'og:description', 'og:image:alt'):
             assert meta.get(key), f'{file}: missing {key}'
+        icons = [attrs.get('href') for tag, attrs in page.tags if tag == 'link' and attrs.get('rel') == 'icon']
+        assert icons == [base + '/favicon.ico'], f'{file}: expected one favicon link under the base path, got {icons}'
     assert canonical_urls, 'No rendered pages to check'
     assert (dist / 'index.html').is_file(), 'Homepage is missing'
     assert (dist / DESIGN_STUDY).is_file(), 'Design study is missing'

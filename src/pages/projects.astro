@@ -12,15 +12,19 @@ const products = (await getPublishedProjects()).filter(({ data }) => projectSect
 const stories = products.find(({ id }) => id === 'stories-restored');
 const foods = products.find(({ id }) => id === 'all-around-foods');
 const others = products.filter(({ id }) => !['stories-restored', 'all-around-foods'].includes(id));
+// ponytail: Onigiri and Floor Coach stay hidden until PORT-67 swaps their placeholders for real screens; flip to true then.
+const showPreviews = false;
 const apps = [
   ...(stories ? [{ id: stories.id, title: stories.data.title, category: 'Photo restoration' }] : []),
   ...(foods ? [{ id: foods.id, title: foods.data.title, category: 'Cooking & planning' }] : []),
-  { id: 'onigiri', title: 'Onigiri', category: 'Work & ideas' },
-  { id: 'floor-coach', title: 'Floor Coach', category: 'Movement & routines' },
+  ...(showPreviews ? [
+    { id: 'onigiri', title: 'Onigiri', category: 'Work & ideas' },
+    { id: 'floor-coach', title: 'Floor Coach', category: 'Movement & routines' },
+  ] : []),
 ];
 ---
 
-<PublicationLayout title="Projects" description="Personal apps for restoring memories, cooking dinner, organizing work, and making time to move." section="projects" variant="projects-showcase">
+<PublicationLayout title="Projects" description="Personal apps for work, life, and the things in between." section="projects" variant="projects-showcase">
   <div class="showcase">
     <header class="showcase-intro">
       <p class="showcase-eyebrow">Designed, built, and used by me.</p>
@@ -28,12 +32,12 @@ const apps = [
       <p class="showcase-lede">A collection of apps for work, life,<br class="showcase-desktop-break" /> and the things in between.</p>
     </header>
 
-    <div class="showcase-stage" data-publication-parallax aria-label="A first look at the apps">
+    <div class:list={['showcase-stage', { 'showcase-stage--real': !showPreviews }]} data-publication-parallax aria-label="A first look at the apps">
       {stories && <div class="showcase-glimpse glimpse-stories">
         <span class="glimpse-icon"><ProjectIcon app="stories-restored" /></span>
         <ProjectScreen src="/images/projects/stories-restored/homepage.jpg" alt="Stories Restored photo restoration website." width={1440} height={1000} eager />
       </div>}
-      <div class="showcase-glimpse glimpse-onigiri"><span class="glimpse-icon"><ProjectIcon app="onigiri" /></span><ProjectPlaceholder app="onigiri" compact /></div>
+      {showPreviews && <div class="showcase-glimpse glimpse-onigiri"><span class="glimpse-icon"><ProjectIcon app="onigiri" /></span><ProjectPlaceholder app="onigiri" compact /></div>}
       {stories && <div class="showcase-glimpse glimpse-album">
         <ProjectScreen src="/images/projects/stories-restored/album-pages.jpg" alt="An album page and its individually restored photographs in Stories Restored." width={1440} height={1000} eager />
       </div>}
@@ -41,9 +45,9 @@ const apps = [
         <span class="glimpse-icon"><ProjectIcon app="all-around-foods" /></span>
         <ProjectScreen src="/images/projects/all-around-foods/planner.jpg" alt="The All Around Foods weekly meal planner." width={1664} height={835} device="laptop" eager />
       </div>}
-      <div class="showcase-glimpse glimpse-coach"><span class="glimpse-icon"><ProjectIcon app="floor-coach" /></span><ProjectPlaceholder app="floor-coach" compact /></div>
+      {showPreviews && <div class="showcase-glimpse glimpse-coach"><span class="glimpse-icon"><ProjectIcon app="floor-coach" /></span><ProjectPlaceholder app="floor-coach" compact /></div>}
     </div>
-    <p class="showcase-preview-caption">Real app screens, with interface placeholders for Onigiri and Floor Coach.</p>
+    {showPreviews && <p class="showcase-preview-caption">Real app screens, with interface placeholders for Onigiri and Floor Coach.</p>}
 
     <nav class="showcase-apps" aria-label="Explore the projects">
       {apps.map(({ id, title, category }) => <a href={`#project-${id}`}>
@@ -93,19 +97,19 @@ const apps = [
       <div class="showcase-project-notes"><span>{foods.data.status}</span><p>{foods.data.stack.slice(0, 5).join(' · ')}</p></div>
     </section>}
 
-    <section class="showcase-project onigiri-project" id="project-onigiri" aria-labelledby="project-onigiri-heading">
+    {showPreviews && <section class="showcase-project onigiri-project" id="project-onigiri" aria-labelledby="project-onigiri-heading">
       <div class="showcase-draft-layout" data-publication-reveal>
         <div class="showcase-draft-copy"><div class="showcase-product-name"><ProjectIcon app="onigiri" /><div><p class="showcase-eyebrow">Planning & collaboration</p><h2 id="project-onigiri-heading">Onigiri</h2></div></div><h3>A shared place<br />to move work forward.</h3><p>Tasks, decisions, and results in one local planning tool—for people and the AI assistants working alongside them.</p><p class="showcase-preview-note">A first look. Real app screens and the full story are coming next.</p></div>
         <div class="onigiri-preview"><ProjectPlaceholder app="onigiri" /></div>
       </div>
-    </section>
+    </section>}
 
-    <section class="showcase-project coach-project" id="project-floor-coach" aria-labelledby="project-floor-coach-heading">
+    {showPreviews && <section class="showcase-project coach-project" id="project-floor-coach" aria-labelledby="project-floor-coach-heading">
       <div class="showcase-draft-layout coach-layout" data-publication-reveal>
         <div class="coach-preview"><ProjectPlaceholder app="floor-coach" /></div>
         <div class="showcase-draft-copy"><div class="showcase-product-name"><ProjectIcon app="floor-coach" /><div><p class="showcase-eyebrow">Exercise & routines</p><h2 id="project-floor-coach-heading">Floor Coach</h2></div></div><h3>A plan for the week.<br />A coach for right now.</h3><p>A phone workout app that brings your weekly plan and timed sessions together, with room to track progress and food check-ins.</p><p class="showcase-preview-note">A first look. Real app screens and the full story are coming next.</p></div>
       </div>
-    </section>
+    </section>}
 
     {others.map(project => <PublicationProject project={project} />)}
   </div>

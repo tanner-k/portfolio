@@ -33,6 +33,17 @@
 .glimpse-album { top: 48%; left: 0; width: 26%; z-index: 3; }
 .glimpse-foods { top: 39%; left: 23%; width: 59%; z-index: 4; }
 .glimpse-coach { top: 23%; right: 0; width: 16%; z-index: 5; }
+/* Real screens only (no Onigiri or Floor Coach yet): re-center the remaining glimpses. */
+.showcase-stage--real ~ .showcase-apps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 651px) {
+  .showcase-stage--real .glimpse-stories { left: 16%; width: 44%; }
+  .showcase-stage--real .glimpse-album { left: 3%; top: 46%; }
+  .showcase-stage--real .glimpse-foods { left: 33%; top: 36%; width: 61%; }
+}
+@media (max-width: 650px) {
+  .showcase-stage--real .glimpse-stories { left: 4%; width: 72%; }
+  .showcase-stage--real .glimpse-foods { left: auto; right: 0; top: 44%; width: 84%; }
+}
 .showcase-apps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem; padding: 1.4rem 0 3.5rem; border-bottom: 1px solid var(--pub-rule); }
 .showcase-apps > a { display: flex; align-items: center; justify-content: center; gap: 0.85rem; border-radius: 0.5rem; color: var(--pub-ink); padding: 0.65rem 0.1rem; transition: translate 160ms ease; }
 .showcase-apps strong, .showcase-apps small { display: block; }
