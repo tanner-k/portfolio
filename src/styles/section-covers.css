@@ -37,28 +37,74 @@
   color: var(--pub-accent);
 }
 
-.section-cover[data-cover='professional'] {
-  padding-inline-start: 1.8rem;
-  border-inline-start: 0.6rem solid var(--pub-accent);
-  border-block-start: 0.25rem solid var(--pub-ink);
-  border-radius: 2px 7px 3px 2px;
+/* Professional and About are painted objects: the art is the card, the text sits on it.
+   Sizes use cqw so the text stays in place as the card scales. */
+.section-cover:is([data-cover='professional'], [data-cover='about']) {
+  /* No padding: cqw measures the content box, so spacing lives on the children instead. */
+  container-type: inline-size;
+  min-block-size: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
 }
 
-.section-cover[data-cover='professional']::before {
+.section-cover-art {
   position: absolute;
-  inset: -0.56rem 2.9rem auto auto;
-  width: 3.6rem;
-  height: 0.38rem;
-  border-radius: 0.32rem 0.32rem 0 0;
-  background: var(--pub-ink);
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0.6rem 0.7rem #2b1d1233);
   pointer-events: none;
-  content: '';
 }
 
-.section-cover[data-cover='professional'] h2 {
-  padding-block-end: 0.65rem;
-  border-block-end: 1px solid var(--pub-rule);
-  font-size: clamp(1.82rem, 4vw, 2.42rem);
+.section-cover:is([data-cover='professional'], [data-cover='about']) > :not(.section-cover-art, .study-board-move) {
+  position: relative;
+  z-index: 1;
+}
+
+/* Professional: a manila file folder. Measured on folder.webp (1463x979). */
+.section-cover[data-cover='professional'] {
+  aspect-ratio: 1463 / 979;
+}
+
+.section-cover[data-cover='professional'] > :is(h2, p, .section-cover-actions) {
+  margin-inline: 6cqw 9cqw;
+}
+
+.section-cover[data-cover='professional'] .section-cover-actions {
+  margin-block-end: 5cqw;
+}
+
+.folder-label {
+  position: absolute !important;
+  inset-block-start: 2.1cqw;
+  inset-inline-start: 66.5cqw;
+  width: 24.5cqw;
+  color: #4b3b2a;
+  font: 400 3.1cqw / 4.4cqw ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  letter-spacing: 0.06em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.study-board-card.section-cover[data-cover='professional'] h2 {
+  color: var(--pub-ink);
+  margin-block-start: 13cqw;
+  font-size: 8.6cqw;
+}
+
+.section-cover[data-cover='professional'] .section-cover-summary {
+  max-inline-size: 34ch;
+  margin-block: 2.4cqw 0;
+  color: #3b3226;
+  font-size: max(0.85rem, 3.9cqw);
+}
+
+.section-cover[data-cover='professional'] .study-board-move {
+  inset-block-start: 11cqw;
+  inset-inline-end: 7cqw;
 }
 
 /* Projects: a phone on the desk, its home screen holding the apps. */
@@ -309,49 +355,38 @@
   outline-color: var(--pub-accent);
 }
 
-.section-cover[data-cover='about'] h2 {
-  margin-inline-end: 6.5rem;
-  font-style: italic;
+/* About: a postcard, the About sky on the left, the message side on the right.
+   Measured on postcard.webp (1484x914): message side from 47%, stamp in the top-right,
+   writing lines at 63%, 72% and 81% of the height. */
+.section-cover[data-cover='about'] {
+  --line: calc(100cqw * 914 / 1484 * 0.09);
+  aspect-ratio: 1484 / 914;
 }
 
+.study-board-card.section-cover[data-cover='about'] h2 {
+  margin: 5cqw 0 0 49cqw !important;
+  max-inline-size: 22cqw;
+  color: var(--pub-ink);
+  font: italic 500 8.4cqw / 1 'Lora', serif;
+}
+
+/* The summary is handwritten on the printed lines. */
 .section-cover[data-cover='about'] .section-cover-summary {
-  max-inline-size: 72%;
+  position: absolute !important;
+  inset: calc(100cqw * 914 / 1484 * 0.63 - var(--line) * 0.8) 4cqw auto 49cqw;
+  margin: 0;
+  color: #4a3530;
+  font: 500 calc(var(--line) * 0.86) / var(--line) 'Caveat', cursive;
 }
 
-.section-cover[data-cover='about']::after {
-  position: absolute;
-  inset: 4.6rem 1.35rem auto auto;
-  width: 19%;
-  height: 2.2rem;
-  border-inline-start: 1px solid #98534366;
-  background: repeating-linear-gradient(to bottom, transparent 0 0.62rem, #98534355 0.62rem 0.67rem);
-  background-position: 0.35rem 0;
-  background-repeat: no-repeat;
-  background-size: calc(100% - 0.35rem) 100%;
-  pointer-events: none;
-  content: '';
+.section-cover[data-cover='about'] .section-cover-actions {
+  position: absolute !important;
+  inset: auto auto 3.2cqw 49cqw;
 }
 
-.section-cover-stamp {
-  position: absolute;
-  inset-block-start: 1.18rem;
-  inset-inline-end: 3.7rem;
-  width: 2.65rem;
-  height: 2.15rem;
-  overflow: hidden;
-  border: 2px dotted #985343;
-  background:
-    radial-gradient(circle at 72% 25%, #985343 0 0.18rem, transparent 0.2rem),
-    #f8eee7;
-  pointer-events: none;
-}
-
-.section-cover-stamp::before {
-  position: absolute;
-  inset: 30% 0 0;
-  background: #985343;
-  clip-path: polygon(0 100%, 32% 14%, 54% 61%, 71% 35%, 100% 100%);
-  content: '';
+.section-cover[data-cover='about'] .study-board-move {
+  inset-block: auto 2.4cqw;
+  inset-inline-end: 4cqw;
 }
 
 @media (max-width: 35rem) {
@@ -360,19 +395,4 @@
     padding-inline-end: 1rem;
   }
 
-  .section-cover[data-cover='about'] h2 {
-    margin-inline-end: 3rem;
-  }
-
-  .section-cover[data-cover='about'] .section-cover-summary {
-    max-inline-size: 42ch;
-  }
-
-  .section-cover[data-cover='about']::after {
-    content: none;
-  }
-
-  .section-cover-stamp {
-    inset-inline-end: 1rem;
-  }
 }

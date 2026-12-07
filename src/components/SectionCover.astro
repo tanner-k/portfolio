@@ -14,10 +14,14 @@ interface Props {
 
 const { id, headingId, summary } = Astro.props;
 const title = sectionLabels[id];
+// Professional and About are painted objects (Codex renders, see scripts/build-desk-covers.mjs).
+const art = { professional: 'folder', about: 'postcard' }[id as string];
 ---
 
 <section id={id} class="study-sheet study-board-card section-cover" data-board-card data-paper-card data-cover={id} aria-labelledby={headingId}>
+  {art && <img class="section-cover-art" src={sitePath(`/images/desk/${art}.webp`)} alt="" loading="lazy" decoding="async" />}
   <BoardMoveControl label={title} />
+  {id === 'professional' && <span class="folder-label" aria-hidden="true">T. Kunz</span>}
   {id === 'projects' && (
     <div class="phone-status" aria-hidden="true"><span>9:41</span><span class="phone-island"></span></div>
   )}
@@ -44,7 +48,6 @@ const title = sectionLabels[id];
       <li><span class="phone-app-soon">+</span><span>Soon</span></li>
     </ul>
   )}
-  {id === 'about' && <span class="section-cover-stamp" aria-hidden="true"></span>}
   <p class="section-cover-summary" id={id === 'professional' ? 'client-work' : undefined}>
     {id === 'professional' ? <span id="client-work-heading">{summary}</span> : summary}
   </p>

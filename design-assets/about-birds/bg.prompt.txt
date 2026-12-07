@@ -1,0 +1,18 @@
+<task>
+Edit the attached reference image (design-assets/about-birds/style-a.png) and save the result as design-assets/about-birds/sky.png.
+Remove the three birds (stork, owl, pigeon) and everything they hold (bundle, envelope, canister). Paint the sky, clouds and wire back in naturally where they were.
+Keep everything else identical: same framing, sky, clouds, mountains, city, porch railing, vines, mailbox and the telephone wire at the same position and curve. Close the mailbox lid (door shut, flag down).
+</task>
+<constraints>
+Match the attached reference image (style-a.png) exactly in art style: hand-painted 2D anime look, cel-shaded birds with clean thin linework and two-tone shading, warm golden-hour light from the left.
+Original artwork only; no franchise elements. No text, letters, numbers, logos or watermarks anywhere, including on the envelope, bundle and canister.
+</constraints>
+<output_contract>
+One file: design-assets/about-birds/sky.png, landscape, same 1536x1024 size and framing as the reference. Print its pixel size.
+</output_contract>
+<follow_through>
+Check the result: no bird, feather, bundle or envelope remnants, and the wire is continuous. If not, regenerate once and keep the better one.
+</follow_through>
+<action_safety>
+Write only inside design-assets/about-birds/. Do not run git, install packages, or touch the network beyond image generation. Do not modify style-a.png.
+</action_safety>

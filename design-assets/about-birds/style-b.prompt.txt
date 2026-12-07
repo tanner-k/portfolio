@@ -1,0 +1,32 @@
+<task>
+Generate one image with your built-in image generation tool and save it as design-assets/about-birds/style-b.png in this workspace.
+</task>
+<scene>
+A website "About me" hero scene, landscape 3:2, ideally 1536x1024.
+Late-afternoon sky over a snowy mountain range like the Wasatch Front above Salt Lake City, a few big soft cumulus clouds.
+Foreground lower-right: the corner of a wooden porch railing with a small old-fashioned mailbox, flag down, empty.
+Across the upper-middle: a single telephone wire. Three birds perch on it, spaced apart, each clearly readable:
+1. a white stork (left) holding a cloth bundle tied with string in its beak,
+2. a brown tawny owl (middle) holding a sealed envelope with a plain red wax seal in its talons,
+3. a grey carrier pigeon (right) with a small rolled note tied to its leg in a tiny canister.
+The birds are charming and expressive but not cartoonish mascots; natural proportions with a touch of personality.
+Leave the lower-left two-thirds of the sky fairly open and calm for text to be overlaid later.
+</scene>
+<constraints>
+Original artwork only. Do not imitate or reference any specific studio, film, franchise, character or book (no school crests, no scarves, no castles, no magic items). The owl must be brown, not a white snowy owl.
+No text, letters, numbers, logos, signatures or watermarks anywhere, including on the envelope, bundle and mailbox.
+No people.
+</constraints>
+<style>
+Crisp modern TV-anime look: bright clear midday sky with saturated blues, flat cel-shaded clouds with hard-edged highlights, bold confident outlines on the birds and mailbox, crisp graphic shadows.
+Fresh palette: sky blue, white, warm red accents, slate grey, leaf green.
+</style>
+<output_contract>
+Exactly one file: design-assets/about-birds/style-b.png. Then print its pixel size. Do not create or edit any other file.
+</output_contract>
+<follow_through>
+If the first result has any text, a white owl, or recognizable franchise elements, regenerate once and keep the better image.
+</follow_through>
+<action_safety>
+Write only inside design-assets/about-birds/. Do not run git, install packages, or touch the network beyond image generation.
+</action_safety>

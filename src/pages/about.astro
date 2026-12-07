@@ -1,34 +1,15 @@
 ---
 import PublicationLayout from '../layouts/PublicationLayout.astro';
-import PostcardRoute from '../components/PostcardRoute.astro';
+import BirdDelivery, { type Bird } from '../components/BirdDelivery.astro';
 import { sitePath } from '../lib/site-path.mjs';
 
-const stops = [
-  {
-    place: 'Provo, Utah',
-    title: 'Brigham Young University',
-    text: 'I studied economics. It is still how I start: what decision is being made, who is making it, and what would change their mind.',
-    stamp: 'Econ',
-    postmark: 'Provo',
-    tone: 'clay',
-  },
-  {
-    place: '2022 – 2026',
-    title: 'Strider Technologies',
-    text: 'As a data scientist and AI engineer, I matched hundreds of millions of company records and helped security teams find people with sensitive expertise.',
-    stamp: 'Data',
-    postmark: '2022',
-    tone: 'pine',
-  },
-  {
-    place: 'Salt Lake City, now',
-    title: 'On my own',
-    text: 'I build my own products and research, and I’m looking for a forward-deployed or AI engineering role.',
-    stamp: 'AI',
-    postmark: '2026',
-    tone: 'plum',
-  },
-] satisfies Parameters<typeof PostcardRoute>[0]['stops'];
+// ponytail: positions measured on design-assets/about-birds/sky.png (feet on the wire).
+const birds: Bird[] = [
+  { id: 'stork', name: 'Stork', carries: 'Where I come from', x: 50, y: 33, width: 14, foot: 0.97 },
+  { id: 'owl', name: 'Owl', carries: 'How I work', x: 66, y: 34, width: 10, foot: 0.72 },
+  { id: 'pigeon', name: 'Carrier pigeon', carries: 'What I’m looking for', x: 81, y: 33.3, width: 12, foot: 0.77 },
+];
+const stamp = (id: Bird['id']) => sitePath(`/images/about/birds/${id}-perch.webp`);
 ---
 
 <PublicationLayout
@@ -36,82 +17,37 @@ const stops = [
   description="Background, how I work, and the role I'm looking for."
   section="about"
 >
-  <div class="publication-section about-postcard">
-    <header class="publication-masthead postcard-masthead" data-postcard>
-      <div class="postcard-intro">
-        <h1 id="about-title">About</h1>
-        <p>I’m Tanner Kunz, a data scientist turned AI engineer in Salt Lake City.</p>
-        {/* ponytail: mockup placeholder until Tanner picks a photo; the caption is the only fact on it. */}
-        <figure class="polaroid">
-          <div class="polaroid-photo" role="img" aria-label="Placeholder for a photo of Tanner"><span>your photo here</span></div>
-          <figcaption>Tanner · Salt Lake City</figcaption>
-        </figure>
+  <BirdDelivery birds={birds}>
+    <article id="letter-stork" class="letter" style="--tilt: -1.2deg" data-publication-item="background">
+      <img class="letter-stamp" src={stamp('stork')} alt="" />
+      <h2 id="background" tabindex="-1">Where I come from</h2>
+      <p>I studied economics at <strong>Brigham Young University</strong>, with a minor in business management. It is still how I start: what decision is being made, who is making it, and what would change their mind.</p>
+      <p>From 2022 to 2026 I was a data scientist and AI engineer at <strong>Strider Technologies</strong>, matching hundreds of millions of company records and helping security teams find people with sensitive expertise.</p>
+      <p>Now I build my own products and research.</p>
+      <a href={sitePath('/about/details#background')} class="publication-link">Read about my background <span aria-hidden="true">↗</span></a>
+    </article>
+
+    <article id="letter-owl" class="letter" style="--tilt: 0.9deg" data-publication-item="how-i-work">
+      <img class="letter-stamp" src={stamp('owl')} alt="" />
+      <h2 id="work-heading" tabindex="-1">How I work</h2>
+      <p>Four habits I keep on every project:</p>
+      <ul>
+        <li><strong>Start from the customer’s decision,</strong> not from what a model can do.</li>
+        <li><strong>Set the test first,</strong> then report what it says, even when it goes against me.</li>
+        <li><strong>Ship the smallest real version,</strong> because real use answers what planning can’t.</li>
+        <li><strong>Let agents type; keep the judgement.</strong> I choose the problem and decide what’s ready.</li>
+      </ul>
+      <a href={sitePath('/about/details#work-heading')} class="publication-link">Read how I work <span aria-hidden="true">↗</span></a>
+    </article>
+
+    <article id="letter-pigeon" class="letter" style="--tilt: -0.5deg" data-publication-item="role">
+      <img class="letter-stamp" src={stamp('pigeon')} alt="" />
+      <h2 id="role-heading" tabindex="-1">What I’m looking for</h2>
+      <p>A forward-deployed or AI engineering role. I do my best work close to the person with the problem, while the question is still open.</p>
+      <div class="letter-links">
+        <a href={sitePath('/about/details#role-heading')} class="publication-link">Read about the role <span aria-hidden="true">↗</span></a>
+        <a href="mailto:tanner.kunz22@gmail.com" class="publication-link">Send a pigeon back <span aria-hidden="true">✉</span></a>
       </div>
-
-      <div class="postcard-illustration">
-        <div class="postcard-face" data-postcard-front>
-          <svg viewBox="0 0 400 220" aria-hidden="true">
-            <rect width="400" height="220" fill="#f1d4c2" />
-            <circle cx="301" cy="70" r="30" fill="#bd6953" />
-            <path d="M0 166 65 115l44 22 77-92 47 47 28-21L400 159v61H0Z" fill="#915b64" />
-            <path d="m102 145 84-100 47 47-40-22-20 22-12-2-19 27Z" fill="#fff1e3" />
-            <path d="m0 183 72-38 46 17 49-20 47 19 50-29 136 53v35H0Z" fill="#d29b83" />
-            <path d="M0 205c69-30 126-29 198-12 73 17 137 21 202-5v32H0Z" fill="#754747" />
-          </svg>
-        </div>
-        <div id="about-postcard-back" class="postcard-face postcard-address" data-postcard-back hidden>
-          <div class="postcard-postmark" aria-hidden="true">
-            <svg viewBox="0 0 96 56" width="96" height="56" fill="none" stroke="currentColor">
-              <circle cx="26" cy="28" r="23" />
-              <circle cx="26" cy="28" r="18" stroke-dasharray="1 3" />
-              <path d="M46 17c12-12 23 12 35 0 4-4 8-4 13-2M48 27c12-12 23 12 35 0 4-4 8-4 13-2M46 37c12-12 23 12 35 0 4-4 8-4 13-2" />
-            </svg>
-          </div>
-          <p>Tanner Kunz<br />Salt Lake City, Utah</p>
-        </div>
-      </div>
-
-      <button
-        type="button"
-        class="publication-link postcard-toggle"
-        data-postcard-toggle
-        aria-expanded="false"
-        aria-controls="about-postcard-back"
-        hidden
-      >
-        Turn postcard <span aria-hidden="true">↻</span>
-      </button>
-    </header>
-
-    <PostcardRoute stops={stops} />
-
-    <div class="postcard-notes">
-      <section id="background" class="postcard-note" aria-labelledby="background-heading" data-publication-item="background" data-publication-reveal>
-        <h2 id="background-heading">Background</h2>
-        <p>I came to AI engineering through data science. I studied economics at Brigham Young University.</p>
-        <a href={sitePath('/about/details#background')} class="publication-link">
-          Read about my background <span aria-hidden="true">↗</span>
-        </a>
-      </section>
-
-      <section id="how-i-work" class="postcard-note" aria-labelledby="work-heading" data-publication-item="how-i-work" data-publication-reveal>
-        <h2 id="work-heading">How I work</h2>
-        <p>I start with the customer’s decision, set the test before running it, and ship the smallest version I can learn from.</p>
-        <a href={sitePath('/about/details#work-heading')} class="publication-link">
-          Read how I work <span aria-hidden="true">↗</span>
-        </a>
-      </section>
-
-      <section id="role" class="postcard-note postcard-role" aria-labelledby="role-heading" data-publication-item="role" data-publication-reveal>
-        <h2 id="role-heading">What I’m looking for</h2>
-        <p>I’m looking for a forward-deployed or AI engineering role. I do my best work close to the person with the problem, while the question is still open.</p>
-        <div class="publication-actions">
-          <a href={sitePath('/about/details#role-heading')} class="publication-link">
-            Read about the role I’m looking for <span aria-hidden="true">↗</span>
-          </a>
-          <a href="mailto:tanner.kunz22@gmail.com" class="publication-link">Get in touch</a>
-        </div>
-      </section>
-    </div>
-  </div>
+    </article>
+  </BirdDelivery>
 </PublicationLayout>

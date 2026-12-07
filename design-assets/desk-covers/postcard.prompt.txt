@@ -1,0 +1,28 @@
+<task>
+Generate one image with your built-in image generation tool and save it as design-assets/desk-covers/postcard.png.
+It is the artwork for a website card that links to an "About" section. Live HTML text will be laid over the right side, so that area must stay clean.
+</task>
+<scene>
+A single vintage postcard seen straight on (flat, no perspective), filling almost the whole landscape canvas with a small even margin, with slightly rounded corners and a thin cream border.
+LEFT 42% of the postcard: a painted picture in exactly the art style of the attached reference (style-a.png): golden-hour sky with soft peach cumulus clouds over snowy mountains, a telephone wire, and the same three birds from the reference perched on it small: a white stork holding a cloth bundle, a brown tawny owl holding a sealed envelope, a grey carrier pigeon with a tiny brass canister. The picture is framed by the postcard's cream border.
+RIGHT 58%: the plain cream message side of the postcard with fine paper grain. In its top-right corner, a small perforated postage stamp whose picture is a tiny painted carrier pigeon in flight on a peach sky, with a faint round postmark with wavy cancel lines overlapping it. Below the stamp, leave the area completely clean except for three or four very faint thin horizontal writing lines in the lower half.
+A thin vertical divider line separates the picture from the message side.
+</scene>
+<style>
+Hand-painted 2D anime look matching the reference: watercolor and gouache sky, cel-shaded birds with clean thin linework, warm palette of apricot, cream, dusty blue and pine green. The postcard paper itself looks like real slightly aged card stock.
+</style>
+<constraints>
+Original artwork only; no franchise elements.
+Fully transparent background (PNG with alpha) around the postcard. No desk or table, no shadow outside the card.
+No text, letters, numbers or logos anywhere, including on the stamp and postmark.
+Landscape canvas, ideally 1536x1024.
+</constraints>
+<output_contract>
+Exactly one file: design-assets/desk-covers/postcard.png. Print its pixel size and whether it has an alpha channel.
+</output_contract>
+<follow_through>
+If the background is not transparent, regenerate once asking for transparency explicitly. If any text appears, regenerate once. Keep the best result.
+</follow_through>
+<action_safety>
+Write only inside design-assets/desk-covers/. Do not run git, install packages, or touch the network beyond image generation. Do not modify the reference images.
+</action_safety>
