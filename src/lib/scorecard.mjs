@@ -92,7 +92,8 @@ export function tagSlug(tag) {
 
 /**
  * Pick which dots get a text label. Candidates arrive in priority order; each label sits
- * to the right of its dot and is skipped if it would overlap a placed label or leave the plot.
+ * to the right of its dot and is skipped if it would overlap a placed label, cover another
+ * point's dot, or leave the plot.
  * Width is estimated from character count.
  * @param {{ id: string, x: number, y: number, text: string }[]} items priority order, pixel coords
  * @param {{ fontSize: number, dotRadius: number, plot: { left: number, right: number, top: number, bottom: number } }} opts
@@ -107,7 +108,8 @@ export function placeLabels(items, { fontSize, dotRadius, plot }) {
     const box = { left, right: left + text.length * CHAR_WIDTH * fontSize, top: y - fontSize / 2, bottom: y + fontSize / 2 };
     const inside = box.left >= plot.left && box.right <= plot.right && box.top >= plot.top && box.bottom <= plot.bottom;
     const clear = boxes.every((b) => box.right <= b.left || box.left >= b.right || box.bottom <= b.top || box.top >= b.bottom);
-    if (!inside || !clear) continue;
+    const covers = items.some((o) => o.id !== id && o.x + dotRadius > box.left && o.x - dotRadius < box.right && o.y + dotRadius > box.top && o.y - dotRadius < box.bottom);
+    if (!inside || !clear || covers) continue;
     boxes.push(box);
     placed.push({ id, x: left, y, text });
   }

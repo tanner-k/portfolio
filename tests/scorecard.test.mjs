@@ -120,3 +120,13 @@ test('headline counts Buy, don\'t start trades out of trades with a new/establis
     "1 of 2 trades with enough loans to compare are tagged “Buy, don't start”: new businesses' loans were written off at least twice as often as established ones.",
   );
 });
+
+test('placeLabels skips a label whose box would cover another point', () => {
+  const plot = { left: 0, right: 300, top: 0, bottom: 100 };
+  const items = [
+    { id: 'a', x: 20, y: 50, text: 'Alpha' }, // label spans x ~29-58, y 45-55
+    { id: 'b', x: 45, y: 50, text: 'Bravo' }, // dot sits under a's label
+  ];
+  const placed = placeLabels(items, { fontSize: 10, plot, dotRadius: 3 });
+  assert.deepEqual(placed.map((p) => p.id), ['b']);
+});
