@@ -59,7 +59,7 @@ const legend = [...TAGS.map((t) => ({ name: t, tag: t })), { name: 'No strong pa
       <text x={xAt(v)} y={H - B + 22} class="tick" text-anchor="middle">{pct(v, true)}</text>
     ))}
     <line x1={xAt(0)} x2={xAt(0)} y1={T} y2={H - B} class="zero" />
-    <text x={L} y={T - 16} class="axis-title">New businesses' loans written off</text>
+    <text x={L} y={T - 16} class="axis-title">Startup loan failure rate</text>
     <text x={(L + W - R) / 2} y={H - 8} class="axis-title" text-anchor="middle">Growth in businesses beyond population growth, 2013–23</text>
     {points.map((p) => (
       <circle
