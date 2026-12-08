@@ -6,7 +6,7 @@ import sharp from 'sharp';
 const out = 'public/images/desk';
 await mkdir(out, { recursive: true });
 
-for (const name of ['folder', 'postcard']) {
+for (const name of ['folder', 'postcard', 'phone', 'clipboard']) {
   const { data, info } = await sharp(`design-assets/desk-covers/${name}.png`)
     .ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   // The renders come out at alpha 240-254 with a faint glow around them: make the object solid
@@ -17,6 +17,6 @@ for (const name of ['folder', 'postcard']) {
   }
   const png = await sharp(data, { raw: info }).trim({ threshold: 1 }).png().toBuffer();
   const { width, height } = await sharp(png).metadata();
-  await sharp(png).resize({ width: 960 }).webp({ quality: 84, alphaQuality: 90 }).toFile(`${out}/${name}.webp`);
+  await sharp(png).resize({ width: 960, height: 960, fit: 'inside' }).webp({ quality: 84, alphaQuality: 90 }).toFile(`${out}/${name}.webp`);
   console.log(name, `${width}x${height}`, 'aspect', (width / height).toFixed(4));
 }

@@ -37,9 +37,9 @@
   color: var(--pub-accent);
 }
 
-/* Professional and About are painted objects: the art is the card, the text sits on it.
+/* Every cover is a painted object: the art is the card, the text sits on it.
    Sizes use cqw so the text stays in place as the card scales. */
-.section-cover:is([data-cover='professional'], [data-cover='about']) {
+.section-cover:is([data-cover='professional'], [data-cover='research'], [data-cover='about']) {
   /* No padding: cqw measures the content box, so spacing lives on the children instead. */
   container-type: inline-size;
   min-block-size: 0;
@@ -59,7 +59,7 @@
   pointer-events: none;
 }
 
-.section-cover:is([data-cover='professional'], [data-cover='about']) > :not(.section-cover-art, .study-board-move) {
+.section-cover > :not(.section-cover-art, .study-board-move) {
   position: relative;
   z-index: 1;
 }
@@ -107,28 +107,28 @@
   inset-inline-end: 7cqw;
 }
 
-/* Projects: a phone on the desk, its home screen holding the apps. */
+/* Projects: a phone on the desk, its home screen holding the apps.
+   Measured on phone.webp (505x960): screen inset 4% each side, camera pill at 5% of the height. */
 .section-cover[data-cover='projects'] {
-  --phone-glass: #ffffff24;
+  --phone-glass: #2a1d4280;
   gap: 0.2rem;
   max-inline-size: 17rem;
-  min-block-size: 31rem;
+  min-block-size: 0;
+  aspect-ratio: 505 / 960;
   margin-inline: auto;
-  padding: 0.7rem 1rem 1.6rem;
-  border: 0.55rem solid #17121f;
-  border-radius: 2.6rem;
+  padding: 0.95rem 1.25rem 1.7rem;
+  border: 0;
+  border-radius: 0;
   color: #fff;
-  background:
-    radial-gradient(circle at 18% 12%, #9b78c9 0, transparent 52%),
-    radial-gradient(circle at 92% 78%, #efd47e66 0, transparent 46%),
-    linear-gradient(165deg, #3d2d57, #1d1629 78%);
-  box-shadow: 0 0 0 1px #4a3d5c, 0 1.4rem 2.6rem -1.2rem #1d1629aa;
+  background: none;
+  box-shadow: none;
 }
 
 /* The home indicator. */
 .section-cover[data-cover='projects']::after {
   position: absolute;
-  inset: auto 34% 0.55rem;
+  z-index: 1;
+  inset: auto 34% 0.85rem;
   height: 0.28rem;
   border-radius: 1rem;
   background: #ffffffc0;
@@ -144,16 +144,15 @@
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  margin-inline: 0.4rem 2.6rem;
+  margin-inline: 0.4rem;
   font: 650 0.78rem / 1 var(--body-family);
   font-variant-numeric: tabular-nums;
 }
 
 .phone-island {
-  width: 4.4rem;
+  /* The camera pill is painted; this only keeps the clock to its left. */
+  width: 3.2rem;
   height: 1.25rem;
-  border-radius: 1rem;
-  background: #17121f;
 }
 
 .study-board-card.section-cover[data-cover='projects'] h2 {
@@ -168,8 +167,8 @@
 }
 
 .section-cover[data-cover='projects'] .study-board-move {
-  inset-block-start: 0.35rem;
-  inset-inline-end: 0.45rem;
+  inset-block-start: 0.55rem;
+  inset-inline-end: 0.7rem;
   width: 2.4rem;
   height: 2.4rem;
   border-radius: 1rem;
@@ -250,22 +249,27 @@
   background: #f7e3a3;
 }
 
+/* Research: a walnut clipboard. Measured on clipboard.webp (615x960): the sheet runs
+   from 6% to 94% across and from below the clip (29cqw) to 148cqw down. */
 .section-cover[data-cover='research'] {
-  border: 1px solid var(--pub-rule);
-  border-block-start: 0.28rem solid var(--pub-copper);
-  border-radius: 0;
-  background: var(--pub-bg);
+  aspect-ratio: 615 / 960;
 }
 
-.section-cover[data-cover='research'] h2 {
+.section-cover[data-cover='research'] > :is(h2, figure, p, .section-cover-actions) {
+  margin-inline: 11cqw;
+}
+
+.study-board-card.section-cover[data-cover='research'] h2 {
+  margin-block-start: 32cqw;
   color: var(--pub-ink);
+  font-size: 12cqw;
   font-family: var(--display-family);
   letter-spacing: -0.055em;
 }
 
-/* Research: the card is a figure plate, like the page's own figures. */
+/* The sheet holds a figure plate, like the page's own figures. */
 .plate {
-  margin: 0.7rem 0 0;
+  margin-block: 3cqw 0;
   border: 1px solid var(--pub-rule);
   background: var(--pub-paper);
 }
@@ -341,11 +345,20 @@
 
 /* The summary reads as the figure's caption. */
 .section-cover[data-cover='research'] .section-cover-summary {
-  margin-block-start: 0.55rem;
+  margin-block: 4cqw 0;
   padding-inline-start: 0.65rem;
   border-inline-start: 2px solid var(--pub-copper);
   color: var(--pub-muted);
   font-size: 0.95rem;
+}
+
+.section-cover[data-cover='research'] .section-cover-actions {
+  margin-block-end: 15cqw;
+}
+
+.section-cover[data-cover='research'] .study-board-move {
+  inset-block-start: 30cqw;
+  inset-inline-end: 9cqw;
 }
 
 .section-cover[data-cover='research'] .study-board-move:is(:hover, :focus-visible, [aria-pressed='true']) {

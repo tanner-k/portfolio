@@ -14,8 +14,8 @@ interface Props {
 
 const { id, headingId, summary } = Astro.props;
 const title = sectionLabels[id];
-// Professional and About are painted objects (Codex renders, see scripts/build-desk-covers.mjs).
-const art = { professional: 'folder', about: 'postcard' }[id as string];
+// Each card is a painted object (Codex renders, see scripts/build-desk-covers.mjs).
+const art = { professional: 'folder', projects: 'phone', research: 'clipboard', about: 'postcard' }[id];
 ---
 
 <section id={id} class="study-sheet study-board-card section-cover" data-board-card data-paper-card data-cover={id} aria-labelledby={headingId}>

@@ -1,0 +1,28 @@
+<task>
+Generate one image with your built-in image generation tool and save it as design-assets/desk-covers/phone.png.
+It is the artwork for a website card that links to a "Projects" section (apps I build). Live HTML (a title, three app icons, a short caption and a button) will be laid over the phone's screen, so the screen must be calm wallpaper with no icons or UI.
+</task>
+<scene>
+A single modern smartphone seen exactly straight on from the front (flat, no perspective, no tilt), portrait, filling almost the whole tall canvas with a small even margin.
+Thin dark plum-black aluminium frame with softly rounded corners, a slim even black bezel, and a small pill-shaped camera cutout centered near the top of the screen. Tiny side buttons are fine.
+The screen shows only a wallpaper painted in exactly the art style of the attached reference (style-a.png): a dusk sky going from deep violet at the top to lavender and soft apricot near the bottom, a few small stars, soft painted cumulus clouds lower down, and far at the very bottom a faint silhouette of a telephone wire with one tiny bird. The middle of the screen stays open sky, slightly darker, so white text reads on it.
+A faint glass reflection streak across the screen is fine; keep it subtle.
+</scene>
+<style>
+The phone body: clean photoreal product render, soft even light. The wallpaper: hand-painted 2D anime background art matching the reference, watercolor and gouache sky, warm-cool palette of violet, plum, lavender and apricot.
+</style>
+<constraints>
+Original artwork only; no brand, no logo, no franchise elements.
+Fully transparent background (PNG with alpha) around the phone. No desk, no hand, no shadow outside the phone.
+No text, letters, numbers, clock, status bar, app icons, widgets or UI anywhere.
+Portrait canvas, ideally 1024x1536.
+</constraints>
+<output_contract>
+Exactly one file: design-assets/desk-covers/phone.png. Print its pixel size and whether it has an alpha channel.
+</output_contract>
+<follow_through>
+If the background is not transparent, regenerate once asking for transparency explicitly. If any text or UI appears, regenerate once. Keep the best result.
+</follow_through>
+<action_safety>
+Write only inside design-assets/desk-covers/. Do not run git, install packages, or touch the network beyond image generation. Do not modify the reference images.
+</action_safety>

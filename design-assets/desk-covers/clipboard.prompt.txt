@@ -1,0 +1,27 @@
+<task>
+Generate one image with your built-in image generation tool and save it as design-assets/desk-covers/clipboard.png.
+It is the artwork for a website card that links to a "Research" section (economics and AI research papers). Live HTML (a title, a small chart and a caption, in cream and copper text) will be laid over the clipped sheet, so the sheet must stay clean and dark.
+</task>
+<scene>
+A single clipboard photographed straight down (flat lay, camera exactly overhead, no perspective skew), portrait, filling almost the whole tall canvas with a small even margin.
+The board is dark smoked walnut hardboard with softly rounded corners and a slightly worn edge. At the top center, a heavy antique brass bulldog clip with a rounded lever, aged copper-brass with gentle highlights.
+The clip holds a small stack of three sheets of near-black charcoal card stock, the top sheet covering most of the board with an even border of walnut showing around it, the sheets under it offset by a few millimetres and slightly uneven. The top sheet is matte, with very faint fibers and a soft worn corner, and otherwise completely clean.
+Optionally a thin copper-colored ribbon or a single small brass paper fastener near a lower corner, kept small.
+</scene>
+<style>
+Photoreal studio product photograph, soft even top light, true colors, high detail, warm dark palette of walnut, charcoal, copper and brass. No cast shadow onto any background.
+</style>
+<constraints>
+Fully transparent background (PNG with alpha) around the clipboard. No desk, no surface, no shadow outside the clipboard.
+No text, letters, numbers, logos, charts, grids, stamps or handwriting anywhere.
+Portrait canvas, ideally 1024x1536.
+</constraints>
+<output_contract>
+Exactly one file: design-assets/desk-covers/clipboard.png. Print its pixel size and whether it has an alpha channel.
+</output_contract>
+<follow_through>
+If the background is not transparent, regenerate once asking for transparency explicitly. If any text appears, regenerate once. Keep the best result.
+</follow_through>
+<action_safety>
+Write only inside design-assets/desk-covers/. Do not run git, install packages, or touch the network beyond image generation. Do not modify the reference images.
+</action_safety>
