@@ -11,7 +11,7 @@ const { points, offChart, populationChange } = Astro.props;
 
 // Strongest first; same order as the data's tag_order and the dot-color rule.
 const TAGS = ["Buy, don't start", 'Shrinking', 'Consolidating', 'Fragmenting', 'Growing', 'Often sold'];
-const W = 640, H = 430, L = 62, R = 20, T = 40, B = 72;
+const W = 640, H = 430, L = 62, R = 36, T = 40, B = 72;
 const DOT_R = 6;
 const PHONE_LABEL = 19; // viewBox units used under 520px; collisions are checked at this size
 const color = (tag: string | null) => `var(--sc-tag-${tag ? tagSlug(tag) : 'none'})`;
@@ -63,8 +63,8 @@ const legend = [...TAGS.map((t) => ({ name: t, tag: t })), { name: 'No strong pa
         <text x={L - 8} y={yAt(v)} class="tick" text-anchor="end" dominant-baseline="middle">{pct(v)}</text>
       </g>
     ))}
-    {xs.ticks.map((v, i) => (
-      <text x={xAt(v)} y={H - B + 22} class="tick" text-anchor={i === xs.ticks.length - 1 ? 'end' : 'middle'}>{pct(v, true)}</text>
+    {xs.ticks.map((v) => (
+      <text x={xAt(v)} y={H - B + 22} class="tick" text-anchor="middle">{pct(v, true)}</text>
     ))}
     <line x1={xAt(0)} x2={xAt(0)} y1={T} y2={H - B} class="zero" />
     <text x={L} y={T - 16} class="axis-title">New businesses' loans written off</text>
