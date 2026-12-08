@@ -63,8 +63,8 @@ const legend = [...TAGS.map((t) => ({ name: t, tag: t })), { name: 'No strong pa
         <text x={L - 8} y={yAt(v)} class="tick" text-anchor="end" dominant-baseline="middle">{pct(v)}</text>
       </g>
     ))}
-    {xs.ticks.map((v) => (
-      <text x={xAt(v)} y={H - B + 22} class="tick" text-anchor="middle">{pct(v, true)}</text>
+    {xs.ticks.map((v, i) => (
+      <text x={xAt(v)} y={H - B + 22} class="tick" text-anchor={i === xs.ticks.length - 1 ? 'end' : 'middle'}>{pct(v, true)}</text>
     ))}
     <line x1={xAt(0)} x2={xAt(0)} y1={T} y2={H - B} class="zero" />
     <text x={L} y={T - 16} class="axis-title">New businesses' loans written off</text>
@@ -94,11 +94,11 @@ const legend = [...TAGS.map((t) => ({ name: t, tag: t })), { name: 'No strong pa
   .tick { fill: var(--pub-muted); font-size: 13px; }
   .axis-title { fill: var(--pub-ink); font-size: 14px; }
   .dot { stroke: var(--pub-paper); stroke-width: 1.5; }
-  .dot-label { fill: var(--pub-ink); font-size: 13px; }
+  .dot-label { fill: var(--pub-ink); font-size: 13px; paint-order: stroke; stroke: var(--pub-paper); stroke-width: 3px; stroke-linejoin: round; }
   .note { margin: 0.6rem 0 0; font-size: 0.9rem; color: var(--pub-muted); }
   @media (max-width: 520px) {
     .tick { font-size: 18px; }
     .axis-title { font-size: 17px; }
-    .dot-label { font-size: 19px; } /* viewBox units: ~11px on a phone; keep in step with PHONE_LABEL */
+    .dot-label { font-size: 19px; stroke-width: 4px; } /* viewBox units: ~11px on a phone; keep in step with PHONE_LABEL */
   }
 </style>
