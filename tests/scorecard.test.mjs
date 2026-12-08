@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
-import { chartPoints, headline, placeLabels, sortTrades, tagSlug, validateScorecard } from '../src/lib/scorecard.mjs';
+import { chartPoints, headline, placeLabels, signedPct1, sortTrades, tagSlug, validateScorecard } from '../src/lib/scorecard.mjs';
 
 const trade = (name, over = {}) => ({
   code: name,
@@ -84,6 +84,35 @@ test('sortTrades sorts new/established rates and names', () => {
   assert.deepEqual(sortTrades(ts, 'new', 'desc').map((t) => t.name), ['b', 'a']);
   assert.deepEqual(sortTrades(ts, 'established', 'asc').map((t) => t.name), ['a', 'b']);
   assert.deepEqual(sortTrades(ts, 'name', 'asc').map((t) => t.name), ['a', 'b']);
+});
+
+test('sortTrades sorts pay_per_job with blanks last', () => {
+  const ts = [
+    trade('A', { growth: { pay_per_job: 50000 } }),
+    trade('B', { growth: { pay_per_job: null } }),
+    trade('C', { growth: { pay_per_job: 60000 } }),
+  ];
+  assert.deepEqual(sortTrades(ts, 'pay_per_job', 'desc').map((t) => t.name), ['C', 'A', 'B']);
+  assert.deepEqual(sortTrades(ts, 'pay_per_job', 'asc').map((t) => t.name), ['A', 'C', 'B']);
+});
+
+test('sortTrades puts a trade with purchases: null last, never throws', () => {
+  const ts = [
+    trade('A', { purchases: null }),
+    trade('B', { purchases: { per_1000_per_year: 0 } }),
+    trade('C', { purchases: { per_1000_per_year: null } }),
+    trade('D', { purchases: { per_1000_per_year: 2 } }),
+  ];
+  assert.deepEqual(sortTrades(ts, 'per_1000_per_year', 'desc').map((t) => t.name).slice(0, 2), ['D', 'B']);
+  assert.deepEqual(sortTrades(ts, 'per_1000_per_year', 'asc').map((t) => t.name).slice(0, 2), ['B', 'D']);
+});
+
+test('signedPct1 shows one decimal and a real minus sign', () => {
+  assert.equal(signedPct1(-0.0959), '\u22129.6%');
+  assert.equal(signedPct1(-0.1004), '\u221210.0%');
+  assert.equal(signedPct1(0.04), '+4.0%');
+  assert.equal(signedPct1(0), '0.0%');
+  assert.equal(signedPct1(-0.00001), '0.0%');
 });
 
 test('tagSlug lowercases, drops apostrophes and dashes the rest', () => {

@@ -53,8 +53,19 @@ const SORT_VALUES = {
   per_resident: (t) => t.growth?.per_resident,
   jobs_per_location: (t) => t.growth?.jobs_per_location?.[1], // 2023 value
   per_1000_per_year: (t) => t.purchases?.per_1000_per_year,
+  pay_per_job: (t) => t.growth?.pay_per_job,
   solo_share: (t) => t.solo_share,
 };
+
+/**
+ * A fraction as a signed percent with one decimal and a real minus sign: -0.0959 -> "−9.6%".
+ * @param {number} v
+ * @returns {string}
+ */
+export function signedPct1(v) {
+  const r = Number((v * 100).toFixed(1));
+  return `${r > 0 ? '+' : r < 0 ? '\u2212' : ''}${Math.abs(r).toFixed(1)}%`;
+}
 
 /**
  * Sort trades by a column; blanks always last. Returns a new array.

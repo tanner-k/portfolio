@@ -2,7 +2,7 @@
 import PublicationLayout from '../../layouts/PublicationLayout.astro';
 import ScorecardChart from '../../components/ScorecardChart.astro';
 import data from '../../data/small-business-scorecard.json';
-import { chartPoints, headline, tagSlug, validateScorecard } from '../../lib/scorecard.mjs';
+import { chartPoints, headline, signedPct1, tagSlug, validateScorecard } from '../../lib/scorecard.mjs';
 import { sitePath } from '../../lib/site-path.mjs';
 
 validateScorecard(data);
@@ -24,36 +24,41 @@ const sortData = trades.map((t) => ({
   code: t.code,
   name: t.name,
   loans: { new: t.loans.new && { rate: t.loans.new.rate }, established: t.loans.established && { rate: t.loans.established.rate } },
-  growth: { per_resident: t.growth.per_resident, jobs_per_location: t.growth.jobs_per_location },
-  purchases: { per_1000_per_year: t.purchases.per_1000_per_year },
+  growth: { per_resident: t.growth.per_resident, jobs_per_location: t.growth.jobs_per_location, pay_per_job: t.growth.pay_per_job },
+  purchases: { per_1000_per_year: t.purchases?.per_1000_per_year ?? null },
   solo_share: t.solo_share,
 }));
 
 const pct1 = (v: number) => `${(v * 100).toFixed(1)}%`;
-const signed = (v: number) => { const r = Math.round(v * 100); return `${r > 0 ? '+' : r < 0 ? '−' : ''}${Math.abs(r)}%`; };
 const usd = (v: number) => `$${v.toLocaleString('en-US')}`;
 const ratio = (v: number) => `${v.toFixed(2)}×`;
 const jobs = (t: any) => {
   const j = t.growth.jobs_per_location;
   return j && j[0] != null && j[1] != null ? `${j[0].toFixed(1)} → ${j[1].toFixed(1)}` : BLANK;
 };
+const [c0, c1] = data.years.census;
+const [l0, l1] = data.years.loans;
+const [p0, p1] = data.years.purchases;
+const soloYear = data.years.solo;
+const purchaseSpan = p1 - p0 + 1;
 const columns = [
   { key: 'name', label: 'Trade' },
   { key: 'new', label: 'New: written off' },
   { key: 'established', label: 'Established: written off' },
-  { key: 'per_resident', label: 'Growth beyond population' },
+  { key: 'per_resident', label: 'Growth beyond population: locations and jobs' },
   { key: 'jobs_per_location', label: 'Jobs per location, 2013 → 2023' },
-  { key: 'per_1000_per_year', label: 'Sold per 1,000 a year (median loan, nominal $)' },
+  { key: 'pay_per_job', label: `Pay per job (${c1} $)` },
+  { key: 'per_1000_per_year', label: 'SBA purchase loans per 1,000 locations a year (median loan, nominal $)' },
   { key: 'solo_share', label: 'Solo share' },
 ];
 const limits = [
   'SBA borrowers are not all businesses.',
-  'Census counts only businesses with employees.',
+  'Census’s main business counts (County Business Patterns) cover only businesses with employees.',
   'Growth is net, not survival.',
-  'Dollars are adjusted with CPI-U.',
+  'Pay is in 2023 dollars (CPI-U); the median purchase loan is in nominal dollars.',
   'This is not financial advice.',
 ];
-const description = 'Which trades in Utah, Nevada and Colorado are better bought than started, from SBA loan write-offs, Census business counts and population growth.';
+const description = `SBA loan write-off rates, Census business counts and population growth for ${trades.length} trades in Utah, Nevada and Colorado.`;
 ---
 
 <PublicationLayout title="Small Business Scorecard" description={description} section="research">
@@ -64,7 +69,7 @@ const description = 'Which trades in Utah, Nevada and Colorado are better bought
       <p class="sc-headline">{headline(data)}</p>
     </header>
 
-    <ScorecardChart points={points} offChart={offChart} populationChange={data.population.change} />
+    <ScorecardChart points={points} offChart={offChart} populationChange={data.population.change} tagOrder={data.tag_order} />
 
     <section aria-labelledby="sc-table-heading">
       <h2 id="sc-table-heading">All {trades.length} trades</h2>
@@ -82,13 +87,18 @@ const description = 'Which trades in Utah, Nevada and Colorado are better bought
           </thead>
           {sectors.map((s) => (
             <>
-              <tbody class="sc-sector"><tr><th scope="colgroup" colspan="8">{s.name}</th></tr></tbody>
+              <tbody class="sc-sector"><tr><th colspan={columns.length + 1}>{s.name}</th></tr></tbody>
               {s.trades.map((t) => {
-                const counties = t.counties as { state: string; name: string; ratio: number }[];
-                const crowded = counties.filter((c) => c.ratio >= 1.5).length;
+                const counties = t.counties as { state: string; name: string; ratio: number | null }[];
+                const published = counties.filter((c) => c.ratio != null) as { state: string; name: string; ratio: number }[];
+                const unpublished = counties.length - published.length;
+                const crowded = published.filter((c) => c.ratio >= 1.5).length;
+                const g = t.growth;
+                const allLoans = t.loans.all;
+                const blankSplit = <>{BLANK}<small>All loans: {pct1(allLoans.rate)} ({(allLoans.low * 100).toFixed(1)}–{pct1(allLoans.high)})</small></>;
                 const rate = (r: any) => r
                   ? <>{pct1(r.rate)} <small>({(r.low * 100).toFixed(1)}–{pct1(r.high)})</small></>
-                  : BLANK;
+                  : blankSplit;
                 return (
                   <tbody data-code={t.code} class="sc-trade">
                     <tr>
@@ -96,13 +106,18 @@ const description = 'Which trades in Utah, Nevada and Colorado are better bought
                       <td>{rate(t.loans.new)}</td>
                       <td>{rate(t.loans.established)}</td>
                       <td>
-                        {t.growth.per_resident == null ? BLANK : signed(t.growth.per_resident)}
-                        {t.growth.note && <small class="sc-note">{t.growth.note}</small>}
+                        Locations {g.per_resident == null ? BLANK : signedPct1(g.per_resident)}
+                        <small>Jobs {g.jobs_per_resident == null ? BLANK : signedPct1(g.jobs_per_resident)}</small>
+                        {g.note && <small class="sc-note">{g.note}</small>}
                       </td>
                       <td>{jobs(t)}</td>
                       <td>
-                        {t.purchases.per_1000_per_year.toFixed(1)}
-                        <small>{t.purchases.median_loan == null ? BLANK : usd(t.purchases.median_loan)}</small>
+                        {g.pay_per_job == null ? BLANK : usd(g.pay_per_job)}
+                        <small>{g.pay_per_job == null || g.real_pay_change == null ? BLANK : `real ${signedPct1(g.real_pay_change)} since ${c0}`}</small>
+                      </td>
+                      <td>
+                        {t.purchases?.per_1000_per_year == null ? BLANK : t.purchases.per_1000_per_year.toFixed(2)}
+                        <small>{t.purchases?.median_loan == null ? BLANK : usd(t.purchases.median_loan)}</small>
                       </td>
                       <td>{t.solo_share == null ? BLANK : `${Math.round(t.solo_share * 100)}%`}</td>
                       <td>
@@ -114,18 +129,21 @@ const description = 'Which trades in Utah, Nevada and Colorado are better bought
                       </td>
                     </tr>
                     <tr class="sc-details">
-                      <td colspan="8">
+                      <td colspan={columns.length + 1}>
                         <details>
                           <summary>Crowding by county</summary>
-                          <p>{crowded} of {counties.length} counties are at 1.5× or more of the state’s businesses per resident.</p>
+                          <p>{crowded} of {published.length} counties are at 1.5× or more of the state’s businesses per resident.</p>
+                          {unpublished > 0 && (
+                            <p>{unpublished} of {counties.length} large counties have fewer than 3 locations (Census doesn't publish smaller counts).</p>
+                          )}
                           <div class="sc-counties">
                             <div>
                               <h3>Thinnest</h3>
-                              <ul>{counties.slice(0, 5).map((c) => <li>{c.name}, {c.state} <b>{ratio(c.ratio)}</b></li>)}</ul>
+                              <ul>{published.slice(0, 5).map((c) => <li>{c.name}, {c.state} <b>{ratio(c.ratio)}</b></li>)}</ul>
                             </div>
                             <div>
                               <h3>Most crowded</h3>
-                              <ul>{counties.slice(-5).reverse().map((c) => <li>{c.name}, {c.state} <b>{ratio(c.ratio)}</b></li>)}</ul>
+                              <ul>{published.slice(-5).reverse().map((c) => <li>{c.name}, {c.state} <b>{ratio(c.ratio)}</b></li>)}</ul>
                             </div>
                           </div>
                         </details>
@@ -153,7 +171,19 @@ const description = 'Which trades in Utah, Nevada and Colorado are better bought
       <ul>
         {data.tag_rules.map((r) => <li><strong>{r.tag}:</strong> {r.rule}</li>)}
       </ul>
+      <p>“Buy, don't start” compares businesses that were new and established when they borrowed; loans used to buy a business are not part of it.</p>
       <p><strong>Often sold</strong> counts purchase loans, which can go to businesses with no employees. Census’s employer counts don’t include those businesses.</p>
+      <h3>How each number is built</h3>
+      <ul>
+        <li><strong>Written off:</strong> loans approved {l0}–{l1}. Charged off ÷ (paid in full + charged off + exempt or still active). Loans still active count in the denominator. Ranges are 95% Wilson intervals.</li>
+        <li><strong>“—” on the new/established split:</strong> a group needs 30 or more loans; with fewer, the split, the tag and the chart dot are left out.</li>
+        <li><strong>Purchases:</strong> change-of-ownership loans approved {p0}–{p1} ({purchaseSpan} years), cancelled loans excluded, per 1,000 employer locations in {c1}, per year. The median loan needs 5 or more loans and is rounded to $10,000.</li>
+        <li><strong>Growth beyond population:</strong> (locations per resident in {c1}) ÷ (locations per resident in {c0}) − 1, over the three states together. The jobs line uses employees the same way.</li>
+        <li><strong>Jobs per location:</strong> employees ÷ employer locations, in {c0} and {c1}. Blank where Census withholds any state’s job count; the Consolidating and Fragmenting tags need it.</li>
+        <li><strong>Pay per job:</strong> annual payroll ÷ employees in {c1}, in {c1} dollars. “Real” compares it with {c0} pay moved to {c1} dollars by CPI-U.</li>
+        <li><strong>Solo share:</strong> businesses with no employees ÷ (businesses with no employees + employer locations), {soloYear}. Blank where Census doesn’t publish the trade.</li>
+        <li><strong>County crowding:</strong> for counties with 25,000 or more residents, (county locations ÷ county population) ÷ (state locations ÷ state population), {c1}. State totals add up all of that state’s counties. 1.0× is the state average. County Business Patterns leaves out cells with fewer than 3 locations, so those counties show a count of “fewer than 3” and no ratio. Census doesn't publish smaller counts.</li>
+      </ul>
       <h3>Limits</h3>
       <ul>{limits.map((l) => <li>{l}</li>)}</ul>
       <p><a href={sitePath('/research')} class="publication-link">← Research</a></p>

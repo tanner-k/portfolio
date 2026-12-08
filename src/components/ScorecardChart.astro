@@ -2,15 +2,13 @@
 // Scatter chart drawn at build time: x = growth beyond population, y = new businesses' loans
 // written off. Dot colors come from the --sc-tag-* properties in scorecard.css.
 import '../styles/scorecard.css';
-import { placeLabels, tagSlug } from '../lib/scorecard.mjs';
+import { placeLabels, signedPct1, tagSlug } from '../lib/scorecard.mjs';
 
 interface ChartPoint { code: string; name: string; x: number; y: number; tag: string | null }
-interface Props { points: ChartPoint[]; offChart: string[]; populationChange: number }
+interface Props { points: ChartPoint[]; offChart: string[]; populationChange: number; tagOrder: string[] }
 
-const { points, offChart, populationChange } = Astro.props;
-
-// Strongest first; same order as the data's tag_order and the dot-color rule.
-const TAGS = ["Buy, don't start", 'Shrinking', 'Consolidating', 'Fragmenting', 'Growing', 'Often sold'];
+// Strongest first: the data's tag_order, which is also the dot-color rule.
+const { points, offChart, populationChange, tagOrder: TAGS } = Astro.props;
 const W = 640, H = 430, L = 62, R = 36, T = 40, B = 72;
 const DOT_R = 6;
 const PHONE_LABEL = 19; // viewBox units used under 520px; collisions are checked at this size
@@ -72,7 +70,7 @@ const legend = [...TAGS.map((t) => ({ name: t, tag: t })), { name: 'No strong pa
     <text x={(L + W - R) / 2} y={H - 8} class="axis-title" text-anchor="middle">Growth in businesses beyond population growth, 2013–23</text>
     {points.map((p) => (
       <circle cx={xAt(p.x)} cy={yAt(p.y)} r={DOT_R} class="dot" style={`fill: ${color(p.tag)}`}>
-        <title>{`${p.name}: growth beyond population ${pct(p.x, true)}; new-business loans written off ${pct(p.y)}`}</title>
+        <title>{`${p.name}: growth beyond population ${signedPct1(p.x)}; new-business loans written off ${pct(p.y)}`}</title>
       </circle>
     ))}
     {labels.map((l) => (
@@ -80,7 +78,7 @@ const legend = [...TAGS.map((t) => ({ name: t, tag: t })), { name: 'No strong pa
     ))}
   </svg>
   {buyNames.length > 0 && (
-    <p class="note"><span class="key-label">Buy, don't start (red dots):</span>{' '}{buyNames.join(', ')}.</p>
+    <p class="note"><span class="key-label">{TAGS[0]} (red dots):</span>{' '}{buyNames.join(', ')}.</p>
   )}
   <p class="note">0 means the trade kept pace with population ({populationText}).</p>
   {offChart.length > 0 && (

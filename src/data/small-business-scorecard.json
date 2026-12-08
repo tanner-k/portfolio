@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-07T21:30:37Z",
+  "generated_at": "2026-12-08T16:53:31Z",
   "states": [
     "CO",
     "NV",
@@ -158,84 +158,6 @@
       },
       "solo_share": 0.8566,
       "counties": [
-        {
-          "state": "CO",
-          "name": "Delta County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
-          "name": "Elbert County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
-          "name": "Fremont County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
-          "name": "Montezuma County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
-          "name": "Morgan County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "NV",
-          "name": "Churchill County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "NV",
-          "name": "Elko County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "NV",
-          "name": "Lyon County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "NV",
-          "name": "Nye County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "UT",
-          "name": "Box Elder County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "UT",
-          "name": "Sanpete County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "UT",
-          "name": "Tooele County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "UT",
-          "name": "Uintah County",
-          "ratio": 0.0,
-          "locations": 0
-        },
         {
           "state": "CO",
           "name": "Weld County",
@@ -421,6 +343,84 @@
           "name": "Summit County",
           "ratio": 1.8239,
           "locations": 8
+        },
+        {
+          "state": "CO",
+          "name": "Delta County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "CO",
+          "name": "Elbert County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "CO",
+          "name": "Fremont County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "CO",
+          "name": "Montezuma County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "CO",
+          "name": "Morgan County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "NV",
+          "name": "Churchill County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "NV",
+          "name": "Elko County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "NV",
+          "name": "Lyon County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "NV",
+          "name": "Nye County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "UT",
+          "name": "Box Elder County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "UT",
+          "name": "Sanpete County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "UT",
+          "name": "Tooele County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "UT",
+          "name": "Uintah County",
+          "ratio": null,
+          "locations": null
         }
       ],
       "tags": [
@@ -1153,36 +1153,6 @@
       "solo_share": 0.6523,
       "counties": [
         {
-          "state": "CO",
-          "name": "Fremont County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
-          "name": "Montezuma County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
-          "name": "Routt County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
-          "name": "Summit County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "NV",
-          "name": "Nye County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
           "state": "UT",
           "name": "Tooele County",
           "ratio": 0.6143,
@@ -1415,6 +1385,36 @@
           "name": "Summit County",
           "ratio": 2.6456,
           "locations": 18
+        },
+        {
+          "state": "CO",
+          "name": "Fremont County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "CO",
+          "name": "Montezuma County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "CO",
+          "name": "Routt County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "CO",
+          "name": "Summit County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "NV",
+          "name": "Nye County",
+          "ratio": null,
+          "locations": null
         }
       ],
       "tags": [
@@ -3159,42 +3159,6 @@
       "counties": [
         {
           "state": "CO",
-          "name": "Delta County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
-          "name": "Fremont County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
-          "name": "Morgan County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "NV",
-          "name": "Lyon County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "NV",
-          "name": "Nye County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "UT",
-          "name": "Sanpete County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
           "name": "Pueblo County",
           "ratio": 0.2023,
           "locations": 9
@@ -3420,6 +3384,42 @@
           "name": "Routt County",
           "ratio": 2.4163,
           "locations": 16
+        },
+        {
+          "state": "CO",
+          "name": "Delta County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "CO",
+          "name": "Fremont County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "CO",
+          "name": "Morgan County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "NV",
+          "name": "Lyon County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "NV",
+          "name": "Nye County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "UT",
+          "name": "Sanpete County",
+          "ratio": null,
+          "locations": null
         }
       ],
       "tags": [
@@ -3479,24 +3479,6 @@
       },
       "solo_share": 0.7903,
       "counties": [
-        {
-          "state": "NV",
-          "name": "Churchill County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "UT",
-          "name": "Sanpete County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "UT",
-          "name": "Tooele County",
-          "ratio": 0.0,
-          "locations": 0
-        },
         {
           "state": "NV",
           "name": "Lyon County",
@@ -3742,6 +3724,24 @@
           "name": "Summit County",
           "ratio": 3.7549,
           "locations": 51
+        },
+        {
+          "state": "NV",
+          "name": "Churchill County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "UT",
+          "name": "Sanpete County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "UT",
+          "name": "Tooele County",
+          "ratio": null,
+          "locations": null
         }
       ],
       "tags": [
@@ -4148,30 +4148,6 @@
       "solo_share": 0.3213,
       "counties": [
         {
-          "state": "CO",
-          "name": "Elbert County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "UT",
-          "name": "Cache County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "UT",
-          "name": "Sanpete County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "UT",
-          "name": "Wasatch County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
           "state": "UT",
           "name": "Utah County",
           "ratio": 0.253,
@@ -4410,6 +4386,30 @@
           "name": "Summit County",
           "ratio": 4.2737,
           "locations": 9
+        },
+        {
+          "state": "CO",
+          "name": "Elbert County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "UT",
+          "name": "Cache County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "UT",
+          "name": "Sanpete County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "UT",
+          "name": "Wasatch County",
+          "ratio": null,
+          "locations": null
         }
       ],
       "tags": [
@@ -4481,24 +4481,6 @@
       },
       "solo_share": 0.8532,
       "counties": [
-        {
-          "state": "CO",
-          "name": "Delta County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
-          "name": "Fremont County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "NV",
-          "name": "Churchill County",
-          "ratio": 0.0,
-          "locations": 0
-        },
         {
           "state": "UT",
           "name": "Tooele County",
@@ -4744,6 +4726,24 @@
           "name": "Eagle County",
           "ratio": 3.1282,
           "locations": 33
+        },
+        {
+          "state": "CO",
+          "name": "Delta County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "CO",
+          "name": "Fremont County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "NV",
+          "name": "Churchill County",
+          "ratio": null,
+          "locations": null
         }
       ],
       "tags": [
@@ -4816,12 +4816,6 @@
       },
       "solo_share": 0.5708,
       "counties": [
-        {
-          "state": "CO",
-          "name": "Elbert County",
-          "ratio": 0.0,
-          "locations": 0
-        },
         {
           "state": "UT",
           "name": "Utah County",
@@ -5079,6 +5073,12 @@
           "name": "Summit County",
           "ratio": 6.4652,
           "locations": 51
+        },
+        {
+          "state": "CO",
+          "name": "Elbert County",
+          "ratio": null,
+          "locations": null
         }
       ],
       "tags": [
@@ -5484,96 +5484,6 @@
       "counties": [
         {
           "state": "CO",
-          "name": "Eagle County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
-          "name": "Elbert County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
-          "name": "Fremont County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
-          "name": "Montezuma County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
-          "name": "Routt County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
-          "name": "Summit County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "NV",
-          "name": "Churchill County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "NV",
-          "name": "Elko County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "NV",
-          "name": "Lyon County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "UT",
-          "name": "Box Elder County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "UT",
-          "name": "Iron County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "UT",
-          "name": "Sanpete County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "UT",
-          "name": "Summit County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "UT",
-          "name": "Uintah County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "UT",
-          "name": "Wasatch County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
           "name": "Adams County",
           "ratio": 0.4939,
           "locations": 21
@@ -5745,6 +5655,96 @@
           "name": "Washington County",
           "ratio": 2.5841,
           "locations": 26
+        },
+        {
+          "state": "CO",
+          "name": "Eagle County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "CO",
+          "name": "Elbert County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "CO",
+          "name": "Fremont County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "CO",
+          "name": "Montezuma County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "CO",
+          "name": "Routt County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "CO",
+          "name": "Summit County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "NV",
+          "name": "Churchill County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "NV",
+          "name": "Elko County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "NV",
+          "name": "Lyon County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "UT",
+          "name": "Box Elder County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "UT",
+          "name": "Iron County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "UT",
+          "name": "Sanpete County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "UT",
+          "name": "Summit County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "UT",
+          "name": "Uintah County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "UT",
+          "name": "Wasatch County",
+          "ratio": null,
+          "locations": null
         }
       ],
       "tags": [
@@ -5816,18 +5816,6 @@
       },
       "solo_share": 0.8717,
       "counties": [
-        {
-          "state": "CO",
-          "name": "Elbert County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
-          "name": "Morgan County",
-          "ratio": 0.0,
-          "locations": 0
-        },
         {
           "state": "NV",
           "name": "Nye County",
@@ -6079,6 +6067,18 @@
           "name": "Carson City",
           "ratio": 2.2285,
           "locations": 16
+        },
+        {
+          "state": "CO",
+          "name": "Elbert County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "CO",
+          "name": "Morgan County",
+          "ratio": null,
+          "locations": null
         }
       ],
       "tags": [
@@ -6485,12 +6485,6 @@
       "solo_share": 0.5394,
       "counties": [
         {
-          "state": "CO",
-          "name": "Elbert County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
           "state": "NV",
           "name": "Lyon County",
           "ratio": 0.0958,
@@ -6747,6 +6741,12 @@
           "name": "Routt County",
           "ratio": 2.3891,
           "locations": 34
+        },
+        {
+          "state": "CO",
+          "name": "Elbert County",
+          "ratio": null,
+          "locations": null
         }
       ],
       "tags": []
@@ -6816,78 +6816,6 @@
       },
       "solo_share": 0.8872,
       "counties": [
-        {
-          "state": "CO",
-          "name": "Delta County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
-          "name": "Elbert County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
-          "name": "Garfield County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
-          "name": "Morgan County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
-          "name": "Routt County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
-          "name": "Summit County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "NV",
-          "name": "Churchill County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "NV",
-          "name": "Douglas County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "NV",
-          "name": "Lyon County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "UT",
-          "name": "Box Elder County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "UT",
-          "name": "Sanpete County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "UT",
-          "name": "Uintah County",
-          "ratio": 0.0,
-          "locations": 0
-        },
         {
           "state": "CO",
           "name": "Weld County",
@@ -7079,6 +7007,78 @@
           "name": "Montezuma County",
           "ratio": 2.5835,
           "locations": 7
+        },
+        {
+          "state": "CO",
+          "name": "Delta County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "CO",
+          "name": "Elbert County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "CO",
+          "name": "Garfield County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "CO",
+          "name": "Morgan County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "CO",
+          "name": "Routt County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "CO",
+          "name": "Summit County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "NV",
+          "name": "Churchill County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "NV",
+          "name": "Douglas County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "NV",
+          "name": "Lyon County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "UT",
+          "name": "Box Elder County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "UT",
+          "name": "Sanpete County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "UT",
+          "name": "Uintah County",
+          "ratio": null,
+          "locations": null
         }
       ],
       "tags": [
@@ -7487,102 +7487,6 @@
       "solo_share": null,
       "counties": [
         {
-          "state": "CO",
-          "name": "Elbert County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
-          "name": "Morgan County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
-          "name": "Pueblo County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "NV",
-          "name": "Churchill County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "NV",
-          "name": "Douglas County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "NV",
-          "name": "Elko County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "NV",
-          "name": "Lyon County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "NV",
-          "name": "Nye County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "NV",
-          "name": "Carson City",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "UT",
-          "name": "Box Elder County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "UT",
-          "name": "Cache County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "UT",
-          "name": "Davis County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "UT",
-          "name": "Sanpete County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "UT",
-          "name": "Tooele County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "UT",
-          "name": "Uintah County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "UT",
-          "name": "Wasatch County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
           "state": "UT",
           "name": "Utah County",
           "ratio": 0.3016,
@@ -7749,6 +7653,102 @@
           "name": "Summit County",
           "ratio": 7.6429,
           "locations": 6
+        },
+        {
+          "state": "CO",
+          "name": "Elbert County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "CO",
+          "name": "Morgan County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "CO",
+          "name": "Pueblo County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "NV",
+          "name": "Churchill County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "NV",
+          "name": "Douglas County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "NV",
+          "name": "Elko County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "NV",
+          "name": "Lyon County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "NV",
+          "name": "Nye County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "NV",
+          "name": "Carson City",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "UT",
+          "name": "Box Elder County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "UT",
+          "name": "Cache County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "UT",
+          "name": "Davis County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "UT",
+          "name": "Sanpete County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "UT",
+          "name": "Tooele County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "UT",
+          "name": "Uintah County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "UT",
+          "name": "Wasatch County",
+          "ratio": null,
+          "locations": null
         }
       ],
       "tags": [
@@ -7821,84 +7821,6 @@
       },
       "solo_share": 0.8132,
       "counties": [
-        {
-          "state": "CO",
-          "name": "Delta County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
-          "name": "Elbert County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
-          "name": "Fremont County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
-          "name": "Garfield County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
-          "name": "Montezuma County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
-          "name": "Morgan County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
-          "name": "Pueblo County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
-          "name": "Routt County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
-          "name": "Summit County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "NV",
-          "name": "Lyon County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "UT",
-          "name": "Sanpete County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "UT",
-          "name": "Tooele County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "UT",
-          "name": "Uintah County",
-          "ratio": 0.0,
-          "locations": 0
-        },
         {
           "state": "CO",
           "name": "Douglas County",
@@ -8084,6 +8006,84 @@
           "name": "Montrose County",
           "ratio": 3.1821,
           "locations": 7
+        },
+        {
+          "state": "CO",
+          "name": "Delta County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "CO",
+          "name": "Elbert County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "CO",
+          "name": "Fremont County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "CO",
+          "name": "Garfield County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "CO",
+          "name": "Montezuma County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "CO",
+          "name": "Morgan County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "CO",
+          "name": "Pueblo County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "CO",
+          "name": "Routt County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "CO",
+          "name": "Summit County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "NV",
+          "name": "Lyon County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "UT",
+          "name": "Sanpete County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "UT",
+          "name": "Tooele County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "UT",
+          "name": "Uintah County",
+          "ratio": null,
+          "locations": null
         }
       ],
       "tags": [
@@ -8157,108 +8157,6 @@
       },
       "solo_share": 0.6038,
       "counties": [
-        {
-          "state": "CO",
-          "name": "Delta County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
-          "name": "Elbert County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
-          "name": "Fremont County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
-          "name": "Garfield County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
-          "name": "Montezuma County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
-          "name": "Morgan County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
-          "name": "Summit County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "NV",
-          "name": "Churchill County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "NV",
-          "name": "Elko County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "NV",
-          "name": "Lyon County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "NV",
-          "name": "Nye County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "UT",
-          "name": "Iron County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "UT",
-          "name": "Sanpete County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "UT",
-          "name": "Summit County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "UT",
-          "name": "Tooele County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "UT",
-          "name": "Uintah County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "UT",
-          "name": "Wasatch County",
-          "ratio": 0.0,
-          "locations": 0
-        },
         {
           "state": "UT",
           "name": "Washington County",
@@ -8420,6 +8318,108 @@
           "name": "Routt County",
           "ratio": 2.4936,
           "locations": 4
+        },
+        {
+          "state": "CO",
+          "name": "Delta County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "CO",
+          "name": "Elbert County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "CO",
+          "name": "Fremont County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "CO",
+          "name": "Garfield County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "CO",
+          "name": "Montezuma County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "CO",
+          "name": "Morgan County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "CO",
+          "name": "Summit County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "NV",
+          "name": "Churchill County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "NV",
+          "name": "Elko County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "NV",
+          "name": "Lyon County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "NV",
+          "name": "Nye County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "UT",
+          "name": "Iron County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "UT",
+          "name": "Sanpete County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "UT",
+          "name": "Summit County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "UT",
+          "name": "Tooele County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "UT",
+          "name": "Uintah County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "UT",
+          "name": "Wasatch County",
+          "ratio": null,
+          "locations": null
         }
       ],
       "tags": [
@@ -8492,90 +8492,6 @@
       },
       "solo_share": 0.5556,
       "counties": [
-        {
-          "state": "CO",
-          "name": "Broomfield County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
-          "name": "Eagle County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
-          "name": "Elbert County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
-          "name": "Pueblo County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
-          "name": "Routt County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
-          "name": "Summit County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "NV",
-          "name": "Churchill County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "NV",
-          "name": "Douglas County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "NV",
-          "name": "Carson City",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "UT",
-          "name": "Box Elder County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "UT",
-          "name": "Cache County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "UT",
-          "name": "Sanpete County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "UT",
-          "name": "Tooele County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "UT",
-          "name": "Wasatch County",
-          "ratio": 0.0,
-          "locations": 0
-        },
         {
           "state": "CO",
           "name": "El Paso County",
@@ -8755,6 +8671,90 @@
           "name": "Uintah County",
           "ratio": 38.4934,
           "locations": 98
+        },
+        {
+          "state": "CO",
+          "name": "Broomfield County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "CO",
+          "name": "Eagle County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "CO",
+          "name": "Elbert County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "CO",
+          "name": "Pueblo County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "CO",
+          "name": "Routt County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "CO",
+          "name": "Summit County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "NV",
+          "name": "Churchill County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "NV",
+          "name": "Douglas County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "NV",
+          "name": "Carson City",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "UT",
+          "name": "Box Elder County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "UT",
+          "name": "Cache County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "UT",
+          "name": "Sanpete County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "UT",
+          "name": "Tooele County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "UT",
+          "name": "Wasatch County",
+          "ratio": null,
+          "locations": null
         }
       ],
       "tags": [
@@ -9160,78 +9160,6 @@
       "counties": [
         {
           "state": "CO",
-          "name": "Delta County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
-          "name": "Elbert County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
-          "name": "Fremont County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
-          "name": "Montezuma County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
-          "name": "Morgan County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "NV",
-          "name": "Churchill County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "NV",
-          "name": "Elko County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "NV",
-          "name": "Lyon County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "NV",
-          "name": "Nye County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "UT",
-          "name": "Box Elder County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "UT",
-          "name": "Sanpete County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "UT",
-          "name": "Uintah County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
           "name": "Pueblo County",
           "ratio": 0.1513,
           "locations": 4
@@ -9421,6 +9349,78 @@
           "name": "Summit County",
           "ratio": 2.7277,
           "locations": 19
+        },
+        {
+          "state": "CO",
+          "name": "Delta County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "CO",
+          "name": "Elbert County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "CO",
+          "name": "Fremont County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "CO",
+          "name": "Montezuma County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "CO",
+          "name": "Morgan County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "NV",
+          "name": "Churchill County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "NV",
+          "name": "Elko County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "NV",
+          "name": "Lyon County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "NV",
+          "name": "Nye County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "UT",
+          "name": "Box Elder County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "UT",
+          "name": "Sanpete County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "UT",
+          "name": "Uintah County",
+          "ratio": null,
+          "locations": null
         }
       ],
       "tags": []
@@ -9825,18 +9825,6 @@
       "solo_share": 0.7083,
       "counties": [
         {
-          "state": "CO",
-          "name": "Delta County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
-          "name": "Morgan County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
           "state": "NV",
           "name": "Nye County",
           "ratio": 0.1329,
@@ -10087,6 +10075,18 @@
           "name": "Boulder County",
           "ratio": 2.4213,
           "locations": 561
+        },
+        {
+          "state": "CO",
+          "name": "Delta County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "CO",
+          "name": "Morgan County",
+          "ratio": null,
+          "locations": null
         }
       ],
       "tags": [
@@ -11150,96 +11150,6 @@
       "counties": [
         {
           "state": "CO",
-          "name": "Delta County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
-          "name": "Elbert County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
-          "name": "Fremont County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
-          "name": "Montezuma County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
-          "name": "Montrose County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
-          "name": "Morgan County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
-          "name": "Pueblo County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "NV",
-          "name": "Churchill County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "NV",
-          "name": "Elko County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "NV",
-          "name": "Lyon County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "NV",
-          "name": "Nye County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "UT",
-          "name": "Box Elder County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "UT",
-          "name": "Sanpete County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "UT",
-          "name": "Tooele County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "UT",
-          "name": "Uintah County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
           "name": "Weld County",
           "ratio": 0.3209,
           "locations": 23
@@ -11411,6 +11321,96 @@
           "name": "Summit County",
           "ratio": 5.9499,
           "locations": 41
+        },
+        {
+          "state": "CO",
+          "name": "Delta County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "CO",
+          "name": "Elbert County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "CO",
+          "name": "Fremont County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "CO",
+          "name": "Montezuma County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "CO",
+          "name": "Montrose County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "CO",
+          "name": "Morgan County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "CO",
+          "name": "Pueblo County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "NV",
+          "name": "Churchill County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "NV",
+          "name": "Elko County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "NV",
+          "name": "Lyon County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "NV",
+          "name": "Nye County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "UT",
+          "name": "Box Elder County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "UT",
+          "name": "Sanpete County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "UT",
+          "name": "Tooele County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "UT",
+          "name": "Uintah County",
+          "ratio": null,
+          "locations": null
         }
       ],
       "tags": [
@@ -11815,12 +11815,6 @@
       "solo_share": 0.8748,
       "counties": [
         {
-          "state": "NV",
-          "name": "Churchill County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
           "state": "CO",
           "name": "Morgan County",
           "ratio": 0.184,
@@ -12077,6 +12071,12 @@
           "name": "Summit County",
           "ratio": 5.3325,
           "locations": 91
+        },
+        {
+          "state": "NV",
+          "name": "Churchill County",
+          "ratio": null,
+          "locations": null
         }
       ],
       "tags": []
@@ -12794,84 +12794,6 @@
       "counties": [
         {
           "state": "CO",
-          "name": "Elbert County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
-          "name": "Fremont County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
-          "name": "Montrose County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
-          "name": "Morgan County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "NV",
-          "name": "Churchill County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "NV",
-          "name": "Lyon County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "NV",
-          "name": "Nye County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "UT",
-          "name": "Box Elder County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "UT",
-          "name": "Iron County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "UT",
-          "name": "Sanpete County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "UT",
-          "name": "Summit County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "UT",
-          "name": "Tooele County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "UT",
-          "name": "Wasatch County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
           "name": "Weld County",
           "ratio": 0.4629,
           "locations": 13
@@ -13055,6 +12977,84 @@
           "name": "Montezuma County",
           "ratio": 2.9028,
           "locations": 6
+        },
+        {
+          "state": "CO",
+          "name": "Elbert County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "CO",
+          "name": "Fremont County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "CO",
+          "name": "Montrose County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "CO",
+          "name": "Morgan County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "NV",
+          "name": "Churchill County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "NV",
+          "name": "Lyon County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "NV",
+          "name": "Nye County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "UT",
+          "name": "Box Elder County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "UT",
+          "name": "Iron County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "UT",
+          "name": "Sanpete County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "UT",
+          "name": "Summit County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "UT",
+          "name": "Tooele County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "UT",
+          "name": "Wasatch County",
+          "ratio": null,
+          "locations": null
         }
       ],
       "tags": [
@@ -13127,18 +13127,6 @@
       },
       "solo_share": 0.9225,
       "counties": [
-        {
-          "state": "CO",
-          "name": "Morgan County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "UT",
-          "name": "Sanpete County",
-          "ratio": 0.0,
-          "locations": 0
-        },
         {
           "state": "CO",
           "name": "Fremont County",
@@ -13390,6 +13378,18 @@
           "name": "Summit County",
           "ratio": 3.2731,
           "locations": 27
+        },
+        {
+          "state": "CO",
+          "name": "Morgan County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "UT",
+          "name": "Sanpete County",
+          "ratio": null,
+          "locations": null
         }
       ],
       "tags": [
@@ -13463,12 +13463,6 @@
       },
       "solo_share": 0.8825,
       "counties": [
-        {
-          "state": "UT",
-          "name": "Sanpete County",
-          "ratio": 0.0,
-          "locations": 0
-        },
         {
           "state": "CO",
           "name": "Morgan County",
@@ -13726,6 +13720,12 @@
           "name": "Summit County",
           "ratio": 2.1614,
           "locations": 44
+        },
+        {
+          "state": "UT",
+          "name": "Sanpete County",
+          "ratio": null,
+          "locations": null
         }
       ],
       "tags": [
@@ -14134,12 +14134,6 @@
       "counties": [
         {
           "state": "CO",
-          "name": "Elbert County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
           "name": "Broomfield County",
           "ratio": 0.3244,
           "locations": 4
@@ -14395,6 +14389,12 @@
           "name": "Montrose County",
           "ratio": 3.387,
           "locations": 24
+        },
+        {
+          "state": "CO",
+          "name": "Elbert County",
+          "ratio": null,
+          "locations": null
         }
       ],
       "tags": [
@@ -14467,36 +14467,6 @@
       },
       "solo_share": 0.7362,
       "counties": [
-        {
-          "state": "CO",
-          "name": "Eagle County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
-          "name": "Elbert County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
-          "name": "Routt County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "NV",
-          "name": "Douglas County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "UT",
-          "name": "Summit County",
-          "ratio": 0.0,
-          "locations": 0
-        },
         {
           "state": "UT",
           "name": "Tooele County",
@@ -14730,6 +14700,36 @@
           "name": "Montezuma County",
           "ratio": 2.3182,
           "locations": 7
+        },
+        {
+          "state": "CO",
+          "name": "Eagle County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "CO",
+          "name": "Elbert County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "CO",
+          "name": "Routt County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "NV",
+          "name": "Douglas County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "UT",
+          "name": "Summit County",
+          "ratio": null,
+          "locations": null
         }
       ],
       "tags": [
@@ -14801,48 +14801,6 @@
       },
       "solo_share": null,
       "counties": [
-        {
-          "state": "CO",
-          "name": "Delta County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
-          "name": "Elbert County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
-          "name": "Montezuma County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
-          "name": "Morgan County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "NV",
-          "name": "Churchill County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "NV",
-          "name": "Lyon County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "NV",
-          "name": "Nye County",
-          "ratio": 0.0,
-          "locations": 0
-        },
         {
           "state": "UT",
           "name": "Tooele County",
@@ -15064,6 +15022,48 @@
           "name": "Summit County",
           "ratio": 7.0002,
           "locations": 56
+        },
+        {
+          "state": "CO",
+          "name": "Delta County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "CO",
+          "name": "Elbert County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "CO",
+          "name": "Montezuma County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "CO",
+          "name": "Morgan County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "NV",
+          "name": "Churchill County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "NV",
+          "name": "Lyon County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "NV",
+          "name": "Nye County",
+          "ratio": null,
+          "locations": null
         }
       ],
       "tags": [
@@ -15472,12 +15472,6 @@
       "solo_share": null,
       "counties": [
         {
-          "state": "CO",
-          "name": "Elbert County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
           "state": "UT",
           "name": "Davis County",
           "ratio": 0.4572,
@@ -15734,6 +15728,12 @@
           "name": "Summit County",
           "ratio": 3.1606,
           "locations": 23
+        },
+        {
+          "state": "CO",
+          "name": "Elbert County",
+          "ratio": null,
+          "locations": null
         }
       ],
       "tags": []
@@ -15803,72 +15803,6 @@
       },
       "solo_share": null,
       "counties": [
-        {
-          "state": "NV",
-          "name": "Churchill County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "NV",
-          "name": "Lyon County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "NV",
-          "name": "Nye County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "UT",
-          "name": "Box Elder County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "UT",
-          "name": "Cache County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "UT",
-          "name": "Davis County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "UT",
-          "name": "Iron County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "UT",
-          "name": "Sanpete County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "UT",
-          "name": "Tooele County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "UT",
-          "name": "Uintah County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "UT",
-          "name": "Wasatch County",
-          "ratio": 0.0,
-          "locations": 0
-        },
         {
           "state": "CO",
           "name": "Elbert County",
@@ -16066,6 +16000,72 @@
           "name": "Summit County",
           "ratio": 6.6876,
           "locations": 3
+        },
+        {
+          "state": "NV",
+          "name": "Churchill County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "NV",
+          "name": "Lyon County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "NV",
+          "name": "Nye County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "UT",
+          "name": "Box Elder County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "UT",
+          "name": "Cache County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "UT",
+          "name": "Davis County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "UT",
+          "name": "Iron County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "UT",
+          "name": "Sanpete County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "UT",
+          "name": "Tooele County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "UT",
+          "name": "Uintah County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "UT",
+          "name": "Wasatch County",
+          "ratio": null,
+          "locations": null
         }
       ],
       "tags": [
@@ -16137,18 +16137,6 @@
       },
       "solo_share": null,
       "counties": [
-        {
-          "state": "NV",
-          "name": "Churchill County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "NV",
-          "name": "Elko County",
-          "ratio": 0.0,
-          "locations": 0
-        },
         {
           "state": "UT",
           "name": "Uintah County",
@@ -16400,6 +16388,18 @@
           "name": "Routt County",
           "ratio": 2.6849,
           "locations": 14
+        },
+        {
+          "state": "NV",
+          "name": "Churchill County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "NV",
+          "name": "Elko County",
+          "ratio": null,
+          "locations": null
         }
       ],
       "tags": [
@@ -16472,18 +16472,6 @@
       },
       "solo_share": null,
       "counties": [
-        {
-          "state": "CO",
-          "name": "Elbert County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "UT",
-          "name": "Box Elder County",
-          "ratio": 0.0,
-          "locations": 0
-        },
         {
           "state": "CO",
           "name": "Morgan County",
@@ -16735,6 +16723,18 @@
           "name": "Summit County",
           "ratio": 3.9668,
           "locations": 26
+        },
+        {
+          "state": "CO",
+          "name": "Elbert County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "UT",
+          "name": "Box Elder County",
+          "ratio": null,
+          "locations": null
         }
       ],
       "tags": [
@@ -16806,24 +16806,6 @@
       },
       "solo_share": null,
       "counties": [
-        {
-          "state": "CO",
-          "name": "Elbert County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "UT",
-          "name": "Sanpete County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "UT",
-          "name": "Wasatch County",
-          "ratio": 0.0,
-          "locations": 0
-        },
         {
           "state": "NV",
           "name": "Lyon County",
@@ -17069,6 +17051,24 @@
           "name": "Summit County",
           "ratio": 2.3748,
           "locations": 14
+        },
+        {
+          "state": "CO",
+          "name": "Elbert County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "UT",
+          "name": "Sanpete County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "UT",
+          "name": "Wasatch County",
+          "ratio": null,
+          "locations": null
         }
       ],
       "tags": [
@@ -17141,66 +17141,6 @@
       },
       "solo_share": null,
       "counties": [
-        {
-          "state": "CO",
-          "name": "Elbert County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
-          "name": "Fremont County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
-          "name": "Montezuma County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
-          "name": "Morgan County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "NV",
-          "name": "Churchill County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "NV",
-          "name": "Douglas County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "NV",
-          "name": "Lyon County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "NV",
-          "name": "Nye County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "UT",
-          "name": "Sanpete County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "UT",
-          "name": "Tooele County",
-          "ratio": 0.0,
-          "locations": 0
-        },
         {
           "state": "CO",
           "name": "Weld County",
@@ -17404,6 +17344,66 @@
           "name": "Summit County",
           "ratio": 5.3203,
           "locations": 11
+        },
+        {
+          "state": "CO",
+          "name": "Elbert County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "CO",
+          "name": "Fremont County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "CO",
+          "name": "Montezuma County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "CO",
+          "name": "Morgan County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "NV",
+          "name": "Churchill County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "NV",
+          "name": "Douglas County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "NV",
+          "name": "Lyon County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "NV",
+          "name": "Nye County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "UT",
+          "name": "Sanpete County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "UT",
+          "name": "Tooele County",
+          "ratio": null,
+          "locations": null
         }
       ],
       "tags": []
@@ -17473,36 +17473,6 @@
       },
       "solo_share": null,
       "counties": [
-        {
-          "state": "CO",
-          "name": "Delta County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
-          "name": "Elbert County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
-          "name": "Morgan County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "NV",
-          "name": "Lyon County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "UT",
-          "name": "Sanpete County",
-          "ratio": 0.0,
-          "locations": 0
-        },
         {
           "state": "UT",
           "name": "Tooele County",
@@ -17736,6 +17706,36 @@
           "name": "Summit County",
           "ratio": 9.1063,
           "locations": 56
+        },
+        {
+          "state": "CO",
+          "name": "Delta County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "CO",
+          "name": "Elbert County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "CO",
+          "name": "Morgan County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "NV",
+          "name": "Lyon County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "UT",
+          "name": "Sanpete County",
+          "ratio": null,
+          "locations": null
         }
       ],
       "tags": []
@@ -18462,54 +18462,6 @@
       "counties": [
         {
           "state": "CO",
-          "name": "Fremont County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
-          "name": "Montezuma County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "NV",
-          "name": "Churchill County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "NV",
-          "name": "Nye County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "UT",
-          "name": "Sanpete County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "UT",
-          "name": "Summit County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "UT",
-          "name": "Tooele County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "UT",
-          "name": "Wasatch County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
           "name": "Pueblo County",
           "ratio": 0.4304,
           "locations": 7
@@ -18723,6 +18675,54 @@
           "name": "Summit County",
           "ratio": 2.9994,
           "locations": 9
+        },
+        {
+          "state": "CO",
+          "name": "Fremont County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "CO",
+          "name": "Montezuma County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "NV",
+          "name": "Churchill County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "NV",
+          "name": "Nye County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "UT",
+          "name": "Sanpete County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "UT",
+          "name": "Summit County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "UT",
+          "name": "Tooele County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "UT",
+          "name": "Wasatch County",
+          "ratio": null,
+          "locations": null
         }
       ],
       "tags": [
@@ -18782,42 +18782,6 @@
       },
       "solo_share": 0.2304,
       "counties": [
-        {
-          "state": "CO",
-          "name": "Eagle County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
-          "name": "Fremont County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
-          "name": "Routt County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
-          "name": "Summit County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "NV",
-          "name": "Nye County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "UT",
-          "name": "Sanpete County",
-          "ratio": 0.0,
-          "locations": 0
-        },
         {
           "state": "UT",
           "name": "Tooele County",
@@ -19045,6 +19009,42 @@
           "name": "Elko County",
           "ratio": 5.0572,
           "locations": 33
+        },
+        {
+          "state": "CO",
+          "name": "Eagle County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "CO",
+          "name": "Fremont County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "CO",
+          "name": "Routt County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "CO",
+          "name": "Summit County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "NV",
+          "name": "Nye County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "UT",
+          "name": "Sanpete County",
+          "ratio": null,
+          "locations": null
         }
       ],
       "tags": []
@@ -19114,42 +19114,6 @@
       },
       "solo_share": 0.837,
       "counties": [
-        {
-          "state": "CO",
-          "name": "Elbert County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
-          "name": "Fremont County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
-          "name": "Montrose County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
-          "name": "Morgan County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "UT",
-          "name": "Tooele County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "UT",
-          "name": "Uintah County",
-          "ratio": 0.0,
-          "locations": 0
-        },
         {
           "state": "CO",
           "name": "Weld County",
@@ -19377,6 +19341,42 @@
           "name": "Eagle County",
           "ratio": 4.0201,
           "locations": 18
+        },
+        {
+          "state": "CO",
+          "name": "Elbert County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "CO",
+          "name": "Fremont County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "CO",
+          "name": "Montrose County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "CO",
+          "name": "Morgan County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "UT",
+          "name": "Tooele County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "UT",
+          "name": "Uintah County",
+          "ratio": null,
+          "locations": null
         }
       ],
       "tags": [
@@ -19437,42 +19437,6 @@
       },
       "solo_share": 0.7582,
       "counties": [
-        {
-          "state": "CO",
-          "name": "Garfield County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "NV",
-          "name": "Elko County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "NV",
-          "name": "Nye County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "UT",
-          "name": "Tooele County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "UT",
-          "name": "Uintah County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "UT",
-          "name": "Wasatch County",
-          "ratio": 0.0,
-          "locations": 0
-        },
         {
           "state": "CO",
           "name": "Mesa County",
@@ -19700,6 +19664,42 @@
           "name": "Morgan County",
           "ratio": 3.6942,
           "locations": 9
+        },
+        {
+          "state": "CO",
+          "name": "Garfield County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "NV",
+          "name": "Elko County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "NV",
+          "name": "Nye County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "UT",
+          "name": "Tooele County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "UT",
+          "name": "Uintah County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "UT",
+          "name": "Wasatch County",
+          "ratio": null,
+          "locations": null
         }
       ],
       "tags": [
@@ -19759,108 +19759,6 @@
       },
       "solo_share": 0.2726,
       "counties": [
-        {
-          "state": "CO",
-          "name": "Delta County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
-          "name": "Elbert County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
-          "name": "Fremont County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
-          "name": "La Plata County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
-          "name": "Montezuma County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
-          "name": "Montrose County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
-          "name": "Morgan County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
-          "name": "Routt County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "CO",
-          "name": "Summit County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "NV",
-          "name": "Churchill County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "NV",
-          "name": "Elko County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "NV",
-          "name": "Lyon County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "NV",
-          "name": "Nye County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "UT",
-          "name": "Box Elder County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "UT",
-          "name": "Sanpete County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "UT",
-          "name": "Tooele County",
-          "ratio": 0.0,
-          "locations": 0
-        },
-        {
-          "state": "UT",
-          "name": "Uintah County",
-          "ratio": 0.0,
-          "locations": 0
-        },
         {
           "state": "CO",
           "name": "Weld County",
@@ -20022,6 +19920,108 @@
           "name": "Broomfield County",
           "ratio": 2.3741,
           "locations": 17
+        },
+        {
+          "state": "CO",
+          "name": "Delta County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "CO",
+          "name": "Elbert County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "CO",
+          "name": "Fremont County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "CO",
+          "name": "La Plata County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "CO",
+          "name": "Montezuma County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "CO",
+          "name": "Montrose County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "CO",
+          "name": "Morgan County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "CO",
+          "name": "Routt County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "CO",
+          "name": "Summit County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "NV",
+          "name": "Churchill County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "NV",
+          "name": "Elko County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "NV",
+          "name": "Lyon County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "NV",
+          "name": "Nye County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "UT",
+          "name": "Box Elder County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "UT",
+          "name": "Sanpete County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "UT",
+          "name": "Tooele County",
+          "ratio": null,
+          "locations": null
+        },
+        {
+          "state": "UT",
+          "name": "Uintah County",
+          "ratio": null,
+          "locations": null
         }
       ],
       "tags": [
