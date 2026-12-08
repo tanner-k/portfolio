@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
-import { chartPoints, sortTrades, validateScorecard } from '../src/lib/scorecard.mjs';
+import { chartPoints, placeLabels, sortTrades, tagSlug, validateScorecard } from '../src/lib/scorecard.mjs';
 
 const trade = (name, over = {}) => ({
   code: name,
@@ -84,4 +84,25 @@ test('sortTrades sorts new/established rates and names', () => {
   assert.deepEqual(sortTrades(ts, 'new', 'desc').map((t) => t.name), ['b', 'a']);
   assert.deepEqual(sortTrades(ts, 'established', 'asc').map((t) => t.name), ['a', 'b']);
   assert.deepEqual(sortTrades(ts, 'name', 'asc').map((t) => t.name), ['a', 'b']);
+});
+
+test('tagSlug lowercases, drops apostrophes and dashes the rest', () => {
+  assert.equal(tagSlug("Buy, don't start"), 'buy-dont-start');
+  assert.equal(tagSlug('Often sold'), 'often-sold');
+  assert.equal(tagSlug('Growing'), 'growing');
+});
+
+test('placeLabels keeps the first of two overlapping labels and skips ones outside the plot', () => {
+  const plot = { left: 0, right: 200, top: 0, bottom: 100 };
+  const opts = { fontSize: 10, plot, dotRadius: 3 };
+  const items = [
+    { id: 'a', x: 20, y: 50, text: 'Alpha' },
+    { id: 'b', x: 22, y: 52, text: 'Bravo' }, // overlaps a
+    { id: 'c', x: 100, y: 20, text: 'Charlie' }, // clear
+    { id: 'd', x: 195, y: 80, text: 'Delta' }, // runs off the right edge
+  ];
+  const placed = placeLabels(items, opts);
+  assert.deepEqual(placed.map((p) => p.id), ['a', 'c']);
+  assert.ok(placed.every((p) => typeof p.x === 'number' && typeof p.y === 'number'));
+  assert.equal(items.length, 4);
 });

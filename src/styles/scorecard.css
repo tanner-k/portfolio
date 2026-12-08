@@ -1,0 +1,24 @@
+/* Scorecard tag colors. Research is always dark (paper #201a17); every dot color has 3:1+ on it.
+   Order matches the dot-color rule: Buy, don't start > Shrinking > Consolidating > Fragmenting > Growing > Often sold. */
+.publication[data-publication='research'] {
+  --sc-tag-buy-dont-start: #ff6b6b;
+  --sc-tag-shrinking: #5b9bff;
+  --sc-tag-consolidating: #b48cff;
+  --sc-tag-fragmenting: #f2c94c;
+  --sc-tag-growing: #4fd68f;
+  --sc-tag-often-sold: #f08ad0;
+  --sc-tag-none: #8f8782;
+}
+
+/* The one light rendering is print: darker equivalents with 3:1+ on white. */
+@media print {
+  .publication[data-publication='research'] {
+    --sc-tag-buy-dont-start: #b3261e;
+    --sc-tag-shrinking: #1f5fbf;
+    --sc-tag-consolidating: #6d3fc4;
+    --sc-tag-fragmenting: #8a6a00;
+    --sc-tag-growing: #13743f;
+    --sc-tag-often-sold: #a8337f;
+    --sc-tag-none: #6b6563;
+  }
+}
