@@ -44,6 +44,7 @@ const labels = placeLabels(
   byPriority.map((p) => ({ id: p.code, x: xAt(p.x), y: yAt(p.y), text: p.name })),
   { fontSize: PHONE_LABEL, dotRadius: DOT_R, plot: { left: L, right: W - R, top: T, bottom: H - B } },
 );
+const buyNames = byPriority.filter((p) => p.tag === TAGS[0]).map((p) => p.name);
 const summary = `Scatter chart of ${points.length} trades. Horizontal: growth in businesses beyond population growth, 2013 to 2023. Vertical: share of new businesses' loans written off. Dots are colored by strongest tag.`;
 const populationText = `${populationChange >= 0 ? '+' : '\u2212'}${Math.abs(populationChange * 100).toFixed(1)}%`;
 const legend = [...TAGS.map((t) => ({ name: t, tag: t })), { name: 'No strong pattern', tag: null }];
@@ -78,6 +79,9 @@ const legend = [...TAGS.map((t) => ({ name: t, tag: t })), { name: 'No strong pa
       <text x={l.x} y={l.y} class="dot-label" text-anchor={l.anchor} dominant-baseline="middle">{l.text}</text>
     ))}
   </svg>
+  {buyNames.length > 0 && (
+    <p class="note"><span class="key-label">Buy, don't start (red dots):</span>{' '}{buyNames.join(', ')}.</p>
+  )}
   <p class="note">0 means the trade kept pace with population ({populationText}).</p>
   {offChart.length > 0 && (
     <p class="note">Not on the chart (too few new-business loans or no growth figure): {offChart.join(', ')}.</p>
@@ -95,6 +99,7 @@ const legend = [...TAGS.map((t) => ({ name: t, tag: t })), { name: 'No strong pa
   .axis-title { fill: var(--pub-ink); font-size: 14px; }
   .dot { stroke: var(--pub-paper); stroke-width: 1.5; }
   .dot-label { fill: var(--pub-ink); font-size: 13px; paint-order: stroke; stroke: var(--pub-paper); stroke-width: 3px; stroke-linejoin: round; }
+  .key-label { color: var(--sc-tag-buy-dont-start); } /* 6.19:1 on --pub-paper; print uses #b3261e */
   .note { margin: 0.6rem 0 0; font-size: 0.9rem; color: var(--pub-muted); }
   @media (max-width: 520px) {
     .tick { font-size: 18px; }
