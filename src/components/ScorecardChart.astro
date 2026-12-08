@@ -1,0 +1,167 @@
+---
+// Scatter chart drawn at build time: x = growth beyond population, y = new businesses' loans
+// written off. Dot colors come from the --sc-tag-* properties in scorecard.css.
+import '../styles/scorecard.css';
+import { signedPct1, tagSlug } from '../lib/scorecard.mjs';
+
+interface ChartPoint { code: string; name: string; x: number; y: number; tag: string | null; tags: string[]; established: number | null }
+interface Props { points: ChartPoint[]; offChart: string[]; populationChange: number; tagOrder: string[] }
+
+// Strongest first: the data's tag_order, which is also the dot-color rule.
+const { points, offChart, populationChange, tagOrder: TAGS } = Astro.props;
+const W = 640, H = 430, L = 62, R = 36, T = 40, B = 72;
+const DOT_R = 6;
+const color = (tag: string | null) => `var(--sc-tag-${tag ? tagSlug(tag) : 'none'})`;
+const pct1 = (v: number) => `${(v * 100).toFixed(1)}%`;
+const pct = (v: number, signed = false) => {
+  const r = Math.round(v * 100);
+  return `${signed && r > 0 ? '+' : r < 0 ? '−' : ''}${Math.abs(r)}%`;
+};
+
+function niceStep(raw: number): number {
+  const p = 10 ** Math.floor(Math.log10(raw));
+  return [1, 2, 2.5, 5, 10].map((m) => m * p).find((s) => s >= raw) ?? 10 * p;
+}
+function domain(values: number[], target: number, floorAtZero = false) {
+  const lo = Math.min(...values), hi = Math.max(...values);
+  const step = niceStep((hi - lo || 0.1) / target);
+  const min = floorAtZero ? 0 : Math.floor((lo - (hi - lo) * 0.03) / step) * step;
+  const max = Math.ceil((hi + (hi - lo) * 0.05) / step) * step;
+  const ticks = Array.from({ length: Math.round((max - min) / step) + 1 }, (_, k) => min + k * step);
+  return { min, max, ticks };
+}
+
+const xs = domain(points.map((p) => p.x), 6);
+const ys = domain(points.map((p) => p.y), 5, true);
+const xAt = (v: number) => L + ((v - xs.min) / (xs.max - xs.min)) * (W - L - R);
+const yAt = (v: number) => T + (1 - (v - ys.min) / (ys.max - ys.min)) * (H - T - B);
+
+const buyNames = points.filter((p) => p.tag === TAGS[0]).map((p) => p.name);
+const summary = `Scatter chart of ${points.length} trades. Horizontal: growth in businesses beyond population growth, 2013 to 2023. Vertical: share of new businesses' loans written off. Dots are colored by strongest tag.`;
+const populationText = `${populationChange >= 0 ? '+' : '\u2212'}${Math.abs(populationChange * 100).toFixed(1)}%`;
+const legend = [...TAGS.map((t) => ({ name: t, tag: t })), { name: 'No strong pattern', tag: null }];
+---
+
+<figure class="scorecard-chart">
+  <ul class="legend">
+    {legend.map((l) => (
+      <li><span class="swatch" style={`background: ${color(l.tag)}`}></span>{l.name}</li>
+    ))}
+  </ul>
+  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={summary} class="w-full h-auto">
+    {ys.ticks.map((v) => (
+      <g>
+        <line x1={L} x2={W - R} y1={yAt(v)} y2={yAt(v)} class="grid" />
+        <text x={L - 8} y={yAt(v)} class="tick" text-anchor="end" dominant-baseline="middle">{pct(v)}</text>
+      </g>
+    ))}
+    {xs.ticks.map((v) => (
+      <text x={xAt(v)} y={H - B + 22} class="tick" text-anchor="middle">{pct(v, true)}</text>
+    ))}
+    <line x1={xAt(0)} x2={xAt(0)} y1={T} y2={H - B} class="zero" />
+    <text x={12} y={(T + H - B) / 2} class="axis-title" text-anchor="middle" dominant-baseline="middle" transform={`rotate(-90 12 ${(T + H - B) / 2})`}>Startup loan failure rate</text>
+    <text x={(L + W - R) / 2} y={H - 8} class="axis-title" text-anchor="middle">Growth in businesses beyond population growth, 2013–23</text>
+    {points.map((p) => (
+      <circle
+        cx={xAt(p.x)} cy={yAt(p.y)} r={DOT_R} class="dot" style={`fill: ${color(p.tag)}`}
+        data-name={p.name} data-tags={p.tags.length ? p.tags.join(' · ') : 'No strong pattern'}
+        data-growth={signedPct1(p.x)} data-new={pct1(p.y)} data-est={p.established == null ? '—' : pct1(p.established)}
+      />
+    ))}
+  </svg>
+  <p class="note sc-hint" hidden>Hover over or tap a dot to see its trade.</p>
+  <div class="sc-tip" role="tooltip" hidden></div>
+  {buyNames.length > 0 && (
+    <p class="note"><span class="key-label">{TAGS[0]} (red dots):</span>{' '}{buyNames.join(', ')}.</p>
+  )}
+  <p class="note">0 means the trade kept pace with population ({populationText}).</p>
+  {offChart.length > 0 && (
+    <p class="note">Not on the chart (too few new-business loans or no growth figure): {offChart.join(', ')}.</p>
+  )}
+</figure>
+
+<style>
+  .legend { display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; margin: 0 0 0.75rem; padding: 0; list-style: none; font-size: 0.85rem; color: var(--pub-ink); }
+  .legend li { display: inline-flex; align-items: center; gap: 0.4rem; }
+  .swatch { width: 0.7rem; height: 0.7rem; border-radius: 50%; }
+  .grid { stroke: var(--pub-rule); stroke-width: 1; opacity: 0.5; }
+  .zero { stroke: var(--pub-accent); stroke-width: 1.5; stroke-dasharray: 5 4; }
+  .tick, .axis-title { font-family: var(--body-family); }
+  .tick { fill: var(--pub-muted); font-size: 13px; }
+  .axis-title { fill: var(--pub-ink); font-size: 14px; }
+  .scorecard-chart { position: relative; }
+  .dot { stroke: var(--pub-paper); stroke-width: 1.5; }
+  .dot.is-active { stroke: var(--pub-ink); stroke-width: 2.5; }
+  .sc-tip { position: absolute; z-index: 2; pointer-events: none; max-width: 16rem; padding: 0.5rem 0.65rem; border: 1px solid var(--pub-rule); border-radius: 6px; background: var(--pub-paper); color: var(--pub-ink); font-size: 0.85rem; line-height: 1.35; box-shadow: 0 6px 18px rgb(0 0 0 / 0.35); }
+  .sc-tip :global(span), .sc-tip :global(strong) { display: block; }
+  .key-label { color: var(--sc-tag-buy-dont-start); } /* 6.19:1 on --pub-paper; print uses #b3261e */
+  .note { margin: 0.6rem 0 0; font-size: 0.9rem; color: var(--pub-muted); }
+  @media (max-width: 520px) {
+    .tick { font-size: 18px; }
+    .axis-title { font-size: 17px; }
+  }
+  @media print { .sc-tip, .sc-hint { display: none !important; } }
+</style>
+
+<script>
+  // ponytail: mouse and touch only; the table below carries the same numbers for keyboard and screen-reader users.
+  const RANGE = 24; // viewBox units
+  for (const fig of document.querySelectorAll<HTMLElement>('figure.scorecard-chart')) {
+    const svg = fig.querySelector('svg')!;
+    const tip = fig.querySelector<HTMLElement>('.sc-tip')!;
+    const dots = [...svg.querySelectorAll<SVGCircleElement>('circle.dot')];
+    let active: SVGCircleElement | null = null;
+    fig.querySelector<HTMLElement>('.sc-hint')!.hidden = false;
+
+    const hide = () => {
+      active?.classList.remove('is-active');
+      active = null;
+      tip.hidden = true;
+    };
+    const nearest = (e: MouseEvent) => {
+      const m = svg.getScreenCTM();
+      if (!m) return null;
+      const pt = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
+      let best: SVGCircleElement | null = null;
+      let bestD = RANGE;
+      for (const d of dots) {
+        const dist = Math.hypot(+d.getAttribute('cx')! - pt.x, +d.getAttribute('cy')! - pt.y);
+        if (dist <= bestD) { best = d; bestD = dist; }
+      }
+      return best;
+    };
+    const line = (tag: 'strong' | 'span', text: string) => {
+      const el = document.createElement(tag);
+      el.textContent = text;
+      return el;
+    };
+    const show = (d: SVGCircleElement | null) => {
+      if (!d) return hide();
+      if (d !== active) {
+        active?.classList.remove('is-active');
+        active = d;
+        d.classList.add('is-active');
+        const s = d.dataset;
+        tip.replaceChildren(
+          line('strong', s.name!),
+          line('span', s.tags!),
+          line('span', `Growth beyond population: ${s.growth}`),
+          line('span', `Loans written off: ${s.new} new, ${s.est} established`),
+        );
+      }
+      tip.hidden = false;
+      const f = fig.getBoundingClientRect();
+      const r = d.getBoundingClientRect();
+      const left = r.left - f.left + r.width / 2 - tip.offsetWidth / 2;
+      const above = r.top - f.top - tip.offsetHeight - 10;
+      tip.style.left = `${Math.max(0, Math.min(left, f.width - tip.offsetWidth))}px`;
+      tip.style.top = `${above >= 0 ? above : r.bottom - f.top + 10}px`;
+    };
+
+    svg.addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch') show(nearest(e)); });
+    svg.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') hide(); });
+    svg.addEventListener('click', (e) => show(nearest(e)));
+    document.addEventListener('click', (e) => { if (!svg.contains(e.target as Node)) hide(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hide(); });
+  }
+</script>
