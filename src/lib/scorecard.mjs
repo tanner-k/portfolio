@@ -113,3 +113,14 @@ export function placeLabels(items, { fontSize, dotRadius, plot }) {
   }
   return placed;
 }
+
+/**
+ * The page's one-sentence headline, computed from the data.
+ * @param {{ trades: Trade[] }} data
+ * @returns {string}
+ */
+export function headline({ trades }) {
+  const k = trades.filter((t) => t.tags?.includes("Buy, don't start")).length;
+  const n = trades.filter((t) => t.loans?.new != null).length;
+  return `${k} of ${n} trades with enough loans to compare are tagged “Buy, don't start”: new businesses' loans were written off at least twice as often as established ones.`;
+}

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
-import { chartPoints, placeLabels, sortTrades, tagSlug, validateScorecard } from '../src/lib/scorecard.mjs';
+import { chartPoints, headline, placeLabels, sortTrades, tagSlug, validateScorecard } from '../src/lib/scorecard.mjs';
 
 const trade = (name, over = {}) => ({
   code: name,
@@ -105,4 +105,18 @@ test('placeLabels keeps the first of two overlapping labels and skips ones outsi
   assert.deepEqual(placed.map((p) => p.id), ['a', 'c']);
   assert.ok(placed.every((p) => typeof p.x === 'number' && typeof p.y === 'number'));
   assert.equal(items.length, 4);
+});
+
+test('headline counts Buy, don\'t start trades out of trades with a new/established split', () => {
+  const data = {
+    trades: [
+      trade('a', { tags: ["Buy, don't start"] }),
+      trade('b', { tags: [] }),
+      trade('c', { loans: { new: null }, tags: ['Growing'] }),
+    ],
+  };
+  assert.equal(
+    headline(data),
+    "1 of 2 trades with enough loans to compare are tagged “Buy, don't start”: new businesses' loans were written off at least twice as often as established ones.",
+  );
 });

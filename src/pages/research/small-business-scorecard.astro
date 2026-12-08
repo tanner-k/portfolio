@@ -1,0 +1,188 @@
+---
+import PublicationLayout from '../../layouts/PublicationLayout.astro';
+import ScorecardChart from '../../components/ScorecardChart.astro';
+import data from '../../data/small-business-scorecard.json';
+import { chartPoints, headline, tagSlug, validateScorecard } from '../../lib/scorecard.mjs';
+import { sitePath } from '../../lib/site-path.mjs';
+
+validateScorecard(data);
+const BLANK = '—';
+const trades = data.trades as any[];
+const { points, offChart } = chartPoints(trades, data.tag_order);
+
+// Sectors by lowest NAICS code; trades within a sector by name.
+const sectors = Object.entries(Object.groupBy(trades, (t) => t.sector))
+  .map(([name, list]) => ({
+    name,
+    low: list!.map((t) => t.code).sort()[0],
+    trades: [...list!].sort((a, b) => a.name.localeCompare(b.name)),
+  }))
+  .sort((a, b) => a.low.localeCompare(b.low));
+
+// Compact copy of the sort fields only; the client never loads the full JSON.
+const sortData = trades.map((t) => ({
+  code: t.code,
+  name: t.name,
+  loans: { new: t.loans.new && { rate: t.loans.new.rate }, established: t.loans.established && { rate: t.loans.established.rate } },
+  growth: { per_resident: t.growth.per_resident, jobs_per_location: t.growth.jobs_per_location },
+  purchases: { per_1000_per_year: t.purchases.per_1000_per_year },
+  solo_share: t.solo_share,
+}));
+
+const pct1 = (v: number) => `${(v * 100).toFixed(1)}%`;
+const signed = (v: number) => { const r = Math.round(v * 100); return `${r > 0 ? '+' : r < 0 ? '−' : ''}${Math.abs(r)}%`; };
+const usd = (v: number) => `$${v.toLocaleString('en-US')}`;
+const ratio = (v: number) => `${v.toFixed(2)}×`;
+const jobs = (t: any) => {
+  const j = t.growth.jobs_per_location;
+  return j && j[0] != null && j[1] != null ? `${j[0].toFixed(1)} → ${j[1].toFixed(1)}` : BLANK;
+};
+const columns = [
+  { key: 'name', label: 'Trade' },
+  { key: 'new', label: 'New: written off' },
+  { key: 'established', label: 'Established: written off' },
+  { key: 'per_resident', label: 'Growth beyond population' },
+  { key: 'jobs_per_location', label: 'Jobs per location, 2013 → 2023' },
+  { key: 'per_1000_per_year', label: 'Sold per 1,000 a year (median loan, nominal $)' },
+  { key: 'solo_share', label: 'Solo share' },
+];
+const limits = [
+  'SBA borrowers are not all businesses.',
+  'Census counts only businesses with employees.',
+  'Growth is net, not survival.',
+  'Dollars are adjusted with CPI-U.',
+  'This is not financial advice.',
+];
+const description = 'Which trades in Utah, Nevada and Colorado are better bought than started, from SBA loan write-offs, Census business counts and population growth.';
+---
+
+<PublicationLayout title="Small Business Scorecard" description={description} section="research">
+  <div class="publication-section scorecard">
+    <header class="publication-masthead">
+      <p class="sc-eyebrow">Scorecard · Utah, Nevada, Colorado</p>
+      <h1>Small Business Scorecard</h1>
+      <p class="sc-headline">{headline(data)}</p>
+    </header>
+
+    <ScorecardChart points={points} offChart={offChart} populationChange={data.population.change} />
+
+    <section aria-labelledby="sc-table-heading">
+      <h2 id="sc-table-heading">All {trades.length} trades</h2>
+      <p class="sc-hint">Press a column heading to sort. “—” means the number isn’t available.</p>
+      <div class="sc-scroll" tabindex="0" role="region" aria-labelledby="sc-table-heading">
+        <table class="sc-table" id="sc-table">
+          <caption class="sr-only">Trades grouped by sector, with loan write-off rates, growth, jobs, purchases and tags</caption>
+          <thead>
+            <tr>
+              {columns.map((c) => (
+                <th scope="col"><button type="button" data-sort={c.key}>{c.label}</button></th>
+              ))}
+              <th scope="col">Tags</th>
+            </tr>
+          </thead>
+          {sectors.map((s) => (
+            <>
+              <tbody class="sc-sector"><tr><th scope="colgroup" colspan="8">{s.name}</th></tr></tbody>
+              {s.trades.map((t) => {
+                const counties = t.counties as { state: string; name: string; ratio: number }[];
+                const crowded = counties.filter((c) => c.ratio >= 1.5).length;
+                const rate = (r: any) => r
+                  ? <>{pct1(r.rate)} <small>({(r.low * 100).toFixed(1)}–{pct1(r.high)})</small></>
+                  : BLANK;
+                return (
+                  <tbody data-code={t.code} class="sc-trade">
+                    <tr>
+                      <th scope="row">{t.name} <small>{t.code}</small></th>
+                      <td>{rate(t.loans.new)}</td>
+                      <td>{rate(t.loans.established)}</td>
+                      <td>
+                        {t.growth.per_resident == null ? BLANK : signed(t.growth.per_resident)}
+                        {t.growth.note && <small class="sc-note">{t.growth.note}</small>}
+                      </td>
+                      <td>{jobs(t)}</td>
+                      <td>
+                        {t.purchases.per_1000_per_year.toFixed(1)}
+                        <small>{t.purchases.median_loan == null ? BLANK : usd(t.purchases.median_loan)}</small>
+                      </td>
+                      <td>{t.solo_share == null ? BLANK : `${Math.round(t.solo_share * 100)}%`}</td>
+                      <td>
+                        {t.tags.length === 0 ? BLANK : (
+                          <ul class="sc-tags">
+                            {t.tags.map((g: string) => <li style={`--tag: var(--sc-tag-${tagSlug(g)})`}>{g}</li>)}
+                          </ul>
+                        )}
+                      </td>
+                    </tr>
+                    <tr class="sc-details">
+                      <td colspan="8">
+                        <details>
+                          <summary>Crowding by county</summary>
+                          <p>{crowded} of {counties.length} counties are at 1.5× or more of the state’s businesses per resident.</p>
+                          <div class="sc-counties">
+                            <div>
+                              <h3>Thinnest</h3>
+                              <ul>{counties.slice(0, 5).map((c) => <li>{c.name}, {c.state} <b>{ratio(c.ratio)}</b></li>)}</ul>
+                            </div>
+                            <div>
+                              <h3>Most crowded</h3>
+                              <ul>{counties.slice(-5).reverse().map((c) => <li>{c.name}, {c.state} <b>{ratio(c.ratio)}</b></li>)}</ul>
+                            </div>
+                          </div>
+                        </details>
+                      </td>
+                    </tr>
+                  </tbody>
+                );
+              })}
+            </>
+          ))}
+        </table>
+      </div>
+      <script type="application/json" id="sc-sort-data" set:html={JSON.stringify(sortData)} />
+    </section>
+
+    <section aria-labelledby="sc-methods-heading" class="sc-methods">
+      <h2 id="sc-methods-heading">Methods</h2>
+      <h3>Sources</h3>
+      <ul>
+        {data.sources.map((s) => (
+          <li><a href={s.url} class="publication-link">{s.name}</a>: {s.detail}</li>
+        ))}
+      </ul>
+      <h3>Tag rules</h3>
+      <ul>
+        {data.tag_rules.map((r) => <li><strong>{r.tag}:</strong> {r.rule}</li>)}
+      </ul>
+      <p><strong>Often sold</strong> counts purchase loans, which can go to businesses with no employees. Census’s employer counts don’t include those businesses.</p>
+      <h3>Limits</h3>
+      <ul>{limits.map((l) => <li>{l}</li>)}</ul>
+      <p><a href={sitePath('/research')} class="publication-link">← Research</a></p>
+    </section>
+  </div>
+</PublicationLayout>
+
+<script>
+  import { sortTrades } from '../../lib/scorecard.mjs';
+
+  const table = document.querySelector<HTMLTableElement>('#sc-table');
+  const raw = document.getElementById('sc-sort-data')?.textContent;
+  if (table && raw) {
+    const trades = JSON.parse(raw);
+    const bodies = new Map([...table.querySelectorAll<HTMLTableSectionElement>('tbody[data-code]')].map((b) => [b.dataset.code, b]));
+    const sectors = table.querySelectorAll<HTMLElement>('tbody.sc-sector');
+    const heads = [...table.querySelectorAll<HTMLTableCellElement>('thead th')];
+    let active: string | null = null;
+    let dir: 'asc' | 'desc' = 'asc';
+    table.querySelectorAll<HTMLButtonElement>('button[data-sort]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.sort!;
+        dir = key === active ? (dir === 'asc' ? 'desc' : 'asc') : key === 'name' ? 'asc' : 'desc';
+        active = key;
+        sectors.forEach((s) => (s.hidden = true));
+        for (const t of sortTrades(trades, key, dir)) table.append(bodies.get(t.code)!);
+        heads.forEach((h) => h.removeAttribute('aria-sort'));
+        btn.closest('th')!.setAttribute('aria-sort', dir === 'asc' ? 'ascending' : 'descending');
+      });
+    });
+  }
+</script>
