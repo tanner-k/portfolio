@@ -93,13 +93,14 @@ test('tagSlug lowercases, drops apostrophes and dashes the rest', () => {
 });
 
 test('placeLabels keeps the first of two overlapping labels and skips ones outside the plot', () => {
-  const plot = { left: 0, right: 200, top: 0, bottom: 100 };
+  // A strip one label tall: labels above, below or on a diagonal fall outside it.
+  const plot = { left: 0, right: 200, top: 40, bottom: 60 };
   const opts = { fontSize: 10, plot, dotRadius: 3 };
   const items = [
     { id: 'a', x: 20, y: 50, text: 'Alpha' },
-    { id: 'b', x: 22, y: 52, text: 'Bravo' }, // overlaps a
-    { id: 'c', x: 100, y: 20, text: 'Charlie' }, // clear
-    { id: 'd', x: 195, y: 80, text: 'Delta' }, // runs off the right edge
+    { id: 'b', x: 22, y: 52, text: 'Bravo' }, // right overlaps a; left runs off the left edge
+    { id: 'c', x: 130, y: 50, text: 'Charlie' }, // clear
+    { id: 'd', x: 195, y: 50, text: 'Delta' }, // right runs off the edge; left hits c's label
   ];
   const placed = placeLabels(items, opts);
   assert.deepEqual(placed.map((p) => p.id), ['a', 'c']);
@@ -122,11 +123,32 @@ test('headline counts Buy, don\'t start trades out of trades with a new/establis
 });
 
 test('placeLabels skips a label whose box would cover another point', () => {
-  const plot = { left: 0, right: 300, top: 0, bottom: 100 };
+  const plot = { left: 0, right: 300, top: 40, bottom: 60 }; // one label tall; a's left runs off the edge
   const items = [
     { id: 'a', x: 20, y: 50, text: 'Alpha' }, // label spans x ~29-58, y 45-55
     { id: 'b', x: 45, y: 50, text: 'Bravo' }, // dot sits under a's label
   ];
   const placed = placeLabels(items, { fontSize: 10, plot, dotRadius: 3 });
   assert.deepEqual(placed.map((p) => p.id), ['b']);
+});
+
+test('placeLabels moves a label to another side when its right side covers a dot', () => {
+  const plot = { left: 0, right: 300, top: 0, bottom: 100 };
+  const items = [
+    { id: 'a', x: 60, y: 50, text: 'Alpha' }, // right-hand label would cover b's dot
+    { id: 'b', x: 85, y: 50, text: 'Bravo' },
+  ];
+  const placed = placeLabels(items, { fontSize: 10, plot, dotRadius: 3 });
+  assert.deepEqual(placed.map((p) => [p.id, p.anchor]), [['a', 'end'], ['b', 'start']]);
+  assert.ok(placed[0].x < 60, 'a is labeled on its left');
+});
+
+test('placeLabels gives contested space to the earlier item, whichever it is', () => {
+  // Each dot's only in-plot label slot overlaps the other's.
+  const plot = { left: 0, right: 100, top: 0, bottom: 20 };
+  const opts = { fontSize: 10, plot, dotRadius: 3 };
+  const p = { id: 'p', x: 10, y: 10, text: 'Longname' };
+  const q = { id: 'q', x: 90, y: 10, text: 'Longname' };
+  assert.deepEqual(placeLabels([p, q], opts).map((l) => l.id), ['p']);
+  assert.deepEqual(placeLabels([q, p], opts).map((l) => l.id), ['q']);
 });

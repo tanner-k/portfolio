@@ -90,28 +90,46 @@ export function tagSlug(tag) {
     .replace(/^-+|-+$/g, '');
 }
 
+const K = Math.SQRT1_2;
+/** Label sides to try, in order: unit direction from the dot and the text-anchor to draw with. */
+const SIDES = /** @type {const} */ ([
+  [1, 0, 'start'], [-1, 0, 'end'], [0, -1, 'middle'], [0, 1, 'middle'],
+  [K, -K, 'start'], [-K, -K, 'end'], [K, K, 'start'], [-K, K, 'end'],
+]);
+
 /**
- * Pick which dots get a text label. Candidates arrive in priority order; each label sits
- * to the right of its dot and is skipped if it would overlap a placed label, cover another
- * point's dot, or leave the plot.
+ * Pick which dots get a text label. Candidates arrive in priority order; each tries right, left,
+ * above, below, then the four diagonals (offset by the dot radius plus a gap) and takes the first
+ * side whose box stays in the plot, overlaps no placed label and covers no other point's dot.
  * Width is estimated from character count.
  * @param {{ id: string, x: number, y: number, text: string }[]} items priority order, pixel coords
  * @param {{ fontSize: number, dotRadius: number, plot: { left: number, right: number, top: number, bottom: number } }} opts
- * @returns {{ id: string, x: number, y: number, text: string }[]} placed labels (x = text start, y = baseline centre)
+ * @returns {{ id: string, x: number, y: number, text: string, anchor: 'start' | 'middle' | 'end' }[]}
+ *   placed labels (x = anchor point for text-anchor, y = baseline centre)
  */
 export function placeLabels(items, { fontSize, dotRadius, plot }) {
   const CHAR_WIDTH = 0.55; // ponytail: average glyph width; no real font metrics
+  const off = dotRadius + 3;
+  /** @type {{ left: number, right: number, top: number, bottom: number }[]} */
   const boxes = [];
   const placed = [];
+  /** @param {{ left: number, right: number, top: number, bottom: number }} box @param {string} id */
+  const legal = (box, id) =>
+    box.left >= plot.left && box.right <= plot.right && box.top >= plot.top && box.bottom <= plot.bottom &&
+    boxes.every((b) => box.right <= b.left || box.left >= b.right || box.bottom <= b.top || box.top >= b.bottom) &&
+    !items.some((o) => o.id !== id && o.x + dotRadius > box.left && o.x - dotRadius < box.right && o.y + dotRadius > box.top && o.y - dotRadius < box.bottom);
   for (const { id, x, y, text } of items) {
-    const left = x + dotRadius + 3;
-    const box = { left, right: left + text.length * CHAR_WIDTH * fontSize, top: y - fontSize / 2, bottom: y + fontSize / 2 };
-    const inside = box.left >= plot.left && box.right <= plot.right && box.top >= plot.top && box.bottom <= plot.bottom;
-    const clear = boxes.every((b) => box.right <= b.left || box.left >= b.right || box.bottom <= b.top || box.top >= b.bottom);
-    const covers = items.some((o) => o.id !== id && o.x + dotRadius > box.left && o.x - dotRadius < box.right && o.y + dotRadius > box.top && o.y - dotRadius < box.bottom);
-    if (!inside || !clear || covers) continue;
-    boxes.push(box);
-    placed.push({ id, x: left, y, text });
+    const w = text.length * CHAR_WIDTH * fontSize;
+    for (const [dx, dy, anchor] of SIDES) {
+      const ax = x + dx * off;
+      const cy = y + dy * off + (Math.sign(dy) * fontSize) / 2;
+      const left = anchor === 'start' ? ax : anchor === 'end' ? ax - w : ax - w / 2;
+      const box = { left, right: left + w, top: cy - fontSize / 2, bottom: cy + fontSize / 2 };
+      if (!legal(box, id)) continue;
+      boxes.push(box);
+      placed.push({ id, x: ax, y: cy, text, anchor });
+      break;
+    }
   }
   return placed;
 }

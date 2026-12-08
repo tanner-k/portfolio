@@ -75,7 +75,7 @@ const legend = [...TAGS.map((t) => ({ name: t, tag: t })), { name: 'No strong pa
       </circle>
     ))}
     {labels.map((l) => (
-      <text x={l.x} y={l.y} class="dot-label" dominant-baseline="middle">{l.text}</text>
+      <text x={l.x} y={l.y} class="dot-label" text-anchor={l.anchor} dominant-baseline="middle">{l.text}</text>
     ))}
   </svg>
   <p class="note">0 means the trade kept pace with population ({populationText}).</p>
