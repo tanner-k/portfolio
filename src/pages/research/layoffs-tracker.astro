@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import TrackerChart from '../../components/TrackerChart.astro';
 import { TRACKER_REPO, loadTracker, monthName, pct, quarterOf, staleAfter } from '../../lib/tracker';
 import { sitePath } from '../../lib/site-path.mjs';
+import { aiShareCard, filingsCard, warnCard } from '../../lib/tracker-chart.mjs';
 
 const STALE_DAYS = 45;
 const t = await loadTracker();
@@ -29,9 +30,10 @@ const aiPoints = t.ai_quarterly.map((q) => ({
   y: q.total ? q.share_low : null,
   low: q.method === 'jev' ? q.share_low : null,
   high: q.method === 'jev' ? q.share_high : null,
+  card: aiShareCard(q, q.quarter === quarterOf(t.data_through) && Number(t.data_through.slice(5)) % 3 !== 0),
 }));
-const secPoints = t.sec_monthly.map((m) => ({ x: m.month, y: m.filings }));
-const warnPoints = t.warn_monthly.map((m) => ({ x: m.month, y: m.workers }));
+const secPoints = t.sec_monthly.map((m) => ({ x: m.month, y: m.filings, card: filingsCard(m) }));
+const warnPoints = t.warn_monthly.map((m) => ({ x: m.month, y: m.workers, card: warnCard(m) }));
 const notices = t.warn_monthly.reduce((s, m) => s + m.notices, 0);
 const missing = t.warn_monthly.reduce((s, m) => s + m.notices_missing_workers, 0);
 ---
