@@ -1,0 +1,18 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import BoardCard from './BoardCard.astro';
+import ProjectCard from './ProjectCard.astro';
+
+interface Props {
+  projects: CollectionEntry<'projects'>[];
+}
+
+const clients = Astro.props.projects.filter(({ data }) => data.kind === 'client');
+---
+
+<BoardCard id="client-work" title="Client work" headingId="client-work-heading" kicker="Consulting" disclosure>
+  <p>I help teams turn data and AI ideas into useful systems, from clarifying the problem to evaluating the result.</p>
+  <a slot="actions" href="mailto:tanner.kunz22@gmail.com" class="study-link">Tell me about your workflow</a>
+</BoardCard>
+
+{clients.map((project) => <ProjectCard project={project} />)}

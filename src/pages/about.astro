@@ -1,80 +1,53 @@
 ---
-import Base from '../layouts/Base.astro';
+import PublicationLayout from '../layouts/PublicationLayout.astro';
+import BirdDelivery, { type Bird } from '../components/BirdDelivery.astro';
+import { sitePath } from '../lib/site-path.mjs';
+
+// ponytail: positions measured on design-assets/about-birds/sky.png (feet on the wire).
+const birds: Bird[] = [
+  { id: 'stork', name: 'Stork', carries: 'Where I come from', x: 50, y: 33, width: 14, foot: 0.97 },
+  { id: 'owl', name: 'Owl', carries: 'How I work', x: 66, y: 34, width: 10, foot: 0.72 },
+  { id: 'pigeon', name: 'Carrier pigeon', carries: 'What I’m looking for', x: 81, y: 33.3, width: 12, foot: 0.77 },
+];
+const stamp = (id: Bird['id']) => sitePath(`/images/about/birds/${id}-perch.webp`);
 ---
 
-<Base
+<PublicationLayout
   title="About"
   description="Background, how I work, and the role I'm looking for."
+  section="about"
 >
-  <section class="wrap py-20">
-    <h1 class="text-[clamp(2.25rem,5vw,3.5rem)]">About</h1>
+  <BirdDelivery birds={birds}>
+    <article id="letter-stork" class="letter" style="--tilt: -1.2deg" data-publication-item="background">
+      <img class="letter-stamp" src={stamp('stork')} alt="" />
+      <h2 id="background" tabindex="-1">Where I come from</h2>
+      <p>I studied economics at <strong>Brigham Young University</strong>, with a minor in business management. It is still how I start: what decision is being made, who is making it, and what would change their mind.</p>
+      <p>From 2022 to 2026 I was a data scientist and AI engineer at <strong>Strider Technologies</strong>, matching hundreds of millions of company records and helping security teams find people with sensitive expertise.</p>
+      <p>Now I build my own products and research.</p>
+      <a href={sitePath('/about/details#background')} class="publication-link">Read about my background <span aria-hidden="true">↗</span></a>
+    </article>
 
-    <div class="prose-measure mt-10 space-y-6 text-lg text-ink-muted">
-      <p>
-        I&rsquo;m a data scientist turned AI engineer in Salt Lake City. From 2022 to early 2026 I
-        worked at Strider Technologies, building the pipelines that matched hundreds of millions of
-        company records across business registries, trade data and multilingual sources.
-      </p>
-      <p>
-        The work I&rsquo;m proudest of came with a number attached. Sending the uncertain matches
-        to a language model for review lifted recall from 71% to 83% and precision from 86% to
-        90%. A retrieval model I built to match technical expertise to people reached 97.5% recall
-        in its top 20 results. I also built the bias tests an AI resume-screening model had to
-        pass before wider use.
-      </p>
-      <p>
-        I studied economics at Brigham Young University, and it is still how I approach a problem:
-        what decision is being made, who is making it, and what would change their mind.
-      </p>
-      <p>
-        Since then I have been building on my own: a live photo restoration product, a cooking app
-        my wife and I use every week, a research paper on layoffs and new business formation, and
-        a case study on who should own a precision-farming machine.
-      </p>
-    </div>
+    <article id="letter-owl" class="letter" style="--tilt: 0.9deg" data-publication-item="how-i-work">
+      <img class="letter-stamp" src={stamp('owl')} alt="" />
+      <h2 id="work-heading" tabindex="-1">How I work</h2>
+      <p>Four habits I keep on every project:</p>
+      <ul>
+        <li><strong>Start from the customer’s decision,</strong> not from what a model can do.</li>
+        <li><strong>Set the test first,</strong> then report what it says, even when it goes against me.</li>
+        <li><strong>Ship the smallest real version,</strong> because real use answers what planning can’t.</li>
+        <li><strong>Let agents type; keep the judgement.</strong> I choose the problem and decide what’s ready.</li>
+      </ul>
+      <a href={sitePath('/about/details#work-heading')} class="publication-link">Read how I work <span aria-hidden="true">↗</span></a>
+    </article>
 
-    <div class="reveal mt-20 grid gap-12 rounded-2xl bg-surface-alt p-8 md:grid-cols-[1fr_1.4fr] sm:p-12">
-      <h2 class="font-display text-[clamp(1.5rem,3vw,2rem)]">How I work</h2>
-      <div class="space-y-5 text-ink-muted">
-        <p>
-          <strong class="text-ink">Start from the customer&rsquo;s decision.</strong> The useful
-          question is rarely &ldquo;can a model do this?&rdquo; It is what someone is trying to
-          decide, and what evidence would settle it.
-        </p>
-        <p>
-          <strong class="text-ink">Set the test first, then report what it says.</strong> I fix
-          how a result will be judged before I run it. If the answer goes against my idea, that
-          goes in the write-up too.
-        </p>
-        <p>
-          <strong class="text-ink">Ship the smallest real version.</strong> Most projects that
-          sound like they need a large system need a smaller one in front of users sooner. Real
-          usage answers questions that planning cannot.
-        </p>
-        <p>
-          <strong class="text-ink">Let agents type; keep the judgement.</strong> I build with AI
-          coding agents every day. They are fast at writing code and poor at knowing whether it
-          answers the right question, so that part stays with me.
-        </p>
+    <article id="letter-pigeon" class="letter" style="--tilt: -0.5deg" data-publication-item="role">
+      <img class="letter-stamp" src={stamp('pigeon')} alt="" />
+      <h2 id="role-heading" tabindex="-1">What I’m looking for</h2>
+      <p>A forward-deployed or AI engineering role. I do my best work close to the person with the problem, while the question is still open.</p>
+      <div class="letter-links">
+        <a href={sitePath('/about/details#role-heading')} class="publication-link">Read about the role <span aria-hidden="true">↗</span></a>
+        <a href="mailto:tanner.kunz22@gmail.com" class="publication-link">Send a pigeon back <span aria-hidden="true">✉</span></a>
       </div>
-    </div>
-
-    <div class="reveal mt-20 grid gap-12 border-t border-line pt-14 md:grid-cols-[1fr_1.4fr]">
-      <h2 class="font-display text-[clamp(1.5rem,3vw,2rem)]">What I&rsquo;m looking for</h2>
-      <div class="space-y-5 text-ink-muted">
-        <p>
-          I&rsquo;m looking for a forward-deployed or AI engineering role. I do my best work close
-          to the person with the problem, while the question is still fuzzy and someone has to
-          work out what is worth building.
-        </p>
-        <p>
-          I would like to do that on a team that cares whether the thing still works after the
-          demo.
-        </p>
-        <a href="mailto:tanner.kunz22@gmail.com" class="link-wipe inline-block text-primary">
-          Get in touch
-        </a>
-      </div>
-    </div>
-  </section>
-</Base>
+    </article>
+  </BirdDelivery>
+</PublicationLayout>

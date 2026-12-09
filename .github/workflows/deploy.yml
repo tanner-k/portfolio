@@ -1,8 +1,9 @@
-name: Deploy to GitHub Pages
+name: Check and deploy portfolio
 
 on:
   push:
     branches: [main]
+  pull_request:
   schedule:
     - cron: "0 16 * * 1"  # weekly, so the layoffs tracker's monthly data shows up
   workflow_dispatch:
@@ -11,7 +12,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: pages
+  group: pages-${{ github.event_name == 'pull_request' && github.ref || 'production' }}
   cancel-in-progress: false
 
 jobs:
@@ -23,13 +24,29 @@ jobs:
         with:
           node-version: 24
           cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
       - run: npm ci
-      - run: npm run build
+      - run: npm run check
+      - run: npm test
+      - name: Verify a root-domain build
+        run: |
+          npm run build -- --base / --site https://portfolio.example
+          python3 tests/check-build.py --base / --site https://portfolio.example
+          python3 tests/check-metadata.py --base / --site https://portfolio.example
+      - name: Verify the production build
+        run: |
+          npm run build
+          python3 tests/check-build.py --base /portfolio --site https://tanner-k.github.io
+          python3 tests/check-metadata.py --base /portfolio --site https://tanner-k.github.io
       - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:
           path: dist
 
   deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
     permissions:

@@ -1,0 +1,186 @@
+---
+// Illustrative only: made-up records of one company that resolve into a single match.
+const records = [
+  { source: 'Trade filing', name: 'NORTHWIND TRADING CO LTD', start: '-24cqw -30cqh', startTurn: '-7deg', end: '-1.6rem -2.7rem', endTurn: '-5deg' },
+  { source: 'Business registry', name: 'Northwind Trading Company Limited', start: '22cqw -24cqh', startTurn: '6deg', end: '1.5rem -2.2rem', endTurn: '4deg' },
+  { source: 'Registry · Chinese', name: '北风贸易有限公司', start: '-20cqw 29cqh', startTurn: '5deg', end: '-1.4rem 2.4rem', endTurn: '3deg' },
+  { source: 'Data vendor', name: 'Northwnd Trdg. Co.', start: '25cqw 26cqh', startTurn: '-6deg', end: '1.7rem 2.9rem', endTurn: '-3deg' },
+];
+---
+
+<figure class="merge" data-merge>
+  <div class="merge-stage" aria-hidden="true">
+    {records.map(({ source, name, start, startTurn, end, endTurn }, index) => (
+      <div class="merge-record" style={`--i: ${index}; --start: ${start}; --start-turn: ${startTurn}; --end: ${end}; --end-turn: ${endTurn}`}>
+        <span>{source}</span>{name}
+      </div>
+    ))}
+    <div class="merge-result">
+      <span class="merge-stamp">Matched</span>
+      <strong>Northwind Trading Co.</strong>
+      <small>4 records · 1 company</small>
+    </div>
+  </div>
+  <figcaption>
+    Made-up records: four spellings of one company, from different sources and languages, resolve to a single company.
+    <button type="button" class="merge-replay" data-merge-replay hidden>Replay <span aria-hidden="true">↻</span></button>
+  </figcaption>
+</figure>
+
+<style>
+  .merge {
+    min-width: 0;
+    margin: 0;
+  }
+
+  .merge-stage {
+    position: relative;
+    container-type: size;
+    aspect-ratio: 5 / 4;
+    overflow: clip;
+    border: 1px dashed var(--pub-rule);
+    background:
+      radial-gradient(circle at 1px 1px, #14352b1f 1px, transparent 0) 0 0 / 1.1rem 1.1rem,
+      var(--pub-wash);
+  }
+
+  .merge-record,
+  .merge-result {
+    position: absolute;
+    inset: 0;
+    width: min(15rem, 62cqw);
+    height: fit-content;
+    margin: auto;
+  }
+
+  .merge-record {
+    padding: 0.55rem 0.75rem;
+    border: 1px solid var(--pub-rule);
+    color: var(--pub-ink);
+    background: var(--pub-paper);
+    box-shadow: 0 0.4rem 1rem -0.7rem #14352b80;
+    font: 600 0.8rem / 1.3 ui-monospace, 'SF Mono', Menlo, monospace;
+    translate: var(--end);
+    rotate: var(--end-turn);
+  }
+
+  .merge-record span {
+    display: block;
+    color: var(--pub-muted);
+    font: 700 0.62rem / 1.4 var(--body-family);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .merge-result {
+    z-index: 1;
+    display: grid;
+    gap: 0.15rem;
+    width: min(16.5rem, 68cqw);
+    padding: 1.1rem 1.2rem 1rem;
+    color: #f7faf5;
+    background: var(--pub-ink);
+    box-shadow: 0 1.2rem 2rem -1.2rem #14352bcc;
+  }
+
+  .merge-result strong {
+    font: 500 1.35rem / 1.15 var(--display-family);
+  }
+
+  .merge-result small {
+    color: #a9cfbc;
+    font-size: 0.85rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .merge-stamp {
+    position: absolute;
+    inset-block-start: -0.85rem;
+    inset-inline-end: -0.6rem;
+    padding: 0.2rem 0.5rem;
+    border: 2px solid #c9603f;
+    border-radius: 3px;
+    color: #c9603f;
+    background: #fffefbee;
+    font: 800 0.72rem / 1.2 ui-monospace, 'SF Mono', Menlo, monospace;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    rotate: -8deg;
+  }
+
+  figcaption {
+    margin-block-start: 0.65rem;
+    color: var(--pub-muted);
+    font-size: 0.85rem;
+  }
+
+  .merge-replay {
+    margin-inline-start: 0.35rem;
+    padding: 0;
+    border: 0;
+    color: var(--pub-accent);
+    background: none;
+    font: inherit;
+    font-weight: 700;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  /* Before it plays: records scattered, no match yet. Without JavaScript or with reduced motion, the end state stays. */
+  [data-merge='ready'] .merge-record {
+    translate: var(--start);
+    rotate: var(--start-turn);
+  }
+
+  [data-merge='ready'] .merge-result {
+    opacity: 0;
+  }
+
+  [data-merge='play'] .merge-record {
+    animation: merge-gather 950ms cubic-bezier(0.65, 0, 0.35, 1) calc(200ms + var(--i) * 150ms) both;
+  }
+
+  [data-merge='play'] .merge-result {
+    animation: merge-resolve 620ms cubic-bezier(0.2, 0.9, 0.3, 1.25) 1550ms both;
+  }
+
+  [data-merge='play'] .merge-stamp {
+    animation: merge-stamp 380ms cubic-bezier(0.3, 0, 0.2, 1) 2150ms both;
+  }
+
+  @keyframes merge-gather {
+    from { translate: var(--start); rotate: var(--start-turn); }
+  }
+
+  @keyframes merge-resolve {
+    from { opacity: 0; scale: 0.86; translate: 0 0.8rem; }
+  }
+
+  @keyframes merge-stamp {
+    from { opacity: 0; scale: 1.9; rotate: -22deg; }
+  }
+</style>
+
+<script>
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+  document.querySelectorAll<HTMLElement>('[data-merge]').forEach((figure) => {
+    const replay = figure.querySelector<HTMLButtonElement>('[data-merge-replay]');
+    if (reducedMotion.matches || !('IntersectionObserver' in window) || !replay) return;
+
+    const play = () => {
+      figure.dataset.merge = 'ready';
+      requestAnimationFrame(() => requestAnimationFrame(() => { figure.dataset.merge = 'play'; }));
+    };
+
+    figure.dataset.merge = 'ready';
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry?.isIntersecting) return;
+      observer.disconnect();
+      play();
+      replay.hidden = false;
+    }, { threshold: 0.45 });
+    observer.observe(figure);
+    replay.addEventListener('click', play);
+  });
+</script>

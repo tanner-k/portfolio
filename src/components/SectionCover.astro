@@ -1,0 +1,84 @@
+---
+import BoardMoveControl from './BoardMoveControl.astro';
+import ProjectIcon from './ProjectIcon.astro';
+import { sectionLabels, type SiteSection } from '../lib/sections';
+import { sitePath } from '../lib/site-path.mjs';
+import '../styles/publication-theme.css';
+import '../styles/section-covers.css';
+
+interface Props {
+  id: SiteSection;
+  headingId: string;
+  summary: string;
+}
+
+const { id, headingId, summary } = Astro.props;
+const title = sectionLabels[id];
+// Each card is a painted object (Codex renders, see scripts/build-desk-covers.mjs).
+const art = { professional: 'folder', projects: 'phone', research: 'clipboard', about: 'postcard' }[id];
+---
+
+<section id={id} class="study-sheet study-board-card section-cover" data-board-card data-paper-card data-cover={id} aria-labelledby={headingId}>
+  {art && <img class="section-cover-art" src={sitePath(`/images/desk/${art}.webp`)} alt="" />}
+  <BoardMoveControl label={title} />
+  {id === 'professional' && <span class="folder-label" aria-hidden="true">T. Kunz</span>}
+  {id === 'projects' && (
+    <div class="phone-status" aria-hidden="true"><time data-phone-time title="Mountain Time">--:--</time><span class="phone-island"></span></div>
+  )}
+  <h2 id={headingId}>{title}</h2>
+  {id === 'research' && (
+    <figure class="plate" aria-hidden="true">
+      <div class="plate-bar"><span>Fig. 01</span><span>Evidence &amp; investigation</span></div>
+      <svg class="plate-chart" viewBox="0 0 240 96">
+        <path class="plate-grid" d="M0 18H240M0 78H240" />
+        <path class="plate-zero" d="M0 48H240" />
+        <g class="plate-mark plate-mark--blue" style="--i: 0"><path d="M33 32V60M30 32h6M30 60h6" /><circle cx="33" cy="46" r="3.2" /></g>
+        <g class="plate-mark plate-mark--copper" style="--i: 1"><path d="M47 50V70M44 50h6M44 70h6" /><circle cx="47" cy="60" r="3.2" /></g>
+        <g class="plate-mark plate-mark--blue" style="--i: 2"><path d="M113 26V58M110 26h6M110 58h6" /><circle cx="113" cy="42" r="3.2" /></g>
+        <g class="plate-mark plate-mark--copper" style="--i: 3"><path d="M127 55V77M124 55h6M124 77h6" /><circle cx="127" cy="66" r="3.2" /></g>
+        <g class="plate-mark plate-mark--blue" style="--i: 4"><path d="M193 37V63M190 37h6M190 63h6" /><circle cx="193" cy="50" r="3.2" /></g>
+        <g class="plate-mark plate-mark--copper" style="--i: 5"><path d="M207 58V82M204 58h6M204 82h6" /><circle cx="207" cy="70" r="3.2" /></g>
+      </svg>
+    </figure>
+  )}
+  {id === 'projects' && (
+    <ul class="phone-apps" aria-hidden="true">
+      <li><ProjectIcon app="stories-restored" /><span>Restore</span></li>
+      <li><ProjectIcon app="all-around-foods" /><span>Cook</span></li>
+      <li><span class="phone-app-soon">+</span><span>Soon</span></li>
+    </ul>
+  )}
+  <p class="section-cover-summary" id={id === 'professional' ? 'client-work' : undefined}>
+    {id === 'professional' ? <span id="client-work-heading">{summary}</span> : summary}
+  </p>
+  <div class="section-cover-actions">
+    <a class="study-link" href={sitePath(`/${id}`)} aria-label={`See more about ${title}`}>
+      See more <span aria-hidden="true">↗</span>
+    </a>
+  </div>
+</section>
+
+<script>
+  const clock = document.querySelector<HTMLTimeElement>('[data-phone-time]');
+  if (clock) {
+    const formatter = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'America/Denver', hour: 'numeric', minute: '2-digit', hour12: true,
+    });
+    let timer: ReturnType<typeof setTimeout>;
+    const updateClock = () => {
+      clearTimeout(timer);
+      const now = new Date();
+      clock.textContent = formatter.formatToParts(now)
+        .filter(({ type }) => type === 'hour' || type === 'minute')
+        .map(({ value }) => value).join(':');
+      clock.dateTime = now.toISOString();
+      timer = setTimeout(updateClock, 60_000 - Date.now() % 60_000);
+    };
+    updateClock();
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) updateClock();
+    });
+    window.addEventListener('pageshow', updateClock);
+    window.addEventListener('pagehide', () => clearTimeout(timer));
+  }
+</script>

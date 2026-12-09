@@ -1,0 +1,66 @@
+---
+import '../styles/global.css';
+import '../styles/publication-theme.css';
+import '../styles/publication.css';
+import '../styles/section-pages.css';
+import '../styles/research.css';
+import SiteMetadata from '../components/SiteMetadata.astro';
+import PaperNavigation from '../components/PaperNavigation.astro';
+import PublicationEffects from '../components/PublicationEffects.astro';
+import { sectionLabels, type SiteSection } from '../lib/sections';
+import { sitePath } from '../lib/site-path.mjs';
+
+interface Props {
+  title: string;
+  description: string;
+  section: SiteSection;
+  variant?: 'projects-showcase';
+}
+
+const { title, description, section, variant } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <SiteMetadata title={title} description={description} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href={section === 'research'
+      ? 'https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap'
+      : 'https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Lora:ital,wght@0,500;1,500&family=Source+Sans+3:wght@400;600;650;700&display=swap'} />
+  </head>
+  <body class:list={['publication', variant]} data-publication={section}>
+    <slot name="background" />
+    <a class="publication-skip" href="#main">Skip to content</a>
+    <header class="publication-header">
+      <a class="publication-name" aria-label="Tanner Kunz — portfolio home" href={sitePath('/')}>
+        <span class="publication-monogram" aria-hidden="true">tk.</span> Tanner Kunz
+      </a>
+      <nav aria-label="Portfolio sections">
+        {Object.entries(sectionLabels).map(([id, label]) => (
+          <a href={sitePath(`/${id}`)} aria-current={id === section ? 'page' : undefined}>{label}</a>
+        ))}
+      </nav>
+    </header>
+    <main id="main" class="publication-main" data-paper-reader tabindex="-1">
+      <a class="publication-back" href={sitePath('/')}><span aria-hidden="true">↖</span> Back to the desk</a>
+      <slot />
+    </main>
+    <slot name="footer">
+      <footer class="publication-footer">
+        <div>
+          <p class="publication-footer-title">Have something in mind?</p>
+          <a href="mailto:tanner.kunz22@gmail.com">Let’s talk <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="publication-footer-links">
+          <a href="https://github.com/tanner-k">GitHub</a>
+          <a href="https://www.linkedin.com/in/tanner-kunz">LinkedIn</a>
+          <span>© {new Date().getFullYear()} Tanner Kunz</span>
+        </div>
+      </footer>
+    </slot>
+    <PublicationEffects />
+    <PaperNavigation />
+  </body>
+</html>

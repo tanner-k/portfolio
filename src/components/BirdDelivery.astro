@@ -1,0 +1,484 @@
+---
+// The About sky: three birds on a wire, each carrying a letter about Tanner. Click a bird and it
+// flies to the mailbox and the letter opens. Without JS, every letter is simply on the page.
+import { sitePath } from '../lib/site-path.mjs';
+
+export interface Bird {
+  id: 'stork' | 'owl' | 'pigeon';
+  name: string;
+  carries: string;
+  // Feet on the wire, as a share of the 3:2 sky; width as a share of the sky's width.
+  x: number;
+  y: number;
+  width: number;
+  // How far down the sprite the feet are (owl and pigeon carry things below them).
+  foot: number;
+}
+
+interface Props {
+  birds: Bird[];
+}
+
+const { birds } = Astro.props;
+const art = (name: string) => sitePath(`/images/about/birds/${name}.webp`);
+---
+
+<section class="sky" data-birds style={`--paper: url(${sitePath('/images/professional/archive/paper.webp')})`}>
+  <div class="sky-stage">
+    <img class="sky-plate" src={art('sky')} alt="" fetchpriority="high" />
+    {birds.map(({ id, name, carries, x, y, width, foot }) => (
+      <button
+        type="button"
+        class="bird"
+        data-bird={id}
+        aria-controls={`letter-${id}`}
+        aria-label={`${name}: ${carries}`}
+        style={`--x: ${x}%; --y: ${y}%; --w: ${width}%; --foot: ${-foot * 100}%`}
+        hidden
+      >
+        <img class="bird-perch" src={art(`${id}-perch`)} alt="" />
+        <img class="bird-fly" src={art(`${id}-fly`)} alt="" />
+        <span class="bird-tag" aria-hidden="true">{carries}</span>
+      </button>
+    ))}
+    {/* ponytail: drop point measured on sky.png; re-measure if the plate is re-rendered. */}
+    <span class="sky-mailbox" data-mailbox style="--x: 87%; --y: 63.5%"></span>
+  </div>
+
+  <div class="sky-copy">
+    <h1 id="about-title">About</h1>
+    <p class="sky-lede">I’m Tanner Kunz, a data scientist turned AI engineer in Salt Lake City.</p>
+    <p class="sky-hint" data-hint hidden>Each bird is carrying something about me. Click one to get the delivery.</p>
+    <div class="letters">
+      <slot />
+    </div>
+  </div>
+  <button type="button" class="sky-skip" data-skip hidden>Skip intro</button>
+</section>
+<script is:inline>
+  // Decide before first paint, so birds never flash on the wire before they fly in.
+  (() => {
+    const sky = document.currentScript.previousElementSibling;
+    try {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches || location.hash || scrollY > 0 ||
+          sessionStorage.getItem('portfolio-birds-intro') === 'seen') return;
+    } catch { return; }
+    sky.dataset.birdsPending = '';
+  })();
+</script>
+
+<style>
+  .sky {
+    position: relative;
+    margin-inline: calc(50% - 50vw);
+    min-height: 100svh;
+    overflow: clip;
+    background: #f2c9a6;
+  }
+
+  /* A 3:2 stage that covers the section; birds and the mailbox are placed in its percentages. */
+  .sky-stage {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    width: max(100%, 150svh);
+    aspect-ratio: 3 / 2;
+  }
+
+  .sky-plate {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .bird {
+    position: absolute;
+    inset-inline-start: var(--x);
+    inset-block-start: var(--y);
+    width: var(--w);
+    padding: 0;
+    border: 0;
+    background: none;
+    z-index: 3;
+    translate: -50% var(--foot);
+    cursor: pointer;
+  }
+
+  .bird img {
+    display: block;
+    width: 100%;
+    pointer-events: none;
+  }
+
+  .bird-fly {
+    position: absolute;
+    inset-inline-start: 50%;
+    inset-block-start: 50%;
+    width: 150% !important;
+    translate: -50% -50%;
+    visibility: hidden;
+  }
+
+  .bird[data-flying] { z-index: 4; }
+  .bird[data-flying] .bird-perch { visibility: hidden; }
+  .bird[data-flying] .bird-fly { visibility: visible; }
+
+  .bird:not([data-flying]):is(:hover, :focus-visible) .bird-perch {
+    animation: bird-hop 0.5s ease-out;
+  }
+
+  .bird:focus-visible {
+    outline: 3px solid #fff8;
+    outline-offset: 0.4rem;
+    border-radius: 1rem;
+  }
+
+  .bird-tag {
+    position: absolute;
+    inset-block-end: 100%;
+    inset-inline-start: 50%;
+    translate: -50% -0.4rem;
+    padding: 0.3rem 0.7rem;
+    border-radius: 99px;
+    white-space: nowrap;
+    color: #4a2f22;
+    background: #fff6e8;
+    box-shadow: 0 0.2rem 0.6rem #5a372233;
+    font: 500 1.25rem / 1 'Caveat', cursive;
+    opacity: 0;
+    transition: opacity 200ms ease;
+  }
+
+  .bird:not([data-flying]):is(:hover, :focus-visible) .bird-tag { opacity: 1; }
+  .bird[data-delivered] .bird-tag::after { content: ' ✓'; }
+
+  @keyframes bird-hop {
+    40% { translate: 0 -6%; }
+  }
+
+  .sky-mailbox {
+    position: absolute;
+    inset-inline-start: var(--x);
+    inset-block-start: var(--y);
+  }
+
+  .sky-copy {
+    /* The sky is max(66.67vw, 100svh) tall and the wire hangs at about 33% of it: start just under it. */
+    --copy-top: max(9.5rem, calc(max(66.67vw, 100svh) * 0.37));
+    --gutter: clamp(1.25rem, 5vw, 4rem);
+    position: relative;
+    z-index: 2;
+    display: grid;
+    align-content: start;
+    gap: 1rem;
+    max-width: 34rem;
+    padding: var(--copy-top) 0 4rem var(--gutter);
+    color: #3d2418;
+    pointer-events: none;
+  }
+
+  .sky-copy > * { pointer-events: auto; }
+
+  /* A soft light wash so the copy reads over the clouds. */
+  .sky-copy::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 20% -30% 0 -10%;
+    background: radial-gradient(ellipse at 30% 35%, #fff3e2d9, #fff3e200 70%);
+    pointer-events: none;
+  }
+
+  .sky-copy h1 {
+    font: 500 clamp(3.5rem, 8vw, 6rem) / 0.9 'Caveat', cursive;
+    text-shadow: 0 1px 0 #fff6;
+  }
+
+  .sky-lede {
+    font: 500 clamp(1.15rem, 2vw, 1.4rem) / 1.35 'Lora', serif;
+  }
+
+  .sky-hint {
+    font: 500 1.5rem / 1.1 'Caveat', cursive;
+    color: #6b3d2a;
+  }
+
+  .letters {
+    display: grid;
+    gap: 1.25rem;
+    margin-block-start: 0.5rem;
+  }
+
+  /* With the birds working, the sky fills the screen and one delivered letter shows in it. */
+  @media (min-width: 48.01rem) {
+    .sky[data-birds-ready] { height: 100svh; }
+
+    /* The delivered letter lands in the open sky between the intro and the mailbox. */
+    .sky[data-birds-ready] .letters {
+      /* Under the heading, but rise over it on short screens so a letter always has 26rem. */
+      --letters-top: min(calc(var(--copy-top) + clamp(3.2rem, 7.2vw, 5.4rem)), calc(100svh - 26rem));
+      position: absolute;
+      inset-block-start: var(--letters-top);
+      inset-inline-start: calc(var(--gutter) - 1rem);
+      width: min(48rem, 62vw);
+      max-height: calc(100svh - var(--letters-top));
+      overflow: auto;
+      padding: 1rem 1rem 2rem;
+    }
+  }
+
+  .sky-skip {
+    position: fixed;
+    z-index: 30;
+    inset-block-end: 1.5rem;
+    inset-inline-start: 50%;
+    translate: -50% 0;
+    min-height: 2.75rem;
+    padding: 0 1.1rem;
+    border: 1px solid #3d241833;
+    border-radius: 99px;
+    color: #3d2418;
+    background: #fff6e8cc;
+    font: 600 0.85rem / 1 var(--body-family);
+    cursor: pointer;
+  }
+
+  /* Birds hide until the intro flies them in; shown anyway after 5 s if the script never runs. */
+  .sky[data-birds-pending] .bird {
+    visibility: hidden;
+    animation: sky-failsafe 0s 5s forwards;
+  }
+
+  @keyframes sky-failsafe {
+    to { visibility: visible; }
+  }
+
+  /* Phones: slide the sky so the birds and mailbox stay in view, and stack the copy below them. */
+  @media (max-width: 48rem) {
+    .sky-stage {
+      inset-inline-end: auto;
+      inset-inline-start: calc(50vw - 61svh); /* centres x 66% of a 93svh-wide sky */
+      height: 62svh;
+      width: auto;
+      inset-block-start: 0;
+      inset-block-end: auto;
+    }
+
+    .sky {
+      min-height: auto;
+    }
+
+    .sky-copy::before { display: none; }
+
+    .letters > :global(*) { scroll-margin-block-start: 1rem; }
+
+    .sky-copy { --copy-top: calc(62svh + 1rem); }
+
+    .sky-copy { padding-inline-end: 1.25rem; }
+  }
+</style>
+
+<style is:global>
+  body:has([data-birds]) { overflow-x: clip; }
+
+  /* Desktop: the sky starts at the very top, under the header. Phones keep the header above it. */
+  @media (min-width: 48.01rem) {
+    body:has([data-birds]) .publication-header {
+      position: absolute;
+      z-index: 5;
+      inset-inline: 0;
+      border-color: #3d24181f;
+    }
+
+    body:has([data-birds]) .publication-main { position: relative; }
+
+    body:has([data-birds]) .publication-back {
+      position: absolute;
+      z-index: 5;
+      inset-block-start: 6rem;
+      inset-inline-start: 0;
+    }
+  }
+
+  [data-birds-ready] .letters > :not([data-open]) { display: none; }
+
+  /* A delivered letter: cream paper, a little crooked, the bird as its stamp. */
+  .letter {
+    position: relative;
+    padding: clamp(1.4rem, 3vw, 2.25rem) clamp(1.4rem, 3vw, 2.5rem);
+    border-radius: 3px;
+    color: #3d2418;
+    background: #fdf6ea var(--paper);
+    background-size: 30rem;
+    box-shadow: 0 0.15rem 0 #e9dcc6, 0 1rem 2rem #5a37223d;
+    rotate: var(--tilt, -0.8deg);
+  }
+
+  .letter h2 {
+    padding-inline-end: 6rem;
+    font: 500 clamp(2.2rem, 3.4vw, 2.9rem) / 1 'Caveat', cursive;
+  }
+
+  .letter p, .letter li { font: 400 clamp(1.05rem, 1.3vw, 1.18rem) / 1.55 var(--body-family); }
+  .letter > * + * { margin-block-start: 0.85rem; }
+  .letter ul { padding-inline-start: 1.1rem; list-style: disc; }
+  .letter strong { color: #2a170f; }
+
+  .letter-stamp {
+    position: absolute;
+    inset-block-start: 0.9rem;
+    inset-inline-end: 1rem;
+    width: clamp(3.6rem, 6vw, 5rem);
+    height: clamp(4.2rem, 7vw, 5.8rem);
+    padding: 0.25rem;
+    border: 2px dashed #c9a98a;
+    background: #fff;
+    rotate: 6deg;
+    object-fit: contain;
+  }
+
+  .letter-close {
+    position: absolute;
+    inset-block-end: 0.9rem;
+    inset-inline-end: 1.1rem;
+    padding: 0.2rem 0.5rem;
+    border: 0;
+    color: #6b3d2a;
+    background: none;
+    font: 500 1.3rem / 1 'Caveat', cursive;
+    cursor: pointer;
+  }
+
+  .letter-close:hover { text-decoration: underline; }
+
+  .letter-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+  }
+
+  .letter[data-open] { animation: letter-unfold 520ms cubic-bezier(0.2, 0.9, 0.3, 1.15) both; }
+
+  @keyframes letter-unfold {
+    from { opacity: 0; transform: translateY(-1.5rem) scaleY(0.2); transform-origin: top; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .letter[data-open] { animation: none; }
+  }
+</style>
+
+<script>
+  const sky = document.querySelector<HTMLElement>('[data-birds]');
+  if (sky) setUp(sky);
+
+  function setUp(sky: HTMLElement) {
+    const birds = [...sky.querySelectorAll<HTMLButtonElement>('[data-bird]')];
+    const mailbox = sky.querySelector<HTMLElement>('[data-mailbox]')!;
+    const hint = sky.querySelector<HTMLElement>('[data-hint]')!;
+    const skip = sky.querySelector<HTMLButtonElement>('[data-skip]')!;
+    const still = matchMedia('(prefers-reduced-motion: reduce)');
+    const narrow = matchMedia('(max-width: 48rem)');
+
+    birds.forEach((bird) => { bird.hidden = false; });
+    hint.hidden = false;
+    sky.dataset.birdsReady = '';
+
+    const fly = (bird: HTMLElement, frames: Keyframe[], duration: number, delay = 0) =>
+      bird.animate(frames, { duration, delay, easing: 'ease-in-out', fill: 'both' });
+
+    // Where `to` sits relative to the bird's feet, in px.
+    function offset(bird: HTMLElement, to: HTMLElement) {
+      const a = bird.getBoundingClientRect();
+      const b = to.getBoundingClientRect();
+      return { x: b.left - (a.left + a.width / 2), y: b.top - a.bottom };
+    }
+
+    function open(id: string) {
+      const letter = document.getElementById(`letter-${id}`)!;
+      letter.parentElement!.querySelectorAll<HTMLElement>('[data-open]').forEach((other) => delete other.dataset.open);
+      void letter.offsetWidth; // restart the unfold
+      letter.dataset.open = '';
+      letter.querySelector<HTMLElement>('h2')?.focus({ preventScroll: true });
+      // Phones show letters below the sky, so bring this one up.
+      if (narrow.matches) letter.scrollIntoView({ block: 'start', behavior: still.matches ? 'auto' : 'smooth' });
+    }
+
+    async function deliver(bird: HTMLButtonElement) {
+      const id = bird.dataset.bird!;
+      if ('flying' in bird.dataset) return;
+      if (still.matches) return open(id), void (bird.dataset.delivered = '');
+      bird.dataset.flying = '';
+      const { x, y } = offset(bird, mailbox);
+      const away = innerWidth + 200;
+      // Swoop down to the mailbox, drop the letter, leave off the right edge.
+      await fly(bird, [
+        { transform: 'translate(0, 0)' },
+        { transform: `translate(${x * 0.45}px, ${y * 0.15 - 60}px)`, offset: 0.4 },
+        { transform: `translate(${x}px, ${y}px) scale(0.85)` },
+      ], 1100).finished;
+      open(id);
+      bird.dataset.delivered = '';
+      await fly(bird, [
+        { transform: `translate(${x}px, ${y}px) scale(0.85)` },
+        { transform: `translate(${away}px, ${-innerHeight * 0.6}px) scale(0.7)` },
+      ], 700).finished;
+      // Come back around from the left and land on the wire again.
+      await fly(bird, [
+        { transform: `translate(${-bird.getBoundingClientRect().right - 300}px, -260px)` },
+        { transform: 'translate(0, 0)' },
+      ], 1300).finished;
+      bird.getAnimations().forEach((animation) => animation.cancel());
+      delete bird.dataset.flying;
+    }
+
+    function close(letter: HTMLElement) {
+      delete letter.dataset.open;
+      sky.querySelector<HTMLElement>(`[data-bird="${letter.id.replace('letter-', '')}"]`)?.focus();
+    }
+
+    sky.querySelectorAll<HTMLElement>('.letters > [id^="letter-"]').forEach((letter) => {
+      const fold = document.createElement('button');
+      fold.type = 'button';
+      fold.className = 'letter-close';
+      fold.textContent = 'Fold it up ✕';
+      fold.addEventListener('click', () => close(letter));
+      letter.append(fold);
+    });
+    addEventListener('keydown', (event) => {
+      const letter = sky.querySelector<HTMLElement>('.letters > [data-open]');
+      if (event.key === 'Escape' && letter) close(letter);
+    });
+
+    birds.forEach((bird) => bird.addEventListener('click', () => deliver(bird)));
+
+    if (!('birdsPending' in sky.dataset)) return;
+    try { sessionStorage.setItem('portfolio-birds-intro', 'seen'); } catch {}
+
+    // Intro: the birds fly in from the left and land one by one.
+    skip.hidden = false;
+    const landings = birds.map((bird, i) => {
+      bird.dataset.flying = '';
+      const flight = fly(bird, [
+        { transform: `translate(${-bird.getBoundingClientRect().right - 200}px, -220px)` },
+        { transform: 'translate(0, 0)' },
+      ], 1500, 300 + i * 450);
+      flight.finished.then(() => {
+        flight.cancel();
+        delete bird.dataset.flying;
+      }, () => {});
+      return flight;
+    });
+    delete sky.dataset.birdsPending;
+
+    const finish = () => landings.forEach((flight) => flight.finish());
+    const done = () => {
+      skip.hidden = true;
+      ['keydown', 'pointerdown', 'wheel', 'touchmove'].forEach((type) => removeEventListener(type, finish));
+    };
+    ['keydown', 'pointerdown', 'wheel', 'touchmove'].forEach((type) => addEventListener(type, finish, { once: true }));
+    skip.addEventListener('click', finish);
+    Promise.all(landings.map((flight) => flight.finished)).then(done, done);
+  }
+</script>

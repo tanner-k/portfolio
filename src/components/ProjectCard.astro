@@ -1,48 +1,28 @@
 ---
+import type { CollectionEntry } from 'astro:content';
+import BoardCard from './BoardCard.astro';
+import { projectKindLabels } from '../lib/projects';
+import { sitePath } from '../lib/site-path.mjs';
+
 interface Props {
-  href: string;
-  title: string;
-  tagline: string;
-  year: string;
-  status: string;
-  stack: string[];
+  project: CollectionEntry<'projects'>;
+  headingId?: string;
 }
-const { href, title, tagline, year, status, stack } = Astro.props;
+
+const { project, headingId } = Astro.props;
+const { id, data } = project;
+const { kind, title, tagline, year, status, stack, liveUrl } = data;
 ---
 
-<a
-  href={href}
-  class="group relative block rounded-xl border border-line bg-surface p-7 transition-[transform,border-color,box-shadow] duration-300 ease-out hover:-translate-y-1 hover:border-primary/40 hover:shadow-[0_12px_40px_-18px_rgb(from_var(--glow)_r_g_b/0.45)]"
->
-  <div class="flex items-baseline justify-between gap-4">
-    <h3 class="font-display text-2xl">{title}</h3>
-    <span class="shrink-0 text-[0.8rem] text-ink-muted tabular-nums">{year}</span>
-  </div>
-
-  <p class="mt-3 text-ink-muted">{tagline}</p>
-
-  <ul class="mt-6 flex flex-wrap gap-2" aria-label="Technologies used">
-    {
-      stack.slice(0, 5).map((tech) => (
-        <li class="rounded-full bg-secondary-soft px-3 py-1 text-[0.75rem] text-secondary">{tech}</li>
-      ))
-    }
-  </ul>
-
-  <div class="mt-6 flex items-center justify-between border-t border-line pt-5 text-[0.85rem]">
-    <span class="text-ink-muted">{status}</span>
-    <span class="inline-flex items-center gap-1.5 font-500 text-primary">
-      Read the case study
-      <svg
-        class="h-4 w-4 transition-transform duration-300 ease-out group-hover:translate-x-1"
-        viewBox="0 0 16 16"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.5"
-        aria-hidden="true"
-      >
-        <path d="M2 8h11M9 4l4 4-4 4" stroke-linecap="round" stroke-linejoin="round" />
-      </svg>
-    </span>
-  </div>
-</a>
+<BoardCard id={`project-${id}`} title={title} kicker={`${projectKindLabels[kind]} · ${year}`} {headingId} disclosure>
+  <p>{tagline}</p>
+  {data.kind === 'client' && <p class="mt-3"><strong>Outcome.</strong> {data.client.outcome}</p>}
+  <p class="mt-3 text-sm text-ink-muted">{stack.slice(0, 5).join(' · ')}</p>
+  <p class="text-sm text-ink-muted">{status}</p>
+  <Fragment slot="actions">
+    <a href={sitePath(`/work/${id}`)} class="study-link" aria-label={`Read the full write-up about ${title}`}>
+      Read the full write-up <span aria-hidden="true">↗</span>
+    </a>
+    {liveUrl && <a href={liveUrl} class="study-link" aria-label={`Visit the ${title} website`}>Visit website</a>}
+  </Fragment>
+</BoardCard>

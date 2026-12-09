@@ -1,0 +1,112 @@
+---
+import { sitePath } from '../lib/site-path.mjs';
+import { validateScorecard } from '../lib/scorecard.mjs';
+import scorecard from '../data/small-business-scorecard.json';
+
+validateScorecard(scorecard);
+const buyCount = scorecard.trades.filter((trade) => trade.tags?.includes("Buy, don't start")).length;
+---
+
+<article
+  id="project-small-business-scorecard"
+  class="research-case-study business-research"
+  aria-label="US business data, entity resolution and scorecard"
+  data-publication-item="project-small-business-scorecard"
+  data-runway-chapter="scorecard"
+>
+  <section class="business-card" aria-labelledby="business-data" data-runway-panel>
+    <div class="business-copy">
+      <p class="research-label"><span class="research-number">01 / Data sources</span> US business research</p>
+      <h2 id="business-data">Different records.<br />The same business?</h2>
+      <p>Public loan files and maps each tell part of a business’s story. I bring together SBA 7(a) loans, PPP loans and Overture Places to find where those records overlap.</p>
+      <p class="business-note">The starting point: names, addresses and other details that don’t always agree.</p>
+    </div>
+    <ul class="business-sources" aria-label="Entity resolution data sources">
+      <li><span class="source-mark" aria-hidden="true">01</span><div><strong>SBA 7(a)</strong><span>Small-business loans</span></div><span aria-hidden="true">↘</span></li>
+      <li><span class="source-mark" aria-hidden="true">02</span><div><strong>PPP</strong><span>Paycheck Protection Program loans</span></div><span aria-hidden="true">→</span></li>
+      <li><span class="source-mark" aria-hidden="true">03</span><div><strong>Overture Places</strong><span>Business locations on the map</span></div><span aria-hidden="true">↗</span></li>
+    </ul>
+  </section>
+
+  <section class="business-card" aria-labelledby="business-matching" data-runway-panel>
+    <div class="business-copy">
+      <p class="research-label"><span class="research-number">02 / Entity resolution</span> Connecting the records</p>
+      <h2 id="business-matching">One location.<br />A clearer identity.</h2>
+      <p>I clean names and addresses, score likely matches, and check the location details before grouping records. Those checks help keep different branches of a business apart.</p>
+      <p class="business-note">Conflicting or ambiguous details can stay unmatched.</p>
+    </div>
+    <div class="business-match" role="img" aria-label="Matching workflow: standardize details, compare likely matches, then group records by business location">
+      <div class="match-inputs" aria-hidden="true"><span>Name</span><span>Address</span><span>Phone</span></div>
+      <div class="match-step" aria-hidden="true">Clean &amp; compare <span>↓</span></div>
+      <div class="match-result" aria-hidden="true"><span class="research-label">Location checks</span><strong>One business location</strong><span>Connected source records</span></div>
+    </div>
+  </section>
+
+  <section class="business-card" aria-labelledby="scorecard-study" data-runway-panel data-paper-card>
+    <div class="business-copy">
+      <p class="research-label"><span class="research-number">03 / Outcome</span> Small Business Scorecard</p>
+      <h2 id="scorecard-study">Which trades are<br />worth a closer look?</h2>
+      <p>Explore {scorecard.trades.length} trades across Utah, Nevada and Colorado. Compare loan write-offs, business growth and county crowding, with {buyCount} trades flagged “Buy, don’t start.”</p>
+      <p class="business-note">This companion scorecard uses public loan and Census totals, separately from the matched business records.</p>
+      <a href={sitePath('/research/small-business-scorecard')} class="publication-link research-primary-link">Explore the full scorecard <span aria-hidden="true">↗</span></a>
+    </div>
+    <dl class="business-outcome" aria-label="Scorecard coverage">
+      <div><dt>Trades to explore</dt><dd>{scorecard.trades.length}</dd></div>
+      <div><dt>States compared</dt><dd>{scorecard.states.length}</dd></div>
+      <div class="outcome-wide"><dt>Flagged “Buy, don’t start”</dt><dd>{buyCount}<span>trades</span></dd></div>
+    </dl>
+  </section>
+</article>
+
+<style>
+  .business-card {
+    display: grid;
+    align-items: center;
+    gap: 2rem;
+    margin-block: 1.5rem;
+    padding: clamp(1.25rem, 3vw, 2.5rem);
+    background: var(--business-surface);
+    box-shadow: var(--research-control-shadow);
+  }
+  .business-copy { min-width: 0; }
+  .business-copy .research-label { font-size: 0.63rem; }
+  .business-copy h2 {
+    margin-block: 0.85rem 1rem;
+    font-size: clamp(1.75rem, 3.3vw, 2.8rem);
+    line-height: 1.1;
+    letter-spacing: -0.045em;
+  }
+  .business-copy > p:not(.research-label) { max-width: 48ch; color: var(--pub-muted); font-size: 0.95rem; line-height: 1.65; }
+  .business-copy > .business-note { margin-block: 0.85rem 0; font-size: 0.78rem; }
+  .business-copy .publication-link { display: inline-flex; align-items: center; gap: 1rem; min-height: 44px; margin-block-start: 1.2rem; }
+  .business-sources { display: grid; gap: 0.75rem; margin: 0; padding: 0; list-style: none; }
+  .business-sources li { display: flex; align-items: center; gap: 0.85rem; padding: 1rem; border-radius: 0.8rem; background: #a0d9b509; box-shadow: 0 8px 18px #0002; }
+  .source-mark { display: grid; place-items: center; width: 2rem; height: 2rem; flex-shrink: 0; border-radius: 0.65rem; color: var(--pub-accent); background: #a0d9b512; font: 0.65rem ui-monospace, monospace; }
+  .business-sources li > div { flex: 1; }
+  .business-sources strong { display: block; font-size: 1rem; font-weight: 500; }
+  .business-sources div > span { display: block; margin-top: 0.2rem; color: var(--pub-muted); font-size: 0.75rem; line-height: 1.4; }
+  .business-sources li > span:last-child { color: var(--pub-accent); }
+  .business-match { padding: 1rem 0; text-align: center; }
+  .match-inputs { display: flex; justify-content: center; gap: 0.5rem; }
+  .match-inputs > span { padding: 0.6rem 0.75rem; border-radius: 0.6rem; background: #a0d9b50c; color: var(--pub-muted); font: 0.72rem ui-monospace, monospace; }
+  .match-step { display: grid; gap: 0.4rem; margin-block: 1rem; color: var(--pub-accent); font: 0.7rem ui-monospace, monospace; }
+  .match-step::before { content: ''; width: 1px; height: 1rem; margin-inline: auto; background: #a0d9b54d; }
+  .match-step > span { font-size: 1.2rem; }
+  .match-result { display: grid; gap: 0.5rem; padding: 1.35rem 1rem; border-radius: 0.85rem; background: linear-gradient(135deg, #a0d9b51c, #a0d9b508); box-shadow: 0 12px 28px #0003, inset 0 1px #a0d9b526; }
+  .match-result strong { font: 500 1.25rem / 1.3 var(--display-family); }
+  .match-result > span:last-child { color: var(--pub-muted); font-size: 0.75rem; }
+  .business-outcome { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; margin: 0; }
+  .business-outcome > div { display: flex; flex-direction: column-reverse; gap: 0.65rem; padding: 1.1rem; border-radius: 0.85rem; background: #a0d9b509; }
+  .business-outcome dt { color: var(--pub-muted); font-size: 0.75rem; line-height: 1.4; }
+  .business-outcome dd { margin: 0; color: var(--pub-accent); font: 500 clamp(2.5rem, 5vw, 4rem) / 1 var(--display-family); letter-spacing: -0.06em; font-variant-numeric: tabular-nums; }
+  .business-outcome .outcome-wide { grid-column: 1 / -1; }
+  .business-outcome .outcome-wide dd { font-size: 2rem; }
+  .business-outcome dd > span { margin-inline-start: 0.5rem; font: 0.8rem var(--body-family); letter-spacing: 0; }
+  @media (min-width: 720px) {
+    .business-card { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 3.5rem); }
+  }
+  @media print {
+    .business-card, .business-sources li, .source-mark, .match-inputs > span, .match-result, .business-outcome > div { background: transparent; box-shadow: none; }
+    .business-card { break-inside: avoid; }
+  }
+</style>

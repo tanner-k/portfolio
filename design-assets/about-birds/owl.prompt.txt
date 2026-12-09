@@ -1,0 +1,23 @@
+<task>
+Using the attached reference image (design-assets/about-birds/style-a.png) for character design and style, generate two sprite images of the SAME owl character from it, each on a fully transparent background (PNG with alpha):
+1. design-assets/about-birds/owl-perch.png: perched front-facing exactly as in the reference, talons curled as if gripping a thin wire (do not draw the wire), the cream envelope with a red wax seal held in its talons.
+2. design-assets/about-birds/owl-fly.png: in flight, three-quarter view heading right and slightly downward, wings spread wide, the same sealed envelope held in its talons.
+</task>
+<constraints>
+Match the attached reference image (style-a.png) exactly in art style: hand-painted 2D anime look, cel-shaded birds with clean thin linework and two-tone shading, warm golden-hour light from the left.
+Original artwork only; no franchise elements. No text, letters, numbers, logos or watermarks anywhere, including on the envelope, bundle and canister.
+</constraints>
+<sprite_rules>
+Isolated character only on transparency: no sky, no clouds, no wire, no ground, no cast shadow, no frame. Whole bird inside the canvas with a small margin, nothing cropped.
+Same colors, markings, eye style and proportions in both sprites so they swap seamlessly in an animation.
+Square canvas, 1024x1024.
+</sprite_rules>
+<output_contract>
+Exactly two files with the names above. Print each file's pixel size and whether it has an alpha channel. Do not create or edit other files.
+</output_contract>
+<follow_through>
+If a result has a non-transparent background, regenerate it once asking for transparency explicitly. If it still is not transparent, regenerate on a perfectly flat pure #00FF00 green background instead and say so.
+</follow_through>
+<action_safety>
+Write only inside design-assets/about-birds/. Do not run git, install packages, or touch the network beyond image generation. Do not modify style-a.png.
+</action_safety>

@@ -1,0 +1,44 @@
+{
+  "generator": "built-in image_gen",
+  "description": "Separate photoreal archive room and warm overhead spotlight layers. Native generated dimensions retained. No cabinet included.",
+  "assets": [
+    {
+      "file": "room-desktop.jpg",
+      "prompt": "Use case: photorealistic-natural.\nAsset type: landscape photographic background layer for a website archive-room scene, no foreground subject.\nGenerate one landscape image, as large as supported, ideally 1536x1024 or wider, aspect ratio 3:2.\nScene: a vast, nearly black archive storage room at eye level, camera slightly above looking down about 5 degrees. Dark polished concrete floor recedes to a horizontal back-wall / floor junction at about 58% of image height. Faint tall metal shelving and stacked unmarked file boxes extend along the distant back wall, barely visible and lost in shadow. Leave the center foreground completely empty for a filing cabinet to be composited separately. Show NO filing cabinet anywhere.\nLighting: extremely low warm ambient light, approximately 3200 K in color, consistent with a separate hard spotlight directly overhead. This layer contains ONLY the very dark ambient room: NO visible spotlight, NO beam, NO pool of light, NO bright areas, NO visible fixtures or windows. Keep all surfaces severely underexposed, deep blacks with faint warm charcoal detail only, subtle haze, deep black falloff toward every edge. The floor is dark polished concrete with exceptionally subdued diffuse reflections, no central glow or illuminated patches.\nStyle: photoreal cinematic environmental photography, deep blacks, subtle fine film grain, restrained believable materials and perspective.\nConstraints: no cabinet, no foreground furniture or objects, no people, no text, letters, numbers, logos, labels, watermarks. No dramatic bright shafts or pools of light. This must be an extremely dark empty background plate, not a fully lit room.",
+      "pixel_size": {
+        "width": 1536,
+        "height": 1024
+      },
+      "format": "JPEG",
+      "encoding": "Converted from generated PNG with sips at JPEG quality 95; no resizing."
+    },
+    {
+      "file": "room-mobile.jpg",
+      "prompt": "Use case: photorealistic-natural.\nAsset type: portrait photographic background layer for the same website archive-room scene.\nInput image: reference/edit target is the landscape empty archive room just generated. Reframe and expand this SAME ROOM into a portrait image, ideally 1024x1536, keeping its photoreal shelving, unmarked boxes, material palette, camera perspective, near-black exposure, warm ambient tone and grain. Keep whatever native portrait pixel size is produced.\nComposition: portrait 2:3, a vast nearly black archive storage room at eye level, camera slightly above looking about 5 degrees down. Dark polished concrete floor recedes to the back-wall / floor horizon at about 60% of image height. Faint tall metal shelves with stacked unmarked file boxes along the distant wall, barely visible in shadow. Center foreground stays completely empty for a cabinet to be composited later.\nLighting: extremely low warm ambient light, around 3200 K in color. Maintain the reference's deep blacks and subtle haze. Strong dark falloff toward EVERY edge. Floor reflections extremely subdued and diffuse. NO spotlight pool, NO bright areas, NO central illuminated patch, NO beam or fixtures. The hard warm overhead spotlight is a separate layer, absent from this image.\nStyle: photoreal cinematic photography, deep black shadows, subtle fine film grain.\nConstraints: absolutely NO cabinet anywhere; no foreground furniture, no people, no text, letters, numbers, labels, logos or watermarks. This is only the dark ambient room background.",
+      "edit_prompts": [
+        "Edit only the vertical composition of this portrait dark archive-room background. Output portrait 1024x1536, preserving the current size.\nMove the ENTIRE distant shelving wall downward so its bottom edge, where the concrete floor meets the shelving/wall, lies at y=920 pixels (60% of the total image height). The floor must occupy ONLY the bottom 40% of this portrait, beginning at y=920. The shelves extend upward from y=920, with their upper parts lost into the dark top of the frame. The reference currently shows too much floor; reduce the visible floor area as specified.\nPreserve the same nearly black underexposed photoreal room, warm 3200 K ambient tone, faint metal shelves and unmarked file boxes, dark polished concrete, subtle haze and film grain, black vignette at all edges. Empty center foreground. Eye-level view angled down about 5 degrees.\nNo cabinet, no people, no text/letters/numbers/logos. NO spotlight, no beam, no light pool, no bright areas. Keep room details barely visible, no changes to lighting or content except the vertical framing."
+      ],
+      "reference": "room-desktop.jpg",
+      "pixel_size": {
+        "width": 1024,
+        "height": 1536
+      },
+      "format": "JPEG",
+      "encoding": "Converted from generated PNG with sips at JPEG quality 95; no resizing."
+    },
+    {
+      "file": "beam.png",
+      "prompt": "Use case: photorealistic-natural\nAsset type: isolated cinematic light overlay for a website, intended for screen blending; opaque PNG with pure black background.\nPrimary request: one photoreal cinematic warm 3200 K overhead volumetric spotlight beam, only light and dust.\nComposition/framing: portrait image, ideally 1024 x 1536 pixels. The narrow light source sits at the top center and widens downward into a softly feathered cone. The cone ends in a soft elliptical light pool on an implied floor plane near the bottom; the pool spans about 55 percent of the image width. Center the beam and keep a black outer frame.\nLighting/mood: warm tungsten 3200 K, controlled luminous intensity, delicate fine dust motes visible only within the light cone, atmospheric cinematic realism.\nScene/backdrop: opaque PURE BLACK #000000. Everything outside the beam and the elliptical pool is exact pure black, without haze, ambient spill, raised blacks or gradients in the outer area. The floor is only implied by the ellipse of light, with no visible surface texture beyond illumination.\nMaterials/textures: restrained film grain only within illuminated areas; fine suspended dust within the beam.\nConstraints: only the beam, light pool, and dust. No cabinet, shelving, room, furniture, objects, lamps or fixture, text, letters, numbers, logos, watermark or people. No border graphics. Keep the generated pixel dimensions; do not upscale.",
+      "edit_prompts": [
+        "Use case: lighting-weather\nEdit target: the supplied portrait spotlight image.\nChange only the background blacks: make every pixel outside the illuminated cone and soft elliptical pool exact opaque RGB(0,0,0), hex #000000. Remove all residual tiny nonzero dark grain/noise from the black negative space, including all four corners and the left, right and bottom outer frame. This is a screen-blend overlay asset, so mathematically pure black outside the light is required, not near black. Keep the light beam, warm 3200 K color, fine dust inside it, soft pool and composition exactly as they are. The soft light-to-black transition can be preserved only along the illuminated cone/pool boundary; the open surrounding negative space must be perfectly flat pure black without grain or texture. Keep the existing portrait dimensions 1024 x 1536. Do not add anything. No room, floor texture, objects, lamp fixtures, text, symbols, logos, people, or watermark. Only light and dust against opaque pure black."
+      ],
+      "pixel_size": {
+        "width": 1024,
+        "height": 1536
+      },
+      "format": "PNG",
+      "encoding": "Original generated opaque RGB PNG, unchanged.",
+      "validation_note": "The image tool did not fully satisfy exact #000000 outside the beam despite a corrective edit. The outer left and right 5% contain residual near-black pixels up to RGB(2,2,1); approximately 85–86% of those pixels are exactly black."
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+/* Scorecard tag colors remain distinct against the dark green surface.
+   Order matches the dot-color rule: Buy, don't start > Shrinking > Consolidating > Fragmenting > Growing > Often sold. */
+.publication[data-publication='research'] {
+  --sc-tag-buy-dont-start: #ff6b6b;
+  --sc-tag-shrinking: #5b9bff;
+  --sc-tag-consolidating: #b48cff;
+  --sc-tag-fragmenting: #f2c94c;
+  --sc-tag-growing: #4fd68f;
+  --sc-tag-often-sold: #f08ad0;
+  --sc-tag-none: #8f8782;
+}
+
+/* The one light rendering is print: darker equivalents with 3:1+ on white. */
+@media print {
+  .publication[data-publication='research'] {
+    --sc-tag-buy-dont-start: #b3261e;
+    --sc-tag-shrinking: #1f5fbf;
+    --sc-tag-consolidating: #6d3fc4;
+    --sc-tag-fragmenting: #8a6a00;
+    --sc-tag-growing: #13743f;
+    --sc-tag-often-sold: #a8337f;
+    --sc-tag-none: #6b6563;
+  }
+}
+
+/* Carry the Research card's surface and accent through the full study. */
+@media screen {
+  .publication[data-publication='research']:has(.scorecard) {
+    --pub-bg: #151d26;
+    --pub-paper: #22322d;
+    --pub-accent: var(--business-accent);
+    --pub-copper: var(--business-accent);
+    --pub-muted: #b2c3bb;
+    --pub-wash: #293e36;
+    --pub-rule: #52675d;
+    --research-control-bg: var(--business-surface);
+    background: radial-gradient(ellipse at 5% 0, #22322d, transparent 65%), #151d26;
+  }
+  .scorecard > .publication-masthead {
+    padding: clamp(1.25rem, 3vw, 2.5rem);
+    border-radius: 1.15rem;
+    background: var(--business-surface);
+    box-shadow: var(--research-control-shadow);
+  }
+  .publication[data-publication='research']:has(.scorecard) .publication-header nav a[aria-current='page'] {
+    background: #a0d9b51a;
+  }
+  .publication[data-publication='research']:has(.scorecard) :is(.publication-header nav a, .publication-back):is(:hover, :focus-visible) {
+    background: var(--pub-wash);
+    box-shadow: 0 8px 20px #0005, 0 0 18px #a0d9b512;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .publication:has(.scorecard) main { view-transition-name: none; }
+  .scorecard > .publication-masthead { view-transition-name: paper-page; }
+  :root:has(.scorecard)::view-transition-group(paper-page) {
+    animation-duration: 360ms;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    border-radius: 1.15rem;
+  }
+  :root:has(.scorecard)::view-transition-old(paper-page) { animation: 160ms ease-out both paper-fade-out; }
+  :root:has(.scorecard)::view-transition-new(paper-page) { animation: 260ms 60ms ease-out both paper-fade-in; }
+  :root:has(.scorecard)::view-transition-old(root) { animation: 180ms ease-out both paper-fade-out; }
+  :root:has(.scorecard)::view-transition-new(root) { animation: 300ms ease-out both scorecard-view-in; }
+  @keyframes scorecard-view-in {
+    from { opacity: 0; transform: translateY(6px); }
+  }
+}
+
+/* Page */
+.scorecard .sc-eyebrow { margin: 0; font-family: var(--display-family); font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--pub-accent); }
+.scorecard .sc-headline { font-size: 1.15rem; max-width: 46rem; }
+.scorecard .sc-hint, .scorecard .sc-note { color: var(--pub-muted); }
+.scorecard small { display: block; font-size: 0.75rem; color: var(--pub-muted); font-weight: 400; }
+.scorecard .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.sc-scroll { max-width: 100%; overflow-x: auto; border: 1px solid var(--pub-rule); }
+.sc-table { border-collapse: collapse; min-width: 64rem; width: 100%; font-size: 0.88rem; }
+.sc-table th, .sc-table td { padding: 0.5rem 0.65rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--pub-rule); }
+.sc-table thead th { position: sticky; top: 0; background: var(--pub-wash); }
+.sc-table thead button { font: inherit; font-weight: 600; color: var(--pub-ink); background: none; border: 0; padding: 0; text-align: left; cursor: pointer; }
+.sc-table thead button:hover, .sc-table thead button:focus-visible { color: var(--pub-accent); text-decoration: underline; }
+.sc-table th[aria-sort] button::after { content: ' ▲'; font-size: 0.7em; }
+.sc-table th[aria-sort='descending'] button::after { content: ' ▼'; }
+.sc-sector th { background: var(--pub-wash); color: var(--pub-accent); font-family: var(--display-family); }
+.sc-table tbody[hidden] { display: none; }
+.sc-table tbody.sc-trade tr:first-child th { font-weight: 600; }
+.sc-table .sc-details td { padding-top: 0; }
+.sc-details summary { cursor: pointer; color: var(--pub-accent); }
+.sc-counties { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem; }
+.sc-counties h3 { margin: 0.5rem 0 0.25rem; font-size: 0.85rem; }
+.sc-counties ul, .sc-tags, .sc-methods ul { margin: 0; padding-left: 1.1rem; }
+.sc-tags { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.25rem; }
+.sc-tags li { padding: 0.1rem 0.5rem; border: 1px solid var(--tag); border-radius: 999px; color: var(--tag); white-space: nowrap; font-size: 0.78rem; }
+.sc-methods h3 { margin: 1.25rem 0 0.4rem; font-size: 1rem; }
+@media print { .sc-scroll { overflow: visible; border: 0; } .sc-table { min-width: 0; font-size: 0.7rem; } .sc-table thead th { position: static; } }

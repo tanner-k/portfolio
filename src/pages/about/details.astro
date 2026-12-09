@@ -1,0 +1,77 @@
+---
+import Base from '../../layouts/Base.astro';
+import { sitePath } from '../../lib/site-path.mjs';
+---
+
+<Base
+  title="About Tanner Kunz"
+  section="about"
+  description="Background, how I work, and the role I'm looking for."
+>
+  <section id="background" class="study-sheet reader-sheet" aria-labelledby="about-title">
+    <a href={sitePath('/about')} class="paper-link text-sm text-ink-muted">← About</a>
+    <h1 id="about-title" class="reader-title mt-7">About Tanner Kunz</h1>
+
+    <div class="prose-measure mt-5 space-y-5 text-lg text-ink-muted">
+      <p>
+        I&rsquo;m a data scientist turned AI engineer in Salt Lake City.
+      </p>
+      <p>
+        I studied economics at Brigham Young University, and it is still how I approach a problem:
+        what decision is being made, who is making it, and what would change their mind.
+      </p>
+      <p>
+        On my own, I have been building a live photo restoration product, a cooking app
+        my wife and I use every week, a research paper on layoffs and new business formation, and
+        a case study on who should own a precision-farming machine.
+      </p>
+    </div>
+  </section>
+
+  <section class="study-sheet reader-sheet" aria-labelledby="work-heading">
+    <h2 id="work-heading" class="reader-subtitle">How I work</h2>
+    <div class="prose-measure mt-5 space-y-5 text-ink-muted">
+      <p>
+        <strong class="text-ink">Start from the customer&rsquo;s decision.</strong> The useful
+        question is rarely &ldquo;can a model do this?&rdquo; It is what someone is trying to
+        decide, and what evidence would settle it. In the Deere case study, I asked whether
+        the farm should own the machine before asking whether the software paid off.
+      </p>
+      <p>
+        <strong class="text-ink">Set the test first, then report what it says.</strong> I fix
+        how a result will be judged before I run it. If the answer goes against my idea, that
+        goes in the write-up too. When a simple model beat my more complex one, I shipped
+        the simple model.
+      </p>
+      <p>
+        <strong class="text-ink">Ship the smallest real version.</strong> Most projects that
+        sound like they need a large system need a smaller one in front of users sooner. Real
+        usage answers questions that planning cannot.
+      </p>
+      <p>
+        <strong class="text-ink">Let agents type; keep the judgement.</strong> I build with AI
+        coding agents every day. They are fast at writing code and poor at knowing whether it
+        answers the right question, so that part stays with me. I choose the problem, check
+        the evidence, and decide what is ready to ship.
+      </p>
+    </div>
+  </section>
+
+  <section class="study-sheet reader-sheet" aria-labelledby="role-heading">
+    <h2 id="role-heading" class="reader-subtitle">What I&rsquo;m looking for</h2>
+    <div class="prose-measure mt-5 space-y-5 text-ink-muted">
+      <p>
+        I&rsquo;m looking for a forward-deployed or AI engineering role. I do my best work close
+        to the person with the problem, while the question is still fuzzy and someone has to
+        work out what is worth building.
+      </p>
+      <p>
+        I would like to do that on a team that cares whether the thing still works after the
+        demo.
+      </p>
+      <a href="mailto:tanner.kunz22@gmail.com" class="paper-link inline-block font-semibold">
+        Get in touch
+      </a>
+    </div>
+  </section>
+</Base>

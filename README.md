@@ -6,20 +6,38 @@ Static site. Astro + Tailwind 4, no client framework.
 
 | Command | What |
 |---|---|
-| `npm run dev` | Dev server on :4321 |
+| `npm run dev -- --background` | Background dev server on :4321 |
+| `npm run astro -- dev stop` | Stop the background dev server |
+| `npm run check` | Astro and TypeScript diagnostics |
+| `npm test` | Markdown paths and isolated client-publication regression tests |
 | `npm run build` | Static build to `dist/` |
 | `npm run preview` | Serve the built output |
 
 ## Adding content
 
-**A project:** drop a `.md` file in `src/content/projects/`. It appears on `/work`,
-the home page, and the marquee automatically. Frontmatter schema is in
-`src/content.config.ts` — the build fails loudly if a field is missing or wrong.
+Add project entries to `src/content/projects/` as Markdown with a `kind` of
+`client`, `case-study`, `product`, or `research`. Approved client entries appear
+under Professional, products under Projects, and independent case studies and
+research projects under Research. Detail pages use `/work/<slug>/`. The build
+validates frontmatter against the schema in `src/content.config.ts`.
 
-**A post:** drop a `.md` file in `src/content/posts/`. Set `draft: true` to keep it
-off the index while you work on it.
+**Client work:** add a `client` block with `sector`, `outcome`, and `permission`.
+Permission defaults to `pending` and also accepts `denied` or `granted`. Only
+`granted` entries get a detail page or appear in public project lists.
 
-Filename becomes the URL slug.
+Put approved client assets under `public/images/clients/<project-id>/`, using
+the ID of a granted client with a top-level Markdown file. Each item directly
+inside `public/images/clients/` must be a directory for a granted client entry.
+Astro publishes `public/` wholesale. Keep confidential drafts and unapproved
+assets outside this public repository. Revoking permission applies to future
+builds. Previous deployments and Git history retain prior material.
+
+Add posts to `src/content/posts/` as Markdown. Published posts appear under
+Research, with detail pages at `/writing/<slug>/`. Set `draft: true` to exclude
+a post from the Research listing and its detail route.
+
+The filename becomes the URL slug. The former `/work/`, `/client-work/`, and
+`/writing/` indexes redirect to Projects, Professional, and Research, respectively.
 
 ## Design tokens
 
@@ -80,8 +98,27 @@ there is no second set of rules to maintain.
   exist on the page, so screen readers skip it.
 - Search the repo for `TODO` before publishing. The copy is placeholder.
 
-## Deploying (not set up yet)
+## Build validation and deployment
 
-No git remote, no CI. When ready: push to GitHub, add a Pages workflow, set
-Settings → Pages → Source to GitHub Actions. Pages on a **private** repo needs
-GitHub Pro; a public repo is free.
+The GitHub Actions workflow checks pull requests and pushes to `main`. It runs
+`npm run check`, `npm test`, then validates generated links and metadata for both
+a root-domain build and the configured GitHub Pages build. Deployment depends
+on every check passing and only runs from `main`.
+
+To check production output locally after `npm run build`:
+
+```sh
+python3 tests/check-build.py --base /portfolio --site https://tanner-k.github.io
+python3 tests/check-metadata.py --base /portfolio --site https://tanner-k.github.io
+```
+
+`astro.config.mjs` keeps the current `https://tanner-k.github.io/portfolio`
+location. Change `site` and `base` together when moving it. Internal component
+links use `sitePath()`; Markdown root-relative URLs receive the configured base
+during rendering. Keep content URLs independent of `/portfolio`.
+
+The sitemap and share-image URLs follow the configured site and base. On the
+current project URL, `robots.txt` is emitted at `/portfolio/robots.txt`; it does
+not configure the host-root `/robots.txt`. Each page also links to the sitemap.
+The default 1200×630 share card is `public/social-card.png`, with editable artwork
+in `src/assets/social-card.svg`.

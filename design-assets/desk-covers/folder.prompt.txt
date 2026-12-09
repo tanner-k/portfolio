@@ -1,0 +1,29 @@
+<task>
+Generate one image with your built-in image generation tool and save it as design-assets/desk-covers/folder.png.
+It is the artwork for a website card that links to a "Professional" section. Live HTML text will be laid over it, so the art must leave clean blank areas.
+</task>
+<scene>
+A single closed manila file folder, photographed straight down (flat lay, camera exactly overhead, no perspective skew), filling almost the whole landscape canvas with a small even margin.
+The folder's tab sticks up along the top edge on the RIGHT third, with a small blank cream paper label on the tab.
+Two or three sheets of cream paper peek out a few millimetres above the folder's top edge on the left half, slightly uneven.
+A thin red-brown string-and-button closure or a small brass paper clip near the right edge is fine, but keep it small.
+The large front cover must be mostly clean and blank: realistic manila card stock with subtle fibers, gentle wear on the corners, one faint coffee-ring stain in the lower-right corner, a crisp fold line near the bottom edge.
+Match the attached reference (manila.jpg) for color and texture: warm buff manila.
+</scene>
+<style>
+Photoreal studio product photograph, soft even top light, true colors, high detail. No cast shadow onto any background.
+</style>
+<constraints>
+Fully transparent background (PNG with alpha) around the folder. No desk, no surface, no shadow outside the folder.
+No text, letters, numbers, logos, stamps or handwriting anywhere, including on the label and papers.
+Landscape canvas, ideally 1536x1024.
+</constraints>
+<output_contract>
+Exactly one file: design-assets/desk-covers/folder.png. Print its pixel size and whether it has an alpha channel.
+</output_contract>
+<follow_through>
+If the background is not transparent, regenerate once asking for transparency explicitly. If any text appears, regenerate once. Keep the best result.
+</follow_through>
+<action_safety>
+Write only inside design-assets/desk-covers/. Do not run git, install packages, or touch the network beyond image generation. Do not modify the reference images.
+</action_safety>

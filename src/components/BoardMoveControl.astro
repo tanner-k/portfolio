@@ -1,0 +1,18 @@
+---
+interface Props {
+  label: string;
+}
+
+const { label } = Astro.props;
+---
+
+<button
+  type="button"
+  class="study-board-move"
+  data-board-move
+  aria-label={`Move ${label}`}
+  aria-describedby="board-move-instructions"
+  aria-pressed="false"
+  title="Move card"
+  hidden
+><span aria-hidden="true">⠿</span></button>

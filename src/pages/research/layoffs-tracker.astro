@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import TrackerChart from '../../components/TrackerChart.astro';
 import { TRACKER_REPO, loadTracker, monthName, pct, quarterOf, staleAfter } from '../../lib/tracker';
+import { sitePath } from '../../lib/site-path.mjs';
 
 const STALE_DAYS = 45;
 const t = await loadTracker();
@@ -37,6 +38,7 @@ const missing = t.warn_monthly.reduce((s, m) => s + m.notices_missing_workers, 0
 
 <Base
   title="AI Layoffs Tracker"
+  section="research"
   description="How often US companies cite AI when they announce layoffs, updated monthly from SEC filings and WARN notices."
 >
   <section class="cursor-glow relative overflow-hidden">
@@ -112,7 +114,7 @@ const missing = t.warn_monthly.reduce((s, m) => s + m.notices_missing_workers, 0
           month and publishes the numbers.
         </p>
         <ul class="flex flex-wrap gap-x-7 gap-y-3">
-          <li><a href="/portfolio/writing/new-ai-businesses" class="link-wipe text-ink">Read the paper &rarr;</a></li>
+          <li><a href={sitePath('/writing/new-ai-businesses')} class="link-wipe text-ink">Read the paper &rarr;</a></li>
           <li><a href={TRACKER_REPO} class="link-wipe text-ink-muted hover:text-ink">Pipeline code and data</a></li>
         </ul>
       </div>

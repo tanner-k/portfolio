@@ -1,0 +1,71 @@
+{
+  "generator": "Built-in image_gen",
+  "assets": [
+    {
+      "file": "dust-1.png",
+      "prompt": "Use case: photorealistic-natural. Asset type: isolated photographic VFX dust element for SCREEN blending over a dark archive-room website. Create one landscape image, ideally 1536x1024. On a PURE uniform BLACK (#000000 RGB) opaque background, a low, wide cloud of fine grey-beige floor dust is kicked up by the landing of a heavy steel cabinet that is NOT visible. Variant 1: a compact initial impact burst, a dense low central ridge of dusty powder with short billowing lobes pushing outward to both sides and delicate wispy trailing edges. The cloud is densest at bottom center, spreads laterally, occupies the lower half of the frame, and fades to pure black with generous black space above and around it. One warm 3200 K overhead spotlight softly illuminates the dust; fine realistic particulate detail and subtle turbulence. The light source and beam are not visible. Only airborne dust in frame: NO floor, ground plane, cabinet, room, backdrop texture, horizon, objects or shadows. No white smoke or fire. All empty areas and outer frame edges must be exact #000000 black, with no gray haze beyond the cloud. Photorealistic high-speed dust photography, no illustration. NO text, letters, numbers, logos or watermarks.",
+      "pixel_size": {
+        "width": 1536,
+        "height": 1024
+      },
+      "format": "png",
+      "edit_prompt": "Edit this dust image only to make it a clean SCREEN-blending asset. Preserve the dust's photoreal warm overhead lighting, grey-beige color, low wide shape, fine particle detail, distinct silhouette and original 1536x1024 image dimensions. Remove the extremely faint almost-black image noise in empty space. Every empty-background pixel must be EXACT RGB (0,0,0), pure #000000, not (1,1,1), near-black, tinted black, textured black, dither or a film-grain overlay. The clean black must remain perfectly uniform throughout empty areas. Dust must feather gently into this absolutely pure black. Keep the dust within the image, leaving clean black at the outer borders so that no particles or wisps are abruptly cropped. No visible floor, cabinet, horizon, objects, text, letters, numbers, logos or watermarks. Opaque pure-black background, no transparency. Do not add grain to the background.",
+      "validation_note": "The image tool left residual near-black noise in empty background: sampled top 200 rows contain channel values 0 and 1 out of 255, rather than strictly all zero, after a targeted cleanup pass."
+    },
+    {
+      "file": "dust-2.png",
+      "prompt": "Use case: photorealistic-natural. Asset type: isolated photographic VFX dust element for SCREEN blending over a dark archive-room website. Create one landscape image, ideally 1536x1024. On a PURE uniform BLACK (#000000 RGB) opaque background, a low, wide cloud of fine grey-beige floor dust is kicked up by the landing of a heavy steel cabinet that is NOT visible. Variant 2: an asymmetric rolling billow, with a dense low bottom-center powder core, a softly curled rolling lobe left of center and a longer thin drifting wisp spreading to the right, irregular wispy edges and small natural gaps. The cloud stays near the ground level but the ground is invisible, spans laterally across the lower half of the frame, and fades to pure black with generous black space above and around it. One warm 3200 K overhead spotlight illuminates the dust; fine realistic particulate detail, natural airflow and subtle turbulence. The light source and beam are not visible. Only airborne dust in frame: NO floor, ground plane, cabinet, room, backdrop texture, horizon, objects or shadows. No white smoke or fire. All empty areas and outer frame edges must be exact #000000 black, with no gray haze beyond the cloud. Photorealistic high-speed dust photography, no illustration. NO text, letters, numbers, logos or watermarks.",
+      "pixel_size": {
+        "width": 1536,
+        "height": 1024
+      },
+      "format": "png",
+      "edit_prompt": "Edit this dust image only to make it a clean SCREEN-blending asset. Preserve the dust's photoreal warm overhead lighting, grey-beige color, low wide shape, fine particle detail, distinct silhouette and original 1536x1024 image dimensions. Remove the extremely faint almost-black image noise in empty space. Every empty-background pixel must be EXACT RGB (0,0,0), pure #000000, not (1,1,1), near-black, tinted black, textured black, dither or a film-grain overlay. The clean black must remain perfectly uniform throughout empty areas. Dust must feather gently into this absolutely pure black. Keep the dust within the image, leaving clean black at the outer borders so that no particles or wisps are abruptly cropped. No visible floor, cabinet, horizon, objects, text, letters, numbers, logos or watermarks. Opaque pure-black background, no transparency. Do not add grain to the background.",
+      "validation_note": "The image tool left residual near-black noise in empty background: sampled top 200 rows contain channel values 0 and 1 out of 255, rather than strictly all zero, after a targeted cleanup pass."
+    },
+    {
+      "file": "dust-3.png",
+      "prompt": "Use case: photorealistic-natural. Asset type: isolated photographic VFX dust element for SCREEN blending over a dark archive-room website. Create one landscape image, ideally 1536x1024. On a PURE uniform BLACK (#000000 RGB) opaque background, a low, wide cloud of fine grey-beige floor dust is kicked up by the landing of a heavy steel cabinet that is NOT visible. Variant 3: a broad flattened later-stage impact plume, an especially wide shallow sheet with its densest soft powder mass at bottom center, several delicate separated ribbons streaming sideways in both directions, low scalloped billows and a few fine suspended dust particles just above the cloud. The plume is much wider than tall, occupies the bottom third to lower half, and dissipates through fine wispy edges into pure black with generous black space above and around it. One warm 3200 K overhead spotlight illuminates the dust, fine realistic particulate detail and soft turbulence. The light source and beam are not visible. Only airborne dust in frame: NO floor, ground plane, cabinet, room, backdrop texture, horizon, objects or shadows. No white smoke or fire. All empty areas and outer frame edges must be exact #000000 black, with no gray haze beyond the cloud. Photorealistic high-speed dust photography, no illustration. NO text, letters, numbers, logos or watermarks.",
+      "pixel_size": {
+        "width": 1536,
+        "height": 1024
+      },
+      "format": "png",
+      "edit_prompt": "Edit this dust image only to make it a clean SCREEN-blending asset. Preserve the dust's photoreal warm overhead lighting, grey-beige color, low wide shape, fine particle detail, distinct silhouette and original 1536x1024 image dimensions. Remove the extremely faint almost-black image noise in empty space. Every empty-background pixel must be EXACT RGB (0,0,0), pure #000000, not (1,1,1), near-black, tinted black, textured black, dither or a film-grain overlay. The clean black must remain perfectly uniform throughout empty areas. Dust must feather gently into this absolutely pure black. Keep the dust within the image, leaving clean black at the outer borders so that no particles or wisps are abruptly cropped. No visible floor, cabinet, horizon, objects, text, letters, numbers, logos or watermarks. Opaque pure-black background, no transparency. Do not add grain to the background.",
+      "validation_note": "The image tool left residual near-black noise in empty background: sampled top 200 rows contain channel values 0 and 1 out of 255, rather than strictly all zero, after a targeted cleanup pass."
+    },
+    {
+      "file": "manila.jpg",
+      "prompt": "Use case: photorealistic-natural. Asset type: seamless tileable material albedo texture for a file folder in a photoreal dark archive-room website. Generate one square image, ideally 1024x1024. Edge-to-edge flat manila file-folder cardstock in warm light buff, base color approximately #eadcb8. Subtle randomly distributed paper fibers and extremely faint handling wear, low contrast and fine scale. Straight-on orthographic macro material scan, perfectly flat and uniformly evenly lit across the whole frame, diffuse neutral illumination retaining the material's warm buff color; do not bake in the archive room's spotlight. The entire image is one continuous material surface with no visible object boundaries, no corners, no folds, no creases, no edges, no shadows, no directional gradients, no vignetting, no stains or conspicuous marks. Seamlessly tileable horizontally and vertically, matching opposite edge appearance, no repetitive motifs. Photorealistic cardstock, not fabric, not parchment. NO text, letters, numbers, ruled lines, logos or watermarks.",
+      "pixel_size": {
+        "width": 1254,
+        "height": 1254
+      },
+      "format": "jpeg",
+      "edit_prompt": "Edit ONLY the base material color of this seamless manila cardstock texture. Current image is too yellow and saturated. Shift it to a pale, softly desaturated warm light buff matching sRGB hex #eadcb8, RGB (234,220,184), with the overall mean color close to this target. Keep its subtle fine cardstock fibers, faint natural handling wear, photorealistic flat material scan appearance and even lighting. Preserve the uniform surface and existing subtle texture; no folds, edges, stains, lines, objects, shadows, vignettes or lighting gradients. Ensure it tiles invisibly horizontally and vertically. Preserve the square composition and native 1254x1254 pixel dimensions if possible. NO text, letters, numbers, logos or watermarks."
+    },
+    {
+      "file": "paper.jpg",
+      "prompt": "Use case: photorealistic-natural. Asset type: seamless tileable material albedo texture for document paper in a photoreal dark archive-room website. Generate one square image, ideally 1024x1024. Edge-to-edge flat clean off-white document paper, base color approximately #fbf8ef, with very subtle fine natural paper fiber and tooth. Almost smooth, extremely low contrast, restrained microscopic surface variation. Straight-on orthographic macro material scan, perfectly flat and uniformly evenly lit across the whole frame, diffuse neutral illumination retaining the paper's soft warm off-white color; do not bake in the archive room's spotlight. The entire image is one continuous material surface with no visible sheet boundaries, no corners, no folds, no creases, no edges, no shadows, no directional gradients, no vignetting, no stains or conspicuous marks. Seamlessly tileable horizontally and vertically, matching opposite edge appearance, no repetitive motifs. Photorealistic modern document paper, not fabric, not aged parchment. NO text, letters, numbers, ruled lines, logos or watermarks.",
+      "pixel_size": {
+        "width": 1254,
+        "height": 1254
+      },
+      "format": "jpeg"
+    },
+    {
+      "file": "stamp-grunge.png",
+      "prompt": "Use case: photorealistic-natural. Asset type: seamless tileable black-and-white rubber-stamp ink mask texture. Generate one square image, ideally 1024x1024. Edge-to-edge macro scan of a uniformly large solid rubber-stamp ink impression. Mostly solid pure BLACK #000000 coverage, about 85 percent black, irregular pure WHITE #ffffff tiny specks, sparse small organic voids, scattered broken pinholes and subtle dry-ink breaks. Natural uneven transferred ink with fine randomized grit, high contrast black and white only. Flat evenly distributed material texture, no large empty regions and no obvious repeated motifs. Seamlessly tileable horizontally and vertically, matching opposite edge appearance. The whole frame is the ink mask: no stamp object, no seal or border, no paper edge, no shadows, no lighting gradients, no vignette. Photorealistic ink-transfer defects rather than illustrated grunge. NO text, letters, numbers, symbols, logos or watermarks.",
+      "pixel_size": {
+        "width": 1254,
+        "height": 1254
+      },
+      "format": "png"
+    }
+  ],
+  "notes": [
+    "Native generated pixel dimensions were retained; no resizing or cropping was applied.",
+    "Manila and paper were encoded as JPEG at quality 95 with 4:4:4 chroma subsampling. PNG images retain the selected generated file bytes.",
+    "Textures were inspected in 2x2 tiled previews; no conspicuous visible seams were observed. Exact mathematical periodicity is not guaranteed by the generator."
+  ]
+}

@@ -1,0 +1,69 @@
+---
+// A fixed seed keeps the decorative sky stable across builds and navigation.
+let seed = 73;
+const random = () => {
+  seed = (seed * 16807) % 2147483647;
+  return seed / 2147483647;
+};
+const layers = [
+  { name: 'distant', count: 270 },
+  { name: 'near', count: 54 },
+].map(layer => ({
+  ...layer,
+  stars: Array.from({ length: layer.count }, () => ({
+    x: random() * 1400,
+    y: random() * 1000,
+    radius: layer.name === 'distant' ? 0.5 + random() * 0.55 : 0.9 + random() * 0.65,
+    opacity: 0.3 + random() * 0.6,
+  })),
+}));
+---
+
+<div id="research-space" class="research-space" aria-hidden="true">
+  <div class="research-space-atmosphere"></div>
+  {layers.map(layer => (
+    <svg class={`research-space-stars research-space-stars-${layer.name}`} viewBox="0 0 1400 1000" preserveAspectRatio="xMidYMid slice" focusable="false">
+      {layer.stars.map(star => (
+        <g opacity={star.opacity}>
+          {layer.name === 'near' && <circle cx={star.x} cy={star.y} r={star.radius * 4} opacity="0.06" />}
+          <circle cx={star.x} cy={star.y} r={star.radius} />
+        </g>
+      ))}
+    </svg>
+  ))}
+</div>
+
+<style>
+  .research-space {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    background: #070a13;
+  }
+  .research-space-atmosphere,
+  .research-space-stars { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .research-space-atmosphere {
+    background:
+      radial-gradient(ellipse at 6% 28%, #61509b38, transparent 38%),
+      radial-gradient(ellipse at 96% 68%, #276b7330, transparent 40%),
+      radial-gradient(ellipse at 35% 100%, #a9654120, transparent 44%),
+      radial-gradient(ellipse at 50% 10%, #11182c, transparent 65%);
+  }
+  .research-space-stars-distant { fill: #aebbd7; opacity: 0.6; }
+  .research-space-stars-near { fill: #edf1ff; }
+
+  @media screen and (min-width: 720px) and (prefers-reduced-motion: no-preference) {
+    /* Overscan leaves 20px of sky beyond the full 300px foreground travel. */
+    .research-space-stars { top: -20px; bottom: auto; height: calc(100% + 340px); }
+    .research-space-stars-distant { transform: translate3d(0, calc(var(--star-travel, 0) * -120px), 0); }
+    .research-space-stars-near { transform: translate3d(0, calc(var(--star-travel, 0) * -300px), 0); }
+  }
+
+  @media (max-width: 719px) {
+    .research-space-stars { opacity: 0.35; }
+    .research-space-atmosphere { opacity: 0.6; }
+  }
+  @media print { .research-space { display: none; } }
+</style>

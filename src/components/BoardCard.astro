@@ -1,0 +1,25 @@
+---
+import BoardMoveControl from './BoardMoveControl.astro';
+
+interface Props {
+  id: string;
+  title: string;
+  headingId?: string;
+  kicker?: string;
+  disclosure?: boolean;
+}
+
+const { id, title, headingId = `${id}-heading`, kicker, disclosure } = Astro.props;
+const Content = disclosure ? 'details' : 'div';
+---
+
+<section id={id} class="study-sheet study-board-card" data-board-card data-paper-card aria-labelledby={headingId}>
+  <BoardMoveControl label={title} />
+  {kicker && <p class="study-kicker">{kicker}</p>}
+  <h2 id={headingId}>{title}</h2>
+  <Content class:list={{ 'study-board-disclosure': disclosure }}>
+    {disclosure && <summary>See more<span class="sr-only"> about {title}</span></summary>}
+    <div class="study-board-summary"><slot /></div>
+    {Astro.slots.has('actions') && <div class="study-board-actions"><slot name="actions" /></div>}
+  </Content>
+</section>

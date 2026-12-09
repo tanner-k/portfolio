@@ -1,0 +1,101 @@
+{
+  "generator": "image_gen.imagegen (built-in)",
+  "assets": [
+    {
+      "file": "design-assets/professional-archive/open-drawer.png",
+      "prompt": "Use case: precise-object-edit / photoreal product asset.\nReference image 1 (cabinet-b.png) defines the exact cabinet model, forest-green powder-coated steel with light wear, brushed brass hardware, and warm directly overhead hard light. Reference image 2 (drawer-1.webp) defines the EXACT drawer-front proportions, blank cream label card and brass holder, and curved brass handle. Derive a single isolated OPEN TOP DRAWER from these references.\nShow ONLY that cabinet's top drawer, pulled about 40 percent of its depth toward the camera. No cabinet body or other drawers. Keep the same straight-on centered symmetrical front camera, eye level slightly above, about 5 degrees downward. The matching rectangular drawer front occupies the lower portion of the object, with the open empty interior visible above it. The drawer front must match reference 2: same dark forest-green steel powder coat, slight scratches and wear, blank cream card inside the brushed brass rectangular label holder with one small screw on either side, and the same horizontal brushed brass curved handle centered below it. Preserve its roughly 2:1 front-face width-to-height ratio.\nThe interior has dark steel side walls and dark steel floor, and exactly two thin metal hanging-file rails along the left and right sides running front to back. Completely EMPTY, no folders, no papers, no items. Upper interior is visible in shallow perspective; do not tilt to an overhead camera.\nPhotorealistic product photography, subtle film grain, warm hard overhead illumination about 3200 K directly above, matching the reference, restrained brass specular highlights and natural inner shadows.\nIsolated object with REAL alpha transparency around the complete drawer silhouette; no cabinet, background, floor, backdrop, pedestal, or cast shadow on an external surface. No simulated checkerboard. Landscape canvas, ideally 1536x1024 pixels. Drawer centered and symmetric, entire object visible with about 3 percent transparent padding.\nAbsolutely NO text, letters, numbers, logos, watermark, writing, printed marks or lines anywhere, including the completely blank cream label card.",
+      "notes": [
+        "The object is fully visible. Very faint nonzero alpha extends beyond the main silhouette into the padding."
+      ],
+      "pixel_size": {
+        "width": 1536,
+        "height": 1024
+      },
+      "has_real_alpha": true,
+      "alpha": {
+        "mode": "RGBA",
+        "minimum": 0,
+        "maximum": 254,
+        "fully_transparent_pixels": 397545,
+        "near_opaque_pixels": 1154996,
+        "nonzero_bounds": [
+          0,
+          33,
+          1518,
+          1024
+        ],
+        "substantive_bounds_alpha_at_least_128": [
+          64,
+          88,
+          1472,
+          961
+        ]
+      },
+      "regenerations": 0
+    },
+    {
+      "file": "design-assets/professional-archive/hanging-folder.png",
+      "prompt": "Use case: product-mockup.\nAsset type: a photorealistic isolated compositing asset for a vintage filing-cabinet website.\nCreate exactly ONE upright manila hanging file folder, viewed straight-on from the front with the camera very slightly above it, looking down about 5 degrees. The folder is standing upright as if suspended in a filing cabinet. Show its large buff manila front face, thin metal hanger ends protruding from both top corners, and a small entirely BLANK tab near the left of the top edge. A few plain white and off-white sheets protrude unevenly above the folder; only their upper portions and edges show.\nLighting: hard warm overhead light approximately 3200K, directly above, with highlights along upper edges and believable shadows on the folder itself. Match the visual character of a weathered olive filing cabinet with warm brass fittings: photographic material texture, restrained warmth, subtle film grain, frontal near-orthographic camera. No cabinet or hardware beyond the folder's own hanger ends should appear.\nComposition: landscape, ideally 1536 × 1024. Folder fills the width with approximately 3% genuinely transparent padding at left and right. Entire folder, papers, tab, and both metal hanger tips must remain within the frame.\nBackground: actual fully transparent alpha channel around the object. Isolated cutout with clean natural edges, no opaque background, no checkerboard pattern, no floor, no backdrop, no drawer, no cabinet, and no detached ground shadow.\nEvery paper surface and the tab must be completely blank: NO text, letters, numbers, logos, writing, printing, ruled lines, watermark, or decorative marks. Generate one image only.",
+      "notes": [
+        "Horizontal padding around the substantive silhouette is about 0.6%, below the requested 3%. Faint alpha fringe reaches the left and right edges."
+      ],
+      "pixel_size": {
+        "width": 1536,
+        "height": 1024
+      },
+      "has_real_alpha": true,
+      "alpha": {
+        "mode": "RGBA",
+        "minimum": 0,
+        "maximum": 254,
+        "fully_transparent_pixels": 237799,
+        "near_opaque_pixels": 1296438,
+        "nonzero_bounds": [
+          0,
+          1,
+          1536,
+          1010
+        ],
+        "substantive_bounds_alpha_at_least_128": [
+          10,
+          15,
+          1527,
+          1000
+        ]
+      },
+      "regenerations": 0
+    },
+    {
+      "file": "design-assets/professional-archive/open-folder.png",
+      "prompt": "Use case: product-mockup.\nAsset type: photorealistic transparent PNG cutout for a professional archive website.\nPrimary request: a manila file folder lying OPEN completely flat, with its left and right covers side by side, photographed STRAIGHT DOWN from directly overhead, camera perpendicular to the folder. On the left cover show the edges of a few clipped-in blank sheets. On the right cover place a neat stack of blank off-white paper sheets, with the top sheet slightly offset. Include one ordinary metal paper clip. All papers are completely blank.\nScene/backdrop: isolated on actual transparency, no visible tabletop, surface, background, backdrop, or checkerboard. The surface is only implied by gravity and very soft contact shadows attached to the object.\nComposition/framing: landscape 1536x1024 if possible. Show the entire open folder centered with about 3% transparent padding around its outermost silhouette, all corners and edges intact, no cropping. This is an open manila folder, not a binder, book, or closed folder. No perspective tilt or oblique camera angle.\nLighting/materials: warm overhead photographic light around 3200K, natural subtle shadows among the folder and paper layers; archival tan manila cardstock with fine fibers, cream paper, restrained metal paper clip highlight. Match the warm practical light, tactile realism, gently aged archive-office mood, and subtle film grain of a dark olive-green vintage filing cabinet with warm brass hardware. Do not include the cabinet.\nConstraints: blank papers and blank folder; NO writing, lines, ruled lines, text, letters, numbers, logos, stamps, labels, handwriting, watermarks, or graphic marks anywhere. Actual alpha transparency outside the isolated object. Photorealistic material photograph, subtle film grain, not an illustration.",
+      "notes": [
+        "Horizontal padding around the substantive silhouette is about 1.2–1.6%, below the requested 3%. Faint nonzero alpha reaches the bottom edge."
+      ],
+      "pixel_size": {
+        "width": 1536,
+        "height": 1024
+      },
+      "has_real_alpha": true,
+      "alpha": {
+        "mode": "RGBA",
+        "minimum": 0,
+        "maximum": 254,
+        "fully_transparent_pixels": 263574,
+        "near_opaque_pixels": 1269444,
+        "nonzero_bounds": [
+          14,
+          27,
+          1522,
+          1024
+        ],
+        "substantive_bounds_alpha_at_least_128": [
+          24,
+          58,
+          1517,
+          963
+        ]
+      },
+      "regenerations": 0
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+<script>
+  import { isPaperNavigation, isSamePaperDestination } from '../lib/paper-navigation.mjs';
+
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const nativeTransitions = 'onpageswap' in window && 'onpagereveal' in window && 'CSSViewTransitionRule' in window;
+  const storageKey = 'portfolio-paper-entry';
+  let openingCard: HTMLElement | undefined;
+  let openingDestination: string | undefined;
+  let exitAnimation: Animation | undefined;
+  let resetTimer: ReturnType<typeof setTimeout> | undefined;
+
+  const reset = () => {
+    openingCard?.removeAttribute('data-paper-opening');
+    openingCard = undefined;
+    openingDestination = undefined;
+    delete document.body.dataset.paperLeaving;
+    exitAnimation?.cancel();
+    exitAnimation = undefined;
+    clearTimeout(resetTimer);
+  };
+
+  // A restored document must not retain its outgoing card snapshot or animation.
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) reset();
+  });
+  if (!nativeTransitions) window.addEventListener('pagehide', reset);
+  window.addEventListener('pageswap', (event) => {
+    const { viewTransition, activation } = event as PageSwapEvent;
+    if (!viewTransition) return;
+    const destination = activation?.entry.url;
+    if (!openingDestination || (destination && !isSamePaperDestination(openingDestination, destination))) {
+      // Only a card opening has a source snapshot meant to replace the destination page.
+      viewTransition.skipTransition();
+      reset();
+      return;
+    }
+    void viewTransition.finished.then(reset, reset);
+  });
+
+  document.addEventListener('click', (event) => {
+    const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[href]') : null;
+    const card = link?.closest<HTMLElement>('[data-paper-card]');
+    if (link && openingCard) reset();
+    if (!link || !card || reducedMotion.matches || !isPaperNavigation(event, link, location.href)) return;
+
+    openingCard = card;
+    if (nativeTransitions) {
+      // The destination main shares this name: the card grows into the new page.
+      // No click interception, fetching, DOM swapping or history management.
+      document.body.dataset.paperLeaving = '';
+      card.dataset.paperOpening = '';
+      openingDestination = link.href;
+      resetTimer = setTimeout(reset, 5000);
+      return;
+    }
+
+    if (!card.animate) { reset(); return; }
+    event.preventDefault();
+    const destination = link.href;
+    try {
+      const runwayCard = card.matches('[data-runway-panel]');
+      // Runway transforms position the card in 3D; keep that pose while fading.
+      exitAnimation = card.animate(
+        runwayCard
+          ? [{ opacity: 1 }, { opacity: 0.55 }]
+          : [{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(1.16)', opacity: 0.35 }],
+        { duration: runwayCard ? 180 : 300, easing: 'cubic-bezier(0.65, 0, 0.35, 1)', fill: 'forwards' },
+      );
+      const animation = exitAnimation;
+      void animation.finished.then(() => {
+        if (exitAnimation !== animation) return;
+        try { sessionStorage.setItem(storageKey, JSON.stringify({ href: destination, at: Date.now() })); } catch {}
+        location.assign(destination);
+      }, () => {});
+    } catch {
+      location.assign(destination);
+    }
+  });
+
+  // The fallback still loads a real document. Only the immediately following
+  // destination receives an entrance animation, never refreshes or history visits.
+  try {
+    const entry = JSON.parse(sessionStorage.getItem(storageKey) || 'null');
+    sessionStorage.removeItem(storageKey);
+    const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+    const main = document.querySelector('main');
+    if (!nativeTransitions && !reducedMotion.matches && main?.animate && navigation?.type === 'navigate' &&
+        entry?.href && isSamePaperDestination(entry.href, location.href) && Date.now() - entry.at < 5000) {
+      main.animate(
+        document.querySelector('[data-runway-panel]')
+          ? [{ opacity: 0.4 }, { opacity: 1 }]
+          : [{ transform: 'scale(0.96)', opacity: 0.4 }, { transform: 'scale(1)', opacity: 1 }],
+        { duration: 480, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+      );
+    }
+  } catch {}
+
+  document.addEventListener('toggle', (event) => {
+    const disclosure = event.target;
+    if (reducedMotion.matches || !(disclosure instanceof HTMLDetailsElement) || !disclosure.open ||
+        !disclosure.matches('.study-board-disclosure')) return;
+    disclosure.querySelector<HTMLElement>('.study-board-summary')?.animate?.(
+      [{ opacity: 0, transform: 'translateY(-4px)' }, { opacity: 1, transform: 'translateY(0)' }],
+      { duration: 180, easing: 'ease-out' },
+    );
+  }, true);
+</script>
