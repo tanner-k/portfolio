@@ -23,7 +23,7 @@ const art = { professional: 'folder', projects: 'phone', research: 'clipboard', 
   <BoardMoveControl label={title} />
   {id === 'professional' && <span class="folder-label" aria-hidden="true">T. Kunz</span>}
   {id === 'projects' && (
-    <div class="phone-status" aria-hidden="true"><span>9:41</span><span class="phone-island"></span></div>
+    <div class="phone-status" aria-hidden="true"><time data-phone-time title="Mountain Time">--:--</time><span class="phone-island"></span></div>
   )}
   <h2 id={headingId}>{title}</h2>
   {id === 'research' && (
@@ -57,3 +57,28 @@ const art = { professional: 'folder', projects: 'phone', research: 'clipboard', 
     </a>
   </div>
 </section>
+
+<script>
+  const clock = document.querySelector<HTMLTimeElement>('[data-phone-time]');
+  if (clock) {
+    const formatter = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'America/Denver', hour: 'numeric', minute: '2-digit', hour12: true,
+    });
+    let timer: ReturnType<typeof setTimeout>;
+    const updateClock = () => {
+      clearTimeout(timer);
+      const now = new Date();
+      clock.textContent = formatter.formatToParts(now)
+        .filter(({ type }) => type === 'hour' || type === 'minute')
+        .map(({ value }) => value).join(':');
+      clock.dateTime = now.toISOString();
+      timer = setTimeout(updateClock, 60_000 - Date.now() % 60_000);
+    };
+    updateClock();
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) updateClock();
+    });
+    window.addEventListener('pageshow', updateClock);
+    window.addEventListener('pagehide', () => clearTimeout(timer));
+  }
+</script>

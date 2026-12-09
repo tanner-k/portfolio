@@ -1,4 +1,4 @@
-/* Scorecard tag colors. Research is always dark (paper #201a17); every dot color has 3:1+ on it.
+/* Scorecard tag colors remain distinct against the dark green surface.
    Order matches the dot-color rule: Buy, don't start > Shrinking > Consolidating > Fragmenting > Growing > Often sold. */
 .publication[data-publication='research'] {
   --sc-tag-buy-dont-start: #ff6b6b;
@@ -20,6 +20,51 @@
     --sc-tag-growing: #13743f;
     --sc-tag-often-sold: #a8337f;
     --sc-tag-none: #6b6563;
+  }
+}
+
+/* Carry the Research card's surface and accent through the full study. */
+@media screen {
+  .publication[data-publication='research']:has(.scorecard) {
+    --pub-bg: #151d26;
+    --pub-paper: #22322d;
+    --pub-accent: var(--business-accent);
+    --pub-copper: var(--business-accent);
+    --pub-muted: #b2c3bb;
+    --pub-wash: #293e36;
+    --pub-rule: #52675d;
+    --research-control-bg: var(--business-surface);
+    background: radial-gradient(ellipse at 5% 0, #22322d, transparent 65%), #151d26;
+  }
+  .scorecard > .publication-masthead {
+    padding: clamp(1.25rem, 3vw, 2.5rem);
+    border-radius: 1.15rem;
+    background: var(--business-surface);
+    box-shadow: var(--research-control-shadow);
+  }
+  .publication[data-publication='research']:has(.scorecard) .publication-header nav a[aria-current='page'] {
+    background: #a0d9b51a;
+  }
+  .publication[data-publication='research']:has(.scorecard) :is(.publication-header nav a, .publication-back):is(:hover, :focus-visible) {
+    background: var(--pub-wash);
+    box-shadow: 0 8px 20px #0005, 0 0 18px #a0d9b512;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .publication:has(.scorecard) main { view-transition-name: none; }
+  .scorecard > .publication-masthead { view-transition-name: paper-page; }
+  :root:has(.scorecard)::view-transition-group(paper-page) {
+    animation-duration: 360ms;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    border-radius: 1.15rem;
+  }
+  :root:has(.scorecard)::view-transition-old(paper-page) { animation: 160ms ease-out both paper-fade-out; }
+  :root:has(.scorecard)::view-transition-new(paper-page) { animation: 260ms 60ms ease-out both paper-fade-in; }
+  :root:has(.scorecard)::view-transition-old(root) { animation: 180ms ease-out both paper-fade-out; }
+  :root:has(.scorecard)::view-transition-new(root) { animation: 300ms ease-out both scorecard-view-in; }
+  @keyframes scorecard-view-in {
+    from { opacity: 0; transform: translateY(6px); }
   }
 }
 

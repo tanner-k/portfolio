@@ -8,8 +8,7 @@ import ResearchFooter from '../components/ResearchFooter.astro';
 import ResearchSpace from '../components/ResearchSpace.astro';
 import { getPublishedProjects, projectSections } from '../lib/projects';
 import { sitePath } from '../lib/site-path.mjs';
-import { validateScorecard, headline } from '../lib/scorecard.mjs';
-import scorecardData from '../data/small-business-scorecard.json';
+import BusinessResearchCards from '../components/BusinessResearchCards.astro';
 
 const [projects, posts] = await Promise.all([
   getPublishedProjects(),
@@ -26,9 +25,6 @@ const otherPosts = posts.filter(({ id }) => id !== paper?.id)
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 const formatDate = (date: Date, day?: 'numeric') =>
   date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day, timeZone: 'UTC' });
-const scorecard = scorecardData;
-validateScorecard(scorecard);
-const scorecardBuyCount = scorecard.trades.filter((t) => t.tags?.includes("Buy, don't start")).length;
 const stops = [
   { id: 'research-title', label: 'Overview', chapter: 'overview' },
   ...(paper ? [
@@ -37,6 +33,8 @@ const stops = [
     { id: 'ai-filings', label: 'AI in company filings', chapter: 'layoffs' },
   ] : []),
   ...(deere ? [{ id: 'deere-study-title', label: 'Deere study', chapter: 'deere' }] : []),
+  { id: 'business-data', label: 'Business data', chapter: 'scorecard' },
+  { id: 'business-matching', label: 'Entity resolution', chapter: 'scorecard' },
   { id: 'scorecard-study', label: 'Small business scorecard', chapter: 'scorecard' },
   ...otherStudies.map(({ id, data }) => ({ id: `study-${id}`, label: data.title, chapter: id })),
   ...(otherPosts.length ? [{ id: 'writing-heading', label: 'Writing', chapter: 'writing' }] : []),
@@ -61,7 +59,8 @@ const stops = [
         <span class="research-label">On this page</span>
         {paper && <a href={`#writing-${paper.id}`}><span>01</span> AI &amp; new businesses <span aria-hidden="true">↘</span></a>}
         <a href="#studies-heading"><span>02</span> Independent studies <span aria-hidden="true">↘</span></a>
-        {otherPosts.length > 0 && <a href="#writing-heading"><span>03</span> Writing <span aria-hidden="true">↘</span></a>}
+        <a href="#business-data"><span>03</span> Business data &amp; matching <span aria-hidden="true">↘</span></a>
+        {otherPosts.length > 0 && <a href="#writing-heading"><span>04</span> Writing <span aria-hidden="true">↘</span></a>}
       </nav>
     </header>
 
@@ -178,26 +177,7 @@ const stops = [
             </div>
           </article>
         )}
-        <article
-          id="project-small-business-scorecard"
-          class="research-case-study"
-          aria-labelledby="scorecard-study"
-          data-publication-item="project-small-business-scorecard"
-          data-runway-chapter="scorecard"
-        >
-          <div class="research-case-intro" data-runway-panel>
-            <div>
-              <p class="publication-eyebrow">Independent study · Scorecard</p>
-              <h2 id="scorecard-study">Small Business Scorecard</h2>
-              <p>{headline(scorecard)}</p>
-              <a href={sitePath('/research/small-business-scorecard')} class="publication-link">Open the scorecard <span aria-hidden="true">↗</span></a>
-            </div>
-            <dl class="research-metrics" aria-label="Scorecard coverage">
-              <div><dt>Trades scored</dt><dd>{scorecard.trades.length}</dd></div>
-              <div><dt>Tagged “Buy, don't start”</dt><dd>{scorecardBuyCount}</dd></div>
-            </dl>
-          </div>
-        </article>
+        <BusinessResearchCards />
         {otherStudies.map((project) => <div id={`study-${project.id}`} data-runway-panel data-runway-chapter={project.id}><PublicationProject project={project} /></div>)}
       </section>
     )}

@@ -22,6 +22,8 @@
 }
 
 :is([data-publication='research'], [data-cover='research']) {
+  --business-accent: #a0d9b5;
+  --business-surface: linear-gradient(135deg, #22322d, #151d26);
   --pub-bg: #18120f;
   --pub-paper: #201a17;
   --pub-ink: #f8ece5;

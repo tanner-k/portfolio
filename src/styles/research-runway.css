@@ -14,6 +14,7 @@
 }
 [data-runway-chapter='layoffs'] { --chapter-hue: 20; --chapter-saturation: 46%; --chapter-accent: #efa579; }
 [data-runway-chapter='deere'] { --chapter-hue: 184; --chapter-saturation: 38%; --chapter-accent: #8bd5ca; }
+[data-runway-chapter='scorecard'] { --chapter-hue: 155; --chapter-saturation: 32%; --chapter-accent: var(--business-accent); }
 [data-runway-chapter='writing'] { --chapter-hue: 270; --chapter-saturation: 25%; --chapter-accent: #c5abe2; }
 .research-dashboard [data-runway-chapter] { --pub-accent: var(--chapter-accent); }
 .research-runway .research-section-bar {

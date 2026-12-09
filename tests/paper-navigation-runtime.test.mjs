@@ -9,18 +9,20 @@ const component = readFileSync(new URL('../src/components/PaperNavigation.astro'
 const source = component.match(/<script>([\s\S]+)<\/script>/)[1].replace(/^\s*import[^;]+;/, '');
 const code = ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2022 } }).outputText;
 
-function navigationHarness({ native = false, withCard = true, withEntry = false, withRunway = false } = {}) {
+function navigationHarness({ native = false, withCard = true, withEntry = false, withRunway = false, reduced = false } = {}) {
   const documentEvents = new Map();
   const windowEvents = new Map();
   const destinations = [];
   const entrances = [];
+  const exits = [];
   const main = { animate: frames => entrances.push(frames) };
   const animation = Promise.withResolvers();
   const body = { dataset: {} };
   const card = {
     dataset: {},
     removeAttribute() { delete this.dataset.paperOpening; },
-    animate: () => ({ finished: animation.promise, cancel() {} }),
+    matches: selector => withRunway && selector === '[data-runway-panel]',
+    animate: (frames, options) => { exits.push({ frames, options }); return { finished: animation.promise, cancel() {} }; },
   };
   const anchor = {
     href: 'https://example.test/professional',
@@ -33,7 +35,7 @@ function navigationHarness({ native = false, withCard = true, withEntry = false,
   if (native) Object.assign(window, { onpageswap: null, onpagereveal: null, CSSViewTransitionRule: class {} });
   vm.runInNewContext(code, {
     ...helpers,
-    matchMedia: () => ({ matches: false }),
+    matchMedia: () => ({ matches: reduced }),
     document: { body, addEventListener: (name, listener) => documentEvents.set(name, listener),
       querySelector: selector => selector === 'main' ? main : (withRunway && selector === '[data-runway-panel]' ? {} : null) },
     window,
@@ -43,7 +45,7 @@ function navigationHarness({ native = false, withCard = true, withEntry = false,
     Element, HTMLDetailsElement: class {}, setTimeout: () => 1, clearTimeout() {},
   });
   return {
-    destinations, entrances, card, body, finish: animation.resolve,
+    destinations, entrances, exits, card, body, finish: animation.resolve,
     show: persisted => windowEvents.get('pageshow')({ persisted }),
     click() {
       const event = { target: new Element(), button: 0, defaultPrevented: false, preventDefault() { this.defaultPrevented = true; } };
@@ -117,4 +119,25 @@ test('runway entry fades without transforming the fixed scene containing block',
   assert.ok(runway.entrances[0].every(frame => !('transform' in frame)));
   const ordinary = navigationHarness({ withEntry: true });
   assert.ok(ordinary.entrances[0].some(frame => 'transform' in frame));
+});
+
+
+test('a runway card fallback preserves the existing 3D pose and still opens the destination', async () => {
+  const runway = navigationHarness({ withRunway: true });
+  assert.equal(runway.click(), true);
+  assert.equal(runway.exits.length, 1);
+  assert.ok(runway.exits[0].frames.every(frame => !('transform' in frame)));
+  assert.ok(runway.exits[0].options.duration <= 200);
+  runway.finish();
+  await Promise.resolve();
+  assert.deepEqual(runway.destinations, ['https://example.test/professional']);
+});
+
+test('reduced motion leaves both native and fallback runway clicks to the browser', () => {
+  for (const native of [false, true]) {
+    const runway = navigationHarness({ native, withRunway: true, reduced: true });
+    assert.equal(runway.click(), false);
+    assert.equal(runway.exits.length, 0);
+    assert.deepEqual(runway.card.dataset, {});
+  }
 });

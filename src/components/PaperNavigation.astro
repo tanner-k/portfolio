@@ -58,9 +58,13 @@
     event.preventDefault();
     const destination = link.href;
     try {
+      const runwayCard = card.matches('[data-runway-panel]');
+      // Runway transforms position the card in 3D; keep that pose while fading.
       exitAnimation = card.animate(
-        [{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(1.16)', opacity: 0.35 }],
-        { duration: 300, easing: 'cubic-bezier(0.65, 0, 0.35, 1)', fill: 'forwards' },
+        runwayCard
+          ? [{ opacity: 1 }, { opacity: 0.55 }]
+          : [{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(1.16)', opacity: 0.35 }],
+        { duration: runwayCard ? 180 : 300, easing: 'cubic-bezier(0.65, 0, 0.35, 1)', fill: 'forwards' },
       );
       const animation = exitAnimation;
       void animation.finished.then(() => {
