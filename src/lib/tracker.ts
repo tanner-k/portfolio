@@ -44,10 +44,7 @@ export async function loadTracker(url = import.meta.env.TRACKER_JSON_URL ?? DEFA
 }
 
 /** "2026-10" -> "October 2026" */
-export function monthName(ym: string): string {
-  const [y, m] = ym.split('-').map(Number);
-  return new Date(Date.UTC(y, m - 1, 1)).toLocaleString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
-}
+export { monthLabel as monthName } from './tracker-chart.mjs';
 
 /** "2026-10" -> "2026Q4" */
 export function quarterOf(ym: string): string {
