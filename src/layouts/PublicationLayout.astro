@@ -42,6 +42,7 @@ const { title, description, section, variant } = Astro.props;
           <a href={sitePath(`/${id}`)} aria-current={id === section ? 'page' : undefined}>{label}</a>
         ))}
       </nav>
+      <slot name="header-actions" />
     </header>
     <main id="main" class="publication-main" data-paper-reader tabindex="-1">
       <a class="publication-back" href={sitePath('/')}><span aria-hidden="true">↖</span> Back to the desk</a>

@@ -1,0 +1,1233 @@
+/* Limit the dark masthead to the landing page. Case studies keep their paper header. */
+.publication:has(.pro-room) {
+  --mast: 68px;
+  overflow-x: clip;
+  .publication-header {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    width: 100%;
+    min-height: 0;
+    height: var(--mast);
+    padding: 0 3.8%;
+    margin-bottom: calc(-1 * var(--mast));
+    gap: 1rem;
+    background: #10170fed;
+    color: #fff6df;
+    border-bottom-color: #f3e4c021;
+    font-size: 1rem;
+  }
+  .publication-name {
+    color: inherit;
+  }
+  .publication-header nav a {
+    color: #e6e2d4;
+  }
+  .publication-header nav a:is(:hover, [aria-current]) {
+    color: #f7d28e;
+  }
+  .publication-header :focus-visible {
+    outline-color: #ffc65e;
+  }
+  .publication-back {
+    position: absolute;
+    clip-path: inset(50%);
+    margin: 0;
+  }
+  .publication-back:focus-visible {
+    clip-path: none;
+    z-index: 6;
+    background: var(--pub-paper);
+    padding: 10px;
+  }
+  .room-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid #f3e4c054;
+    background: #090d0875;
+    padding: 0 14px;
+    border-radius: 5px;
+    min-height: 44px;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .room-toggle:hover {
+    background: #423b28;
+  }
+  .publication-main [id] {
+    scroll-margin-top: calc(var(--mast) + 16px);
+  }
+  @media (max-width: 810px) {
+    .publication-header {
+      gap: 10px;
+      padding-inline: 2.5%;
+      font-size: 14px;
+    }
+    .publication-header nav {
+      gap: 12px;
+    }
+    .publication-name {
+      gap: 6px;
+    }
+    .room-toggle {
+      font-size: 14px;
+      padding-inline: 9px;
+    }
+  }
+  @media (min-width: 640px) and (max-height: 560px) {
+    --mast: 54px;
+  }
+  @media (max-width: 639px) {
+    --mast: 90px;
+    .publication-header {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      grid-template-rows: 48px 42px;
+      padding: 0 5%;
+      gap: 0;
+      align-items: center;
+    }
+    .publication-header nav {
+      grid-row: 2;
+      grid-column: 1/-1;
+      justify-content: space-between;
+      gap: 5px;
+    }
+    .publication-header nav a {
+      padding: 8px 0;
+    }
+    .room-toggle {
+      min-height: 40px;
+      margin-top: 5px;
+    }
+  }
+}
+.pro-room {
+  --brass: #eed29a;
+  --cream: #fff6df;
+  --serif: Georgia, 'Times New Roman', serif;
+  --mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  button {
+    cursor: pointer;
+  }
+  .room-track {
+    margin-inline: calc(50% - 50vw);
+    overflow-anchor: none;
+  }
+  .room-stage {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    background: #101509;
+    color: var(--cream);
+    font:
+      17px/1.55 -apple-system,
+      BlinkMacSystemFont,
+      'Segoe UI',
+      Arial,
+      sans-serif;
+  }
+  .room-stage :focus-visible,
+  .dialogbar button:focus-visible {
+    outline: 3px solid #ffc65e;
+    outline-offset: 3px;
+  }
+  .camera {
+    display: contents;
+  }
+  .still {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      linear-gradient(#0206038c, transparent 18%, transparent 77%, #10090552),
+      var(--study) center / 100% 100% no-repeat;
+  }
+  .kicker {
+    font: 600 clamp(11px, 0.85vw, 15px)/1.5 var(--mono);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--brass);
+  }
+  .lead {
+    position: absolute;
+    top: max(calc(var(--mast) + 8px), 10.6%);
+    bottom: 53.5%;
+    left: 34.3%;
+    width: 39.3%;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    text-shadow: 0 2px 10px #06090282;
+    flex-direction: column;
+  }
+  .lead h2 {
+    font: 400 4.07vw/1.06 var(--serif);
+    letter-spacing: -0.05em;
+    margin: 0.8vw 0 1.1vw;
+  }
+  .lead p {
+    font-size: clamp(16px, 1.38vw, 25px);
+    line-height: 1.48;
+    max-width: 38em;
+    color: #efe9d8;
+    text-wrap: balance;
+  }
+  .lead p strong {
+    white-space: nowrap;
+    color: #ffdf9f;
+    font-weight: 620;
+  }
+  .lead .case {
+    color: #f7d28e;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: clamp(14px, 1.09vw, 23px);
+    font-weight: 600;
+    gap: 11px;
+    text-decoration: none;
+    margin-top: 0.45vw;
+  }
+  .case:hover {
+    text-decoration: underline;
+  }
+  .case span {
+    font-style: normal;
+    font-size: 1.24em;
+  }
+  .archive-intro,
+  .route-bar {
+    display: none;
+  }
+
+  /* The bulb, shade and pool of light are painted into each view. */
+
+  .room-stage {
+    --bulb-x: 89.9%;
+    --bulb-y: 27.4%;
+    --glass-x: 90.1%;
+    --glass-y: 24%;
+    --wood-x: 85.8%;
+    --wood-y: 55%;
+    --oval: 7.4% 1.5%;
+    --shade: 10.4% 9.8%;
+    --spill: 16% 13%;
+    --pool: 23% 32%;
+    height: clamp(max(525px, 52vw), 100svh, 85vw);
+  }
+  .still {
+    transition: filter 0.38s;
+  }
+  .dimmer {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.32s ease-out;
+    background:
+      radial-gradient(
+        ellipse var(--oval) at var(--bulb-x) var(--bulb-y),
+        #100b06ea 3%,
+        #110d09e4 63%,
+        #100c077a 87%,
+        transparent 104%
+      ),
+      radial-gradient(
+        ellipse var(--shade) at var(--glass-x) var(--glass-y),
+        #05130865 14%,
+        #080e0643 70%,
+        transparent
+      ),
+      radial-gradient(ellipse var(--spill) at var(--bulb-x) var(--bulb-y), #00090785 2%, transparent),
+      radial-gradient(
+        ellipse var(--pool) at var(--wood-x) var(--wood-y),
+        #0c0703cf 0%,
+        #100a058a 32%,
+        #120b0736 65%,
+        transparent
+      ),
+      linear-gradient(100deg, #09152114, #071a2c22);
+  }
+  &.unlit .still {
+    filter: brightness(0.73) saturate(0.58);
+  }
+  &.unlit .dimmer {
+    opacity: 1;
+  }
+  &.unlit .folder {
+    filter: brightness(0.87) saturate(0.72) drop-shadow(-0.39vw 0.55vw 0.43vw #0b0708ad);
+  }
+  &.unlit .cabinet {
+    filter: brightness(0.88) saturate(0.7) drop-shadow(-0.6vw 1vw 0.7vw #0b0505aa);
+  }
+  .lamp {
+    position: absolute;
+    top: 17.7%;
+    left: 82%;
+    width: 17%;
+    height: 33.5%;
+    border-radius: 10%;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .lamp span {
+    position: absolute;
+    white-space: nowrap;
+    right: 9%;
+    bottom: 100%;
+    font:
+      500 14px/1.2 -apple-system,
+      BlinkMacSystemFont,
+      'Segoe UI',
+      Arial,
+      sans-serif;
+    background: #0d150eee;
+    color: var(--cream);
+    border: 1px solid #e9ca864f;
+    border-radius: 4px;
+    padding: 6px 10px;
+    opacity: 0;
+    transition: opacity 0.15s 0.1s;
+    pointer-events: none;
+  }
+  .lamp:focus-visible span {
+    opacity: 1;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .lamp:hover span {
+      opacity: 1;
+    }
+  }
+
+  .lamp {
+    z-index: 1;
+  }
+  .cabinet {
+    position: absolute;
+    bottom: 23%;
+    left: 1.95%;
+    width: 18.2%;
+    aspect-ratio: 738 / 854;
+  }
+  .desk {
+    display: flex;
+    justify-content: space-between;
+    position: absolute;
+    left: 29.3%;
+    width: 66.6%;
+    height: 27.5%;
+    top: 52.3%;
+    align-items: center;
+    perspective: 95vw;
+    perspective-origin: 47% -45%;
+    pointer-events: none;
+  }
+  .folder {
+    pointer-events: auto;
+    display: block;
+    position: relative;
+    width: 31.6%;
+    height: min(100%, 15.4vw);
+    color: #1f372c;
+    background: var(--cover) 0 0 / 100% 100% no-repeat;
+    transform: translate3d(0, var(--lift), 0) rotateX(26deg) rotateZ(var(--angle));
+    filter: drop-shadow(-0.44vw 0.8vw 0.5vw #100901ad) drop-shadow(0 3px 1px #291000ba);
+    transition:
+      transform 0.26s cubic-bezier(0.2, 0.67, 0.22, 1),
+      filter 0.24s;
+    transform-origin: center 65%;
+    --lift: 0%;
+    --angle: -6deg;
+  }
+  .folder:nth-child(2) {
+    --angle: 1deg;
+    --lift: -6%;
+  }
+  .folder:last-child {
+    --angle: 5deg;
+    --lift: 1%;
+  }
+  .folder > span {
+    pointer-events: none;
+    display: block;
+    position: absolute;
+    left: 9%;
+    white-space: nowrap;
+  }
+  .folder .slip {
+    font: 600 clamp(10px, 0.9vw, 19px)/1 var(--mono);
+    left: 66%;
+    width: 26%;
+    top: 0;
+    height: 10.6%;
+    display: grid;
+    place-items: center;
+    color: #503820;
+    letter-spacing: 0.14em;
+  }
+  .file-name {
+    top: 19%;
+    font: 400 2.13vw/1.06 var(--serif);
+    letter-spacing: -0.055em;
+  }
+  .file-outcome {
+    top: 44%;
+    font:
+      600 1.48vw/1.2 -apple-system,
+      BlinkMacSystemFont,
+      Arial,
+      sans-serif;
+    letter-spacing: -0.028em;
+  }
+  .file-measure {
+    top: 58%;
+    font-size: clamp(13px, 1.08vw, 22px);
+    color: #4b432f;
+  }
+  .folder .file-open {
+    font-weight: 650;
+    bottom: 8.6%;
+    font-size: clamp(13px, 1.03vw, 19px);
+    display: flex;
+    width: 81%;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid #5538004d;
+    padding-top: 2.5%;
+  }
+  .file-open span {
+    font-size: 1.2em;
+    line-height: 1;
+  }
+  @media (prefers-reduced-motion: no-preference) and (min-width: 640px) and (min-aspect-ratio: 9/10) {
+    .folder:is(:hover, :focus-visible) {
+      transform: translate3d(0, -4%, 1.5vw) rotateX(10deg) rotateZ(0deg);
+      filter: drop-shadow(-0.55vw 1.3vw 0.69vw #120904af);
+      z-index: 4;
+    }
+  }
+  @media (min-width: 640px) and (max-width: 1100px) {
+    .room-stage {
+      height: clamp(590px, 100svh, 80vw);
+    }
+    .lead {
+      width: 47%;
+      left: 32%;
+      bottom: 52%;
+    }
+    .lead h2 {
+      font-size: 4.6vw;
+      margin: 6px 0 9px;
+    }
+    .lead p {
+      font-size: clamp(14px, 1.7vw, 17px);
+      line-height: 1.36;
+      max-width: 100%;
+    }
+    .lead .case {
+      margin-top: 0;
+    }
+    .desk {
+      left: 27.5%;
+      width: 69.6%;
+    }
+    .folder {
+      height: min(100%, 18.2vw);
+    }
+    .file-name {
+      font-size: 2.32vw;
+    }
+    .file-outcome {
+      font-size: clamp(13px, 1.7vw, 18px);
+      top: 41%;
+    }
+    .file-measure {
+      top: 55%;
+      font-size: clamp(11.5px, 1.36vw, 14px);
+    }
+    .folder .file-open {
+      font-size: clamp(11.5px, 1.3vw, 14px);
+      bottom: 7.5%;
+      padding-top: 1%;
+    }
+  }
+  @media (min-width: 640px) and (min-aspect-ratio: 9/10) and (max-aspect-ratio: 13/10) {
+    .room-stage {
+      height: clamp(594px, 100svh, 96vw);
+    }
+    .desk .folder {
+      height: 19vw;
+    }
+  }
+  @media (min-width: 640px) and (max-height: 560px) and (max-width: 1100px) {
+    .room-stage {
+      height: clamp(max(458px, 50vw), 100svh, 74vw);
+    }
+    .lead {
+      left: 33%;
+      width: 46.5%;
+      top: var(--mast);
+    }
+    .lead .kicker {
+      display: none;
+    }
+    .lead h2 {
+      font-size: min(4.25vw, 8svh);
+      margin: 3px 0 5px;
+    }
+    .lead p {
+      font-size: clamp(14px, 1.7vw, 16px);
+      line-height: 1.25;
+    }
+    .desk {
+      height: 29.3%;
+      top: 51.85%;
+    }
+    .desk .folder {
+      height: 94%;
+    }
+    .file-outcome {
+      font-size: clamp(13px, 1.65vw, 15px);
+    }
+  }
+
+  /* Portrait artwork keeps both pieces of furniture in frame without motion. */
+  @media (max-width: 639px), (max-aspect-ratio: 9/10) {
+    .room-stage {
+      --bulb-x: 83.4%;
+      --bulb-y: 37.8%;
+      --glass-x: 83.8%;
+      --glass-y: 36.6%;
+      --wood-x: 78%;
+      --wood-y: 52%;
+      --oval: 10.95% 0.66%;
+      --shade: 14.8% 4.9%;
+      --spill: 27% 10%;
+      --pool: 28% 26%;
+      height: clamp(max(850px, 135vw), 100svh, max(870px, 224vw));
+      container-type: size;
+    }
+    .still {
+      background:
+        linear-gradient(#02060382, transparent 16%, transparent 80%, #1009053b),
+        var(--portrait) center / 100% 100% no-repeat;
+    }
+    .lead {
+      inset: calc(var(--mast) + 14px) 6% auto;
+      width: auto;
+      z-index: 2;
+      pointer-events: none;
+    }
+    .lead h2 {
+      font-size: clamp(27px, 9.2vw, 5.15cqh);
+      margin: 0 0 1cqh;
+      letter-spacing: -0.054em;
+    }
+    .lead p {
+      font-size: clamp(14.5px, 4.2vw, 2.05cqh);
+      line-height: 1.36;
+      max-width: 34em;
+      text-wrap: pretty;
+    }
+    .lead .case {
+      margin-top: 0.2cqh;
+      font-size: clamp(15px, 3.9vw, 2.1cqh);
+      pointer-events: auto;
+    }
+    .lead .kicker {
+      display: none;
+      font-size: clamp(11px, 1.35cqh, 18px);
+    }
+    .cabinet {
+      left: 13%;
+      bottom: 49.8%;
+      width: clamp(122px, 38%, 22cqh);
+      height: 18.4%;
+      aspect-ratio: auto;
+    }
+    .lamp {
+      width: 27%;
+      height: 17.2%;
+      left: 71.5%;
+      top: 33.65%;
+    }
+    .lamp span {
+      right: 5%;
+      font-size: 13px;
+    }
+    .desk {
+      display: block;
+      inset: 52% 0 auto;
+      height: 33.3%;
+      width: 100%;
+      perspective: none;
+    }
+    .desk .folder,
+    &.unlit .folder {
+      position: absolute;
+      left: 13%;
+      top: 0;
+      width: 65%;
+      height: 46%;
+      background: none;
+      filter: none;
+      transform: rotate(var(--angle));
+      transform-origin: center;
+      isolation: isolate;
+      transition: translate 0.2s;
+      --angle: -5deg;
+    }
+    .desk .folder:nth-child(2) {
+      left: 23%;
+      top: 30%;
+      --angle: 4deg;
+    }
+    .desk .folder:last-child {
+      left: 14%;
+      top: 59%;
+      --angle: -3deg;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .folder:is(:hover, :focus-visible) {
+        translate: 0 -2%;
+      }
+    }
+    .folder::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: -1;
+      background: var(--cover) center/100% 100% no-repeat;
+      transform: perspective(140vw) rotateX(14deg);
+      transition: filter 0.25s;
+      filter: drop-shadow(-0.7vw 0.9vw 0.8vw #12090799) drop-shadow(0 1px 1px #1e0802b2);
+    }
+    &.unlit .folder::before {
+      filter: brightness(0.9) saturate(0.75) drop-shadow(-0.6vw 0.65vw 0.53vw #12090799);
+    }
+    .folder > span {
+      left: 8%;
+    }
+    .folder .file-name {
+      font-size: clamp(16px, 5.65vw, 3.05cqh);
+      letter-spacing: -0.045em;
+      line-height: 1.04;
+    }
+    .folder .file-outcome {
+      font-size: clamp(12px, 3.55vw, 1.97cqh);
+      top: 40%;
+    }
+    .folder .file-measure {
+      font-size: clamp(12px, 3.18vw, 1.75cqh);
+      top: 40%;
+      line-height: 1.35;
+      left: auto;
+      right: 8%;
+    }
+    .folder .file-open {
+      width: auto;
+      height: 15%;
+      border: 0;
+      left: auto;
+      right: 8%;
+      top: 19%;
+      font-size: 0;
+      padding: 0;
+    }
+    .folder .file-open span {
+      font-size: clamp(16px, 5vw, 3cqh);
+    }
+    .folder .slip {
+      top: 2%;
+      left: 65%;
+      font-size: clamp(9px, 2.65vw, 1.4cqh);
+    }
+    .folder:last-child .file-measure {
+      left: 8%;
+      right: auto;
+      top: 61%;
+      border-top: 1px solid #765a3354;
+      width: 84%;
+      padding-top: 2.5%;
+    }
+    @media (max-width: 360px) {
+      .desk .folder {
+        width: 72%;
+        left: 9%;
+      }
+      .desk .folder:nth-child(2) {
+        left: 20%;
+      }
+      .desk .folder:last-child {
+        left: 12%;
+      }
+    }
+    @media (min-width: 505px) {
+      .desk .folder {
+        width: 53%;
+        left: 17%;
+      }
+      .desk .folder:nth-child(2) {
+        left: 32%;
+      }
+      .desk .folder:last-child {
+        left: 16%;
+      }
+    }
+    /* Select the artwork before the first paint so phones fetch only one room.
+       Scroll within the track to slide the panorama and its hit areas together. */
+    @media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 520px) {
+      .room-track::after {
+        content: '';
+        display: block;
+        height: clamp(470px, 96svh, 1100px);
+      }
+      .room-stage {
+        height: 100dvh;
+        position: sticky;
+        top: 0;
+        --camera-x: 0%;
+        --offset: 0;
+      }
+      .camera {
+        position: absolute;
+        display: block;
+        inset: 0;
+        isolation: isolate;
+        transform: translate3d(var(--camera-x), 0, 0);
+        will-change: transform;
+      }
+      .cabinet {
+        --cab-width: min(65vw, 38cqh);
+        left: calc(-60.1% - var(--cab-width) / 2);
+        width: var(--cab-width);
+        height: min(41.5cqh, 80vw);
+        bottom: 20.5%;
+      }
+      .still,
+      .dimmer {
+        width: 200%;
+        left: -100%;
+      }
+      .still {
+        background:
+          linear-gradient(#01040166, transparent 17%, transparent 83%, #0c080387),
+          var(--panorama) center/100% 100% no-repeat;
+      }
+      .dimmer {
+        --bulb-x: 91.45%;
+        --bulb-y: 38.15%;
+        --glass-x: 91.6%;
+        --glass-y: 36.35%;
+        --wood-x: 88.3%;
+        --wood-y: 53.5%;
+        --oval: 5.85% 0.63%;
+        --shade: 7.65% 4.8%;
+        --spill: 13.5% 10%;
+        --pool: 14% 26%;
+      }
+      .lead {
+        top: max(calc(var(--mast) + 14px), 11%);
+        transition:
+          opacity 0.16s ease,
+          translate 0.25s ease;
+      }
+      .lead h2 {
+        margin: 1.45cqh 0;
+      }
+      .lead .kicker {
+        display: block;
+      }
+      .lead p {
+        font-size: clamp(15.5px, 4.35vw, 2.16cqh);
+        line-height: 1.46;
+        max-width: 33em;
+      }
+      .lead .case {
+        margin-top: 0.82cqh;
+      }
+      .archive-intro {
+        display: flex;
+        opacity: 0;
+        translate: -13px 0;
+        visibility: hidden;
+      }
+      .by-cabinet .lead:not(.archive-intro) {
+        opacity: 0;
+        translate: 13px 0;
+        visibility: hidden;
+      }
+      .by-cabinet .archive-intro {
+        opacity: 1;
+        translate: 0 0;
+        visibility: visible;
+      }
+      .route-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        gap: 15px;
+        padding: 0 6% max(0px, env(safe-area-inset-bottom));
+        height: 10.3%;
+        background: linear-gradient(transparent, #100b05a3 32%, #0e0905dd);
+        color: #ffedcc;
+      }
+      .route-bar button {
+        font:
+          550 clamp(14.5px, 3.9vw, 21px)/1.2 -apple-system,
+          BlinkMacSystemFont,
+          'Segoe UI',
+          Arial,
+          sans-serif;
+        display: flex;
+        gap: 9px;
+        align-items: center;
+        justify-content: flex-end;
+        min-height: 44px;
+      }
+      .route-bar button:hover {
+        text-decoration: underline;
+        text-underline-offset: 0.25em;
+      }
+      .route-bar svg {
+        width: 1.28em;
+        height: 1.28em;
+        transition: rotate 0.23s;
+      }
+      .by-cabinet .route-bar svg {
+        rotate: 180deg;
+      }
+      .indicator {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        color: #f3dbb3bc;
+        font: 500 clamp(11px, 2.9vw, 15px)/1 var(--mono);
+        letter-spacing: 0.04em;
+      }
+      .indicator b {
+        font-weight: 500;
+      }
+      .room-stage:not(.by-cabinet) .indicator b:first-child,
+      .by-cabinet .indicator b:last-child {
+        color: #fff6de;
+        font-weight: 700;
+      }
+      .indicator i {
+        position: relative;
+        display: block;
+        background: #fde5af50;
+        height: 2px;
+        width: min(11vw, 79px);
+      }
+      .indicator i:before {
+        content: '';
+        display: block;
+        height: 100%;
+        width: 100%;
+        background: #fce3ad;
+        transform-origin: left;
+        transform: scaleX(var(--offset));
+      }
+
+      @media (max-width: 365px), (max-height: 755px) {
+        .lead {
+          top: calc(var(--mast) + 10px);
+        }
+        .lead h2 {
+          font-size: clamp(26px, 8.6vw, 4.9cqh);
+          margin: 0.95cqh 0;
+        }
+        .lead p {
+          font-size: clamp(14px, 4.05vw, 2.25cqh);
+          line-height: 1.34;
+        }
+        .lead .case {
+          margin-top: 0;
+        }
+        .indicator {
+          gap: 5px;
+        }
+        .route-bar {
+          gap: 8px;
+        }
+        .route-bar button {
+          font-size: 14px;
+          gap: 6px;
+        }
+      }
+      @media (max-height: 720px) {
+        .lead .kicker {
+          display: none;
+        }
+        .lead h2 {
+          margin: 0 0 0.8cqh;
+        }
+      }
+      @media (max-height: 630px) {
+        .lead p {
+          font-size: 14px;
+          line-height: 1.27;
+        }
+        .lead .case {
+          font-size: 14px;
+        }
+        .folder .file-name {
+          top: 17%;
+        }
+        .indicator {
+          font-size: 10px;
+        }
+        .desk .folder {
+          --angle: -3deg;
+        }
+        .desk .folder:nth-child(2) {
+          --angle: 2deg;
+        }
+        .desk .folder:last-child {
+          --angle: -2deg;
+        }
+      }
+    }
+  }
+
+  /* The same sections appear in Reading view, direct links, and open folders. */
+  .room-files {
+    max-width: 65rem;
+    margin: auto;
+    padding-top: calc(var(--mast) + clamp(2rem, 6vw, 5rem));
+  }
+  .room-files .kicker,
+  .folio .kicker {
+    color: var(--pub-accent);
+  }
+  .reader-heading {
+    padding-bottom: 2.5rem;
+  }
+  .reader-heading h2 {
+    font: 500 clamp(2rem, 6vw, 4.6rem)/1.1 var(--display-family);
+    margin-block: 0.6rem 1rem;
+  }
+  .room-files .folio,
+  .reader-tools {
+    display: grid;
+    grid-template-columns: 2fr 3fr;
+    gap: clamp(2rem, 5vw, 5rem);
+    border-top: 1px solid var(--pub-rule);
+    padding: clamp(2rem, 5vw, 4rem) 0;
+  }
+  .room-files h3 {
+    font-size: clamp(1.65rem, 3vw, 2.4rem);
+    letter-spacing: -0.04em;
+    margin-block: 0.5rem 1.5rem;
+  }
+  .room-files .result {
+    margin-top: 1rem;
+  }
+  .room-files .result strong {
+    display: block;
+    font: 500 1.55rem/1.35 var(--display-family);
+    color: var(--pub-accent);
+  }
+  .room-files .right {
+    display: grid;
+    gap: 1.3rem;
+    align-content: start;
+  }
+  .room-files .right h4 {
+    font: 700 1rem/1.5 var(--body-family);
+    color: var(--pub-accent);
+    margin-bottom: 0.25rem;
+  }
+  @media (max-width: 700px) {
+    .room-files .folio,
+    .reader-tools {
+      grid-template-columns: 1fr;
+      gap: 1.6rem;
+    }
+    .reader-tools h3 {
+      margin: 0;
+    }
+  }
+
+  .room-dialog {
+    position: fixed;
+    inset: 0;
+    background: none;
+    border: 0;
+    max-width: none;
+    width: min(97vw, 1440px, 134svh);
+    padding: 0;
+    color: #193c31;
+    overflow: visible;
+    max-height: 96svh;
+    margin: auto;
+    --x: 0px;
+    --y: 0px;
+  }
+
+  .room-dialog::backdrop {
+    background: #030904c4;
+    backdrop-filter: blur(5px);
+  }
+  .dialogbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    justify-content: space-between;
+    margin: 0 4.5% -1%;
+    position: relative;
+    z-index: 1;
+    color: #ffefd4;
+  }
+  .dialogbar button {
+    min-height: 44px;
+    font-size: 15px;
+    font-weight: 580;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 4px 14px;
+    border: 1px solid #f6d68b7d;
+    background: #162217;
+  }
+  .dialogbar button:hover {
+    background: #415035;
+  }
+  .dialogbar span {
+    font-weight: 550;
+  }
+  .room-dialog {
+    .folio {
+      font-family: -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+      width: 100%;
+      position: relative;
+      aspect-ratio: 1.5;
+      background: var(--spread) center / 100% 100% no-repeat;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      container-type: inline-size;
+      filter: drop-shadow(0 8px 20px #0005);
+    }
+    .left,
+    .right {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 14% 14% 13% 18%;
+      min-width: 0;
+    }
+    .right {
+      padding: 14% 17% 13% 10%;
+      gap: 1.6cqw;
+    }
+    .folio .kicker {
+      font-size: clamp(11px, 1.15cqw, 17px);
+      letter-spacing: 0.11em;
+    }
+    .left h3 {
+      font: 400 4.4cqw/1.05 var(--serif);
+      letter-spacing: -0.05em;
+      margin: 1.2cqw 0 2.6cqw;
+      text-wrap: balance;
+    }
+    .left .result {
+      border-top: 1px solid #6245246e;
+      padding: 1.65cqw 0 1.3cqw;
+    }
+    .left .result:last-child {
+      padding-bottom: 0;
+    }
+    .left .result strong {
+      display: block;
+      font: 400 4cqw/1.15 var(--serif);
+      letter-spacing: -0.04em;
+      color: #175442;
+    }
+    .left .result span {
+      display: block;
+      font-size: 1.52cqw;
+      margin-top: 0.27cqw;
+    }
+    .right h4 {
+      display: inline-block;
+      font: 600 1.12cqw/1.4 var(--mono);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #285a48;
+      border: 1px solid currentColor;
+      padding: 0.2cqw 0.58cqw;
+      transform: rotate(-1.8deg);
+      margin-bottom: 0.5cqw;
+    }
+    .right > div:last-child h4 {
+      color: #8e411f;
+    }
+    .right p {
+      font-size: clamp(15px, 1.68cqw, 23px);
+      line-height: 1.45;
+    }
+    #file-records .right {
+      gap: 1.1cqw;
+    }
+    #file-records p {
+      font-size: max(14px, 1.35cqw);
+      line-height: 1.34;
+    }
+    .merge-stage {
+      aspect-ratio: 2;
+    }
+    figcaption {
+      font: 400 max(12px, 1.08cqw)/1.3 var(--body-family);
+    }
+    &[open] .folio {
+      animation: open-file 0.32s cubic-bezier(0.2, 0.66, 0.15, 1);
+    }
+    &[open]::backdrop {
+      animation: room-fade 0.22s ease;
+    }
+    &.from-drawer[open] .folio,
+    &.from-drawer[open]::backdrop {
+      animation-delay: 0.15s;
+      animation-fill-mode: backwards;
+    }
+  }
+  @media (max-width: 890px), (max-height: 680px), (max-aspect-ratio: 11/10) {
+    .room-dialog {
+      width: min(680px, 94vw);
+      max-height: 92svh;
+      overflow-y: auto;
+      border-radius: 9px;
+      background: var(--manila);
+      padding: 0 12px 14px;
+      overscroll-behavior: contain;
+      box-shadow: 0 15px 30px #0006;
+      .dialogbar {
+        margin: 0;
+        position: sticky;
+        top: 0;
+        background: var(--manila);
+        padding: 10px 0;
+        color: #193c31;
+        font-size: 15px;
+      }
+      .dialogbar button {
+        color: white;
+      }
+      .folio {
+        display: block;
+        aspect-ratio: auto;
+        background: var(--paper);
+        padding: 27px 21px 31px;
+        filter: none;
+      }
+      .left,
+      .right {
+        padding: 0;
+        display: block;
+      }
+      .left .result,
+      .left .result:last-child {
+        padding: 13px 0 10px;
+      }
+      .left h3 {
+        font-size: clamp(32px, 7.4vw, 48px);
+        margin: 10px 0 24px;
+      }
+      .left .result strong {
+        font-size: clamp(26px, 6vw, 36px);
+      }
+      .left .result span {
+        font-size: 15px;
+      }
+      .right h4 {
+        font-size: 12px;
+        padding: 3px 8px;
+        margin-bottom: 10px;
+      }
+      .right > div {
+        margin-top: 22px;
+      }
+      .right p {
+        font-size: 17px;
+        line-height: 1.55;
+      }
+      .folio .kicker {
+        font-size: 12px;
+      }
+      .dialogbar button {
+        font-size: 14px;
+        padding: 4px 10px;
+      }
+      .dialogbar span {
+        font-size: 14px;
+        text-align: end;
+        line-height: 1.2;
+      }
+      #file-records p {
+        font-size: 17px;
+        line-height: 1.55;
+      }
+      .merge {
+        margin-top: 1.2rem;
+      }
+      .merge-stage {
+        aspect-ratio: 1.4;
+      }
+      figcaption {
+        font-size: 14px;
+      }
+      &[open] .folio {
+        animation-name: room-fade;
+      }
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after,
+    .room-dialog[open]::backdrop {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+}
+html:has(.room-dialog[open]) {
+  overflow: hidden;
+}
+@keyframes open-file {
+  from {
+    opacity: 0;
+    transform: perspective(1000px) translate3d(var(--x), var(--y), -450px) rotateX(25deg) rotateZ(-4deg)
+      scale(0.4);
+  }
+}
+@keyframes room-fade {
+  from {
+    opacity: 0;
+  }
+}
+@media print {
+  .publication .pro-room .room-track,
+  .publication .room-toggle {
+    display: none;
+  }
+  .publication .pro-room .room-files {
+    display: block !important;
+    padding: 0;
+  }
+  .pro-room .room-files .folio {
+    break-inside: avoid;
+  }
+}

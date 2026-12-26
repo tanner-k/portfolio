@@ -1,5 +1,5 @@
 // Measurements of the trimmed cabinet render (public/images/professional/archive/cabinet.webp),
-// shared by the asset build script and the FilingCabinet component.
+// used by the archive asset build script before the two-drawer crop in FilingCabinet.
 export const cabinetFrame = { width: 738, height: 1505 };
 
 /** Drawer fronts, in pixels of the trimmed frame. */

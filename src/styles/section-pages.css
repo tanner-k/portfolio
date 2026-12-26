@@ -103,33 +103,6 @@
 
 /* Professional folio */
 
-/* Professional: the dark archive room at the top (see ArchiveRoom and FilingCabinet). */
-.archive-copy h1 {
-  color: #e8c77d;
-  font: 700 0.85rem / 1.2 var(--body-family);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-}
-
-.archive-copy p {
-  max-width: 22ch;
-  margin-block-start: 0.6rem;
-  color: #f2f5f1;
-  font: 500 clamp(2.1rem, 4.6vw, 3.6rem) / 1.04 var(--display-family);
-  letter-spacing: -0.04em;
-  text-wrap: balance;
-}
-
-.archive-strider p.archive-intro,
-.archive-strider p.archive-note {
-  color: #b9c5bd;
-}
-
-.archive-strider .publication-link.archive-link {
-  color: #e8c77d;
-  text-decoration-color: #e8c77d80;
-}
-
 .folio-client-intro p {
   color: var(--pub-muted);
 }

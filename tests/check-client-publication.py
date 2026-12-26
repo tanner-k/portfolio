@@ -35,6 +35,8 @@ class BoardPage(Page):
         self.card = None
         self.container_depth = 0
         self.anchor_depth = 0
+        self.controls = []
+        self.control_text = None
         self.in_details = False
         self.in_summary = False
         super().__init__(html)
@@ -42,6 +44,9 @@ class BoardPage(Page):
     def handle_starttag(self, tag, attrs):
         super().handle_starttag(tag, attrs)
         _, attrs = self.tags[-1]
+        if tag in ("a", "button"):
+            self.control_text = []
+            self.controls.append((tag, attrs, self.control_text))
         if tag == "a":
             self.anchor_depth += 1
         if tag in ("header", "section", "article"):
@@ -67,6 +72,8 @@ class BoardPage(Page):
                 self.card["details"].append((tag, attrs))
 
     def handle_endtag(self, tag):
+        if tag in ("a", "button"):
+            self.control_text = None
         if tag == "a":
             self.anchor_depth -= 1
         if tag == "summary":
@@ -79,6 +86,8 @@ class BoardPage(Page):
             self.container_depth -= 1
 
     def handle_data(self, data):
+        if self.control_text is not None:
+            self.control_text.append(data)
         if self.card is not None:
             self.card["text"].append(data)
             if self.in_summary:
@@ -305,6 +314,35 @@ def check_overviews(dist):
             assert fact not in main, f"{relative}: overview includes item content {fact!r}"
 
 
+def check_professional_desk(page):
+    # Local links must still identify real files in the generated HTML before JS runs.
+    links = {}
+    buttons = []
+    for tag, attrs, text in page.controls:
+        label = " ".join((attrs.get("aria-label") or " ".join(text)).split())
+        if tag == "button":
+            buttons.append((attrs, label))
+        elif label and "hidden" not in attrs and attrs.get("aria-hidden") != "true" and attrs.get("tabindex") != "-1":
+            links.setdefault(attrs.get("href"), []).append(label)
+
+    for name in ("records", "expertise", "fairness", "experience", "education"):
+        target = f"file-{name}"
+        assert target in page.ids, f"Professional is missing the file #{target}"
+        labels = links.get(f"#{target}", [])
+        assert labels, f"Professional needs a labelled, keyboard-accessible link to #{target}"
+        if name in ("experience", "education"):
+            assert any(name in label.lower() for label in labels), f"Missing {name.title()} drawer label"
+
+    assert any(attrs.get("role") == "switch" and attrs.get("aria-label") == "Desk lamp"
+               and attrs.get("aria-checked") == "true" for attrs, _ in buttons), "Desk lamp must start on"
+    assert any("reading view" in label.lower() for _, label in buttons), "Missing Reading view button"
+    assert any(tag == "figure" and "data-merge" in attrs for tag, attrs in page.tags), "Missing record merge figure"
+    content = " ".join(text for card in page.cards.values() for text in card["text"])
+    content = " ".join(content.split())
+    for organization in ("CREWASIS", "Springboard", "Brigham Young University"):
+        assert organization in content, f"Professional files are missing {organization}"
+
+
 def check_sections(dist, granted):
     listings = {section: (dist / section / "index.html").read_text(encoding="utf-8") for section, _ in SECTIONS}
     boards = {section: BoardPage(html) for section, html in listings.items()}
@@ -322,6 +360,8 @@ def check_sections(dist, granted):
     for section, ids in fragments.items():
         missing = (ids | {"main"}) - boards[section].ids
         assert not missing, f"{section}: missing existing fragments {missing}"
+
+    check_professional_desk(boards["professional"])
 
     product_card = card_with_link(boards["projects"], "/work/stories-restored")
     product = "".join(product_card["text"])
